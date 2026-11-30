@@ -36,8 +36,6 @@ const internalUser = {
 		const auth = data.auth || null;
 		delete data.auth;
 
-		data.avatar ||= "";
-
 		data.email = data.email.toLowerCase();
 
 		access.canAdmin();
@@ -55,7 +53,6 @@ const internalUser = {
 					user_id: insertedUser.id,
 					type: auth.type,
 					secret: auth.secret,
-					meta: {},
 				});
 			}
 
@@ -341,7 +338,6 @@ const internalUser = {
 					user_id: user.id,
 					type: data.type,
 					secret,
-					meta: {},
 				});
 			}
 
