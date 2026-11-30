@@ -84,7 +84,6 @@ export default {
 				user_id: user.id,
 				action: "updated",
 				object_type: "user",
-				object_id: user.id,
 				meta: {
 					name: user.name,
 					token_created: { ...decodeJwt(signed.token), expires: signed.expires, expires_in: expiresIn },
