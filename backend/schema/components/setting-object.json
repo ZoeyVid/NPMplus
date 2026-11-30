@@ -51,18 +51,11 @@
 			"example": ""
 		},
 		"npmplus_status": {
-			"description": "HTTP status code if value is html, 0 for none",
-			"type": "integer",
-			"anyOf": [
-				{
-					"const": 0
-				},
-				{
-					"minimum": 400,
-					"maximum": 599
-				}
-			],
-			"example": 0
+			"description": "HTTP status code if value is html, null for none",
+			"type": ["integer", "null"],
+			"minimum": 400,
+			"maximum": 599,
+			"example": null
 		}
 	}
 }

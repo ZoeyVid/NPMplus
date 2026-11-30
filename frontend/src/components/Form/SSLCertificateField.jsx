@@ -44,7 +44,7 @@ export function SSLCertificateField({
 		void setFieldValue(name, newValue?.value);
 
 		if (!newValue?.value) {
-			void setFieldValue(mtlsName, 0);
+			void setFieldValue(mtlsName, null);
 			void setFieldValue("npmplusMtlsVerifyClientOptional", false);
 		}
 
@@ -91,7 +91,7 @@ export function SSLCertificateField({
 
 		// Prepend the None option
 		server.unshift({
-			value: 0,
+			value: null,
 			label: intl.formatMessage({ id: "certificate.none.title" }),
 			subLabel: intl.formatMessage({
 				id: forHttp ? "certificate.none.subtitle.for-http" : "certificate.none.subtitle",
@@ -100,7 +100,7 @@ export function SSLCertificateField({
 		});
 
 		mtls.unshift({
-			value: 0,
+			value: null,
 			label: intl.formatMessage({ id: "certificate.none.title" }),
 			subLabel: intl.formatMessage({ id: "certificate.none.subtitle" }),
 			icon: <IconShield size={14} className="text-red" />,
