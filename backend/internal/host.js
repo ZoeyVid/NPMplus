@@ -99,13 +99,13 @@ const internalHost = {
 		}
 		for (const location of data.locations ?? []) {
 			if (
-				location.advanced_config &&
-				location.advanced_config !==
+				location.npmplus_location_config &&
+				location.npmplus_location_config !==
 					existingData.locations?.find(
 						(existing) =>
 							existing.path === location.path &&
 							existing.location_type === (location.location_type ?? ""),
-					)?.advanced_config
+					)?.npmplus_location_config
 			) {
 				access.canAdmin();
 			}
