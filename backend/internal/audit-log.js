@@ -70,7 +70,6 @@ const internalAuditLog = {
 	 * @param   {Object}   data
 	 * @param   {String}   data.action
 	 * @param   {Number}   [data.user_id]
-	 * @param   {Number}   [data.object_id]
 	 * @param   {Number}   [data.object_type]
 	 * @param   {Object}   [data.meta]
 	 * @returns {Promise}
@@ -85,7 +84,6 @@ const internalAuditLog = {
 			user_id: data.user_id,
 			action: data.action,
 			object_type: data.object_type || "",
-			object_id: data.object_id || 0,
 			meta: data.meta || {},
 		});
 	},
