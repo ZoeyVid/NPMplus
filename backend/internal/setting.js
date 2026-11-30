@@ -17,12 +17,11 @@ const internalSetting = {
 		const existingRow = await internalSetting.get(access, { id: data.id });
 
 		const merged = { ...existingRow, ...data };
-		if (["html", "redirect"].includes(merged.value) && !merged.meta?.[merged.value]) {
-			throw new errs.ValidationError(`meta.${merged.value} is required for ${merged.value}`);
+		if (["html", "redirect"].includes(merged.value) && !merged[`npmplus_${merged.value}`]) {
+			throw new errs.ValidationError(`npmplus_${merged.value} is required for ${merged.value}`);
 		}
-		const status = merged.meta?.status;
-		if (status !== undefined && (!Number.isInteger(status) || status < 400 || status > 599)) {
-			throw new errs.ValidationError("meta.status needs to be between 400 and 599");
+		if (merged.npmplus_status !== 0 && (merged.npmplus_status < 400 || merged.npmplus_status > 599)) {
+			throw new errs.ValidationError("npmplus_status needs to be 0 or between 400 and 599");
 		}
 
 		if (merged.id === "default-site") {
@@ -39,7 +38,7 @@ const internalSetting = {
 
 			// write the html if we need to
 			if (merged.value === "html") {
-				await writeFile("/data/html/index.html", merged.meta.html, { encoding: "utf8" });
+				await writeFile("/data/html/index.html", merged.npmplus_html, { encoding: "utf8" });
 			}
 		}
 
