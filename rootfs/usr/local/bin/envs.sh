@@ -107,6 +107,7 @@ export NPM_IPV6_BINDING="${NPM_IPV6_BINDING:-[::]}"
 export DISABLE_IPV6="${DISABLE_IPV6:-false}"
 export NPM_LISTEN_LOCALHOST="${NPM_LISTEN_LOCALHOST:-false}"
 export DEFAULT_CERT_ID="${DEFAULT_CERT_ID:-0}"
+export DUMMY_CERT_SAN="${DUMMY_CERT_SAN:-DNS:localhost}"
 export HTTP_PORT="${HTTP_PORT:-80}"
 export HTTPS_PORT="${HTTPS_PORT:-443}"
 export DISABLE_HTTP="${DISABLE_HTTP:-false}"
@@ -503,6 +504,11 @@ fi
 
 if ! echo "$DEFAULT_CERT_ID" | grep -q "^[0-9]\+$"; then
     echo "DEFAULT_CERT_ID needs to be a number."
+    sleep inf
+fi
+
+if printf '%s\n' "$DUMMY_CERT_SAN" | grep -q "[[:space:]\$#\"'\\]" || ! openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -x509 -nodes -subj "/" -addext "subjectAltName=critical,$DUMMY_CERT_SAN" -keyout /dev/null -out /dev/null > /dev/null 2>&1; then
+    echo "DUMMY_CERT_SAN needs to be a valid comma separated list of SAN entries like DNS:<name> or IP:<address> without whitespaces or special characters."
     sleep inf
 fi
 
