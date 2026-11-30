@@ -47,7 +47,7 @@ const internalTotp = {
 
 		await authModel.transaction(async (trx) => {
 			await authModel.query(trx).where("user_id", userId).andWhere("type", "totp_pending").delete();
-			await authModel.query(trx).insert({ user_id: userId, type: "totp_pending", secret, meta: {} });
+			await authModel.query(trx).insert({ user_id: userId, type: "totp_pending", secret });
 		});
 
 		return { secret, otpauth_url };

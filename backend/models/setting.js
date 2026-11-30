@@ -8,8 +8,7 @@ Model.knex(db());
 
 class Setting extends Model {
 	$beforeInsert() {
-		// Default for meta
-		this.meta ??= {};
+		this.npmplus_html ??= "";
 	}
 
 	$parseDatabaseJson(json) {
