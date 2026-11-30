@@ -100,12 +100,12 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 			id: id === "new" || isClone ? undefined : id,
 			...values,
 			npmplusAccessListIds: globalAclIds,
-			forwardPort: values.forwardPort || 0,
+			forwardPort: values.forwardPort || null,
 			locations: values.locations
 				.filter((location) => location.path.trim())
 				.map(({ uiKey, ...location }) => ({
 					...location,
-					forwardPort: location.forwardPort || 0,
+					forwardPort: location.forwardPort || null,
 					npmplusAccessListIds:
 						location.npmplusAccessListType === "custom" ? location.npmplusAccessListIds : [],
 				})),

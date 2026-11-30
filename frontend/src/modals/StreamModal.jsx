@@ -33,8 +33,8 @@ const udpOnlyValues = ({
 	udpForwarding: true,
 	...(values.npmplusProxyProtocolForwarding === 1 && { npmplusProxyProtocolForwarding: 2 }),
 	npmplusProxyTls: false,
-	certificateId: 0,
-	npmplusMtlsCertificateId: 0,
+	certificateId: null,
+	npmplusMtlsCertificateId: null,
 	npmplusMtlsVerifyClientOptional: false,
 });
 
