@@ -13,7 +13,7 @@ class Setting extends Model {
 	}
 
 	$parseDatabaseJson(json) {
-		const { meta, ...thisJson } = super.$parseDatabaseJson(json);
+		const { meta, name, description, ...thisJson } = super.$parseDatabaseJson(json);
 		return thisJson;
 	}
 

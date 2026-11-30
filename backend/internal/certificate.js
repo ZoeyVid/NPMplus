@@ -174,7 +174,7 @@ const internalCertificate = {
 					expires_on: getExpiresOn(certInfo),
 				});
 
-				await internalCertificate.addCreatedAuditLog(access, certificate.id, savedRow);
+				await internalCertificate.addCreatedAuditLog(access, savedRow);
 
 				return savedRow;
 			}
@@ -187,16 +187,15 @@ const internalCertificate = {
 		const savedRow = await internalCertificate.get(access, { id: certificate.id });
 
 		// Add to audit log
-		await internalCertificate.addCreatedAuditLog(access, certificate.id, savedRow);
+		await internalCertificate.addCreatedAuditLog(access, savedRow);
 
 		return savedRow;
 	},
 
-	addCreatedAuditLog: async (access, certificate_id, meta) => {
+	addCreatedAuditLog: async (access, meta) => {
 		await internalAuditLog.add(access, {
 			action: "created",
 			object_type: "certificate",
-			object_id: certificate_id,
 			meta,
 		});
 	},
@@ -219,7 +218,6 @@ const internalCertificate = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "certificate",
-			object_id: row.id,
 			meta: savedRow,
 		});
 
@@ -354,7 +352,6 @@ const internalCertificate = {
 		await internalAuditLog.add(access, {
 			action: "deleted",
 			object_type: "certificate",
-			object_id: row.id,
 			meta: row,
 		});
 
@@ -728,7 +725,6 @@ const internalCertificate = {
 				await internalAuditLog.add(access, {
 					action: "renewed",
 					object_type: "certificate",
-					object_id: updatedCertificate.id,
 					meta: updatedCertificate,
 				});
 			}

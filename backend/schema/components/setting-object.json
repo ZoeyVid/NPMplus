@@ -3,8 +3,6 @@
 	"description": "Setting object",
 	"required": [
 		"id",
-		"name",
-		"description",
 		"value",
 		"npmplus_redirect",
 		"npmplus_html",
@@ -17,18 +15,6 @@
 			"description": "Setting ID",
 			"minLength": 1,
 			"example": "default-site"
-		},
-		"name": {
-			"type": "string",
-			"description": "Setting Display Name",
-			"minLength": 1,
-			"example": "Default Site"
-		},
-		"description": {
-			"type": "string",
-			"description": "Meaningful description",
-			"minLength": 1,
-			"example": "What to show when Nginx is hit with an unknown Host"
 		},
 		"value": {
 			"description": "Value in almost any form",
