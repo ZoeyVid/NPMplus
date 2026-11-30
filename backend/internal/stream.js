@@ -86,7 +86,6 @@ const internalStream = {
 		await internalAuditLog.add(access, {
 			action: "created",
 			object_type: "stream",
-			object_id: savedRow.id,
 			meta: savedRow,
 		});
 
@@ -156,7 +155,6 @@ const internalStream = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "stream",
-			object_id: savedRow.id,
 			meta: savedRow,
 		});
 
@@ -212,7 +210,6 @@ const internalStream = {
 			await internalAuditLog.add(access, {
 				action: "deleted",
 				object_type: "stream",
-				object_id: row.id,
 				meta: row,
 			});
 		}
@@ -255,7 +252,6 @@ const internalStream = {
 			await internalAuditLog.add(access, {
 				action: "enabled",
 				object_type: "stream",
-				object_id: row.id,
 				meta: savedRow,
 			});
 		}
@@ -294,7 +290,6 @@ const internalStream = {
 			await internalAuditLog.add(access, {
 				action: "disabled",
 				object_type: "stream",
-				object_id: row.id,
 				meta: savedRow,
 			});
 		}
