@@ -12,6 +12,11 @@ class Setting extends Model {
 		this.meta ??= {};
 	}
 
+	$parseDatabaseJson(json) {
+		const { meta, ...thisJson } = super.$parseDatabaseJson(json);
+		return thisJson;
+	}
+
 	static tableName = "setting";
 
 	static jsonAttributes = ["meta"];

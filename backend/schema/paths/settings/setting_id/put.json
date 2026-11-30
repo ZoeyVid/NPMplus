@@ -44,16 +44,12 @@
 								]
 							},
 							"then": {
+								"required": [
+									"npmplus_redirect"
+								],
 								"properties": {
-									"meta": {
-										"required": [
-											"redirect"
-										],
-										"properties": {
-											"redirect": {
-												"minLength": 1
-											}
-										}
+									"npmplus_redirect": {
+										"minLength": 1
 									}
 								}
 							}
@@ -70,16 +66,12 @@
 								]
 							},
 							"then": {
+								"required": [
+									"npmplus_html"
+								],
 								"properties": {
-									"meta": {
-										"required": [
-											"html"
-										],
-										"properties": {
-											"html": {
-												"minLength": 1
-											}
-										}
+									"npmplus_html": {
+										"minLength": 1
 									}
 								}
 							}
@@ -98,33 +90,19 @@
 							],
 							"example": "html"
 						},
-						"meta": {
-							"type": "object",
-							"additionalProperties": false,
-							"properties": {
-								"redirect": {
-									"type": "string",
-									"maxLength": 255,
-									"pattern": "^\\S*$"
-								},
-								"html": {
-									"type": "string"
-								},
-								"status": {
-									"type": "integer",
-									"minimum": 400,
-									"maximum": 599
-								}
-							},
-							"example": {
-								"html": "<p>hello world</p>"
-							}
+						"npmplus_redirect": {
+							"$ref": "../../../components/setting-object.json#/properties/npmplus_redirect"
+						},
+						"npmplus_html": {
+							"$ref": "../../../components/setting-object.json#/properties/npmplus_html"
+						},
+						"npmplus_status": {
+							"$ref": "../../../components/setting-object.json#/properties/npmplus_status"
 						}
 					}
 				},
 				"example": {
-					"value": "congratulations",
-					"meta": {}
+					"value": "congratulations"
 				}
 			}
 		}
@@ -141,7 +119,9 @@
 								"name": "Default Site",
 								"description": "What to show when Nginx is hit with an unknown Host",
 								"value": "congratulations",
-								"meta": {}
+								"npmplus_redirect": "",
+								"npmplus_html": "",
+								"npmplus_status": 0
 							}
 						}
 					},
