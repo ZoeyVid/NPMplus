@@ -70,8 +70,6 @@ const setupDefaultSettings = async () => {
 	if (!(await settingModel.query().select("id").where({ id: "default-site" }).first())?.id) {
 		await settingModel.query().insert({
 			id: "default-site",
-			name: "Default Site",
-			description: "What to show when Nginx is hit with an unknown Host",
 			value: process.env.INITIAL_DEFAULT_PAGE || "congratulations",
 		});
 		logger.info("Default settings added");
