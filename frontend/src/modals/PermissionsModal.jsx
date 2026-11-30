@@ -200,58 +200,54 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 										)}
 									</Field>
 								</div>
-								{!data?.npmplusIsAdmin && (
-									<>
-										<div className="mb-3">
-											<div className="form-label">
-												<T id="proxy-hosts" />
-											</div>
-											<Field name="proxyHosts">
-												{({ field, form }) => getPermissionButtons(field, form)}
-											</Field>
-										</div>
-										<div className="mb-3">
-											<div className="form-label">
-												<T id="redirection-hosts" />
-											</div>
-											<Field name="redirectionHosts">
-												{({ field, form }) => getPermissionButtons(field, form)}
-											</Field>
-										</div>
-										<div className="mb-3">
-											<div className="form-label">
-												<T id="dead-hosts" />
-											</div>
-											<Field name="deadHosts">
-												{({ field, form }) => getPermissionButtons(field, form)}
-											</Field>
-										</div>
-										<div className="mb-3">
-											<div className="form-label">
-												<T id="streams" />
-											</div>
-											<Field name="streams">
-												{({ field, form }) => getPermissionButtons(field, form)}
-											</Field>
-										</div>
-										<div className="mb-3">
-											<div className="form-label">
-												<T id="access-lists" />
-											</div>
-											<Field name="accessLists">
-												{({ field, form }) => getPermissionButtons(field, form)}
-											</Field>
-										</div>
-										<div className="mb-3">
-											<div className="form-label">
-												<T id="certificates" />
-											</div>
-											<Field name="certificates">
-												{({ field, form }) => getPermissionButtons(field, form)}
-											</Field>
-										</div>
-									</>
-								)}
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="proxy-hosts" />
+									</div>
+									<Field name="proxyHosts">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="redirection-hosts" />
+									</div>
+									<Field name="redirectionHosts">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="dead-hosts" />
+									</div>
+									<Field name="deadHosts">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="streams" />
+									</div>
+									<Field name="streams">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="access-lists" />
+									</div>
+									<Field name="accessLists">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="certificates" />
+									</div>
+									<Field name="certificates">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
 							</Modal.Body>
 							<Modal.Footer>
 								<Button onClick={close}>
