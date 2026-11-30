@@ -149,16 +149,18 @@ export default function Table({
 						</button>
 						{currentUserId !== info.row.original.id ? (
 							<>
-								<button
-									type="button"
-									className="dropdown-item"
-									onClick={() => {
-										onEditPermissions?.(info.row.original.id, info.row.original.name);
-									}}
-								>
-									<IconShield size={16} />
-									<T id="action.permissions" />
-								</button>
+								{!info.row.original.npmplusIsAdmin && (
+									<button
+										type="button"
+										className="dropdown-item"
+										onClick={() => {
+											onEditPermissions?.(info.row.original.id, info.row.original.name);
+										}}
+									>
+										<IconShield size={16} />
+										<T id="action.permissions" />
+									</button>
+								)}
 								<button
 									type="button"
 									className="dropdown-item"
