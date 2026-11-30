@@ -19,7 +19,7 @@ const fetchRedirectionHost = (id) => {
 			npmplusMtlsVerifyClientOptional: false,
 			npmplusHttp3Support: false,
 			forwardScheme: "$scheme",
-			forwardHttpCode: 301,
+			forwardHttpCode: 302,
 			enabled: true,
 			hstsEnabled: false,
 			hstsSubdomains: false,
