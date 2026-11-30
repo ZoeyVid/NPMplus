@@ -83,8 +83,8 @@ const internalAuditLog = {
 		return auditLogModel.query().insert({
 			user_id: data.user_id,
 			action: data.action,
-			object_type: data.object_type || "",
-			meta: data.meta || {},
+			object_type: data.object_type,
+			meta: data.meta,
 		});
 	},
 };

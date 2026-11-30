@@ -26,11 +26,6 @@ class RedirectionHost extends Model {
 		this.created_on = now();
 		this.modified_on = now();
 
-		// Default for domain_names
-		this.domain_names ??= [];
-
-		// Default for meta
-		this.meta ??= {};
 		this.advanced_config ??= "";
 		this.npmplus_nginx_err ??= "";
 	}
