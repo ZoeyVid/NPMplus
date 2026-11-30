@@ -43,7 +43,7 @@
 								],
 								"npmplus_reuse_key": false,
 								"npmplus_dns_provider": "",
-								"npmplus_propagation_seconds": 0
+								"npmplus_propagation_seconds": null
 							}
 						}
 					},
