@@ -93,11 +93,10 @@ export function DNSProviderFields({ showBoundaryBox }) {
 									id="propagationSeconds"
 									type="number"
 									className="form-control"
-									min={0}
+									min={1}
 									max={7200}
-									required
 									{...field}
-									value={field.value ?? 0}
+									value={field.value ?? ""}
 								/>
 
 								<small className="text-secondary">

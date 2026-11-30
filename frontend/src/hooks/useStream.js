@@ -17,10 +17,10 @@ const fetchStream = (id) => {
 			npmplusProxyTls: false,
 			npmplusAdvancedConfig: "",
 			npmplusDirectory: "",
-			npmplusMtlsCertificateId: 0,
+			npmplusMtlsCertificateId: null,
 			npmplusMtlsVerifyClientOptional: false,
 			enabled: true,
-			certificateId: 0,
+			certificateId: null,
 			npmplusDescription: "",
 		});
 	}
