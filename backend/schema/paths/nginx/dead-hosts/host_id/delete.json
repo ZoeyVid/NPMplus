@@ -38,13 +38,13 @@
 								"domain_names": [
 									"test.example.com"
 								],
-								"certificate_id": 0,
+								"certificate_id": null,
 								"ssl_forced": false,
 								"advanced_config": "",
 								"npmplus_nginx_online": true,
 								"npmplus_nginx_err": "",
 								"npmplus_directory": "",
-								"npmplus_mtls_certificate_id": 0,
+								"npmplus_mtls_certificate_id": null,
 								"npmplus_mtls_verify_client_optional": false,
 								"npmplus_http3_support": false,
 								"enabled": true,
