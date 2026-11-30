@@ -54,6 +54,8 @@
 	"certificate.custom-certificate": "证书",
 	"certificate.custom-certificate-key": "证书密钥",
 	"certificate.custom-intermediate": "中间证书",
+	"certificate.dummy.subtitle": "自签名，浏览器会显示警告",
+	"certificate.dummy.title": "占位证书",
 	"certificate.in-use": "使用中",
 	"certificate.none.subtitle": "未分配证书",
 	"certificate.none.subtitle.for-http": "此主机将不使用 HTTPS",

@@ -43,7 +43,7 @@ export function SSLCertificateField({
 	const handleChange = (newValue, _actionMeta) => {
 		void setFieldValue(name, newValue?.value);
 
-		if (!newValue?.value) {
+		if (newValue?.value !== "new" && !Number.isInteger(newValue?.value)) {
 			void setFieldValue(mtlsName, null);
 			void setFieldValue("npmplusMtlsVerifyClientOptional", false);
 		}
@@ -58,9 +58,13 @@ export function SSLCertificateField({
 			npmplusDnsProviderCredentials,
 			npmplusPropagationSeconds,
 		} = v;
-		if (forHttp && !newValue?.value) {
+		if (forHttp && newValue?.value !== "new" && !Number.isInteger(newValue?.value)) {
 			if (sslForced) void setFieldValue("sslForced", false);
 			if (npmplusHttp3Support) void setFieldValue("npmplusHttp3Support", false);
+			if (hstsEnabled) void setFieldValue("hstsEnabled", false);
+			if (hstsSubdomains) void setFieldValue("hstsSubdomains", false);
+		}
+		if (newValue?.value === 0) {
 			if (hstsEnabled) void setFieldValue("hstsEnabled", false);
 			if (hstsSubdomains) void setFieldValue("hstsSubdomains", false);
 		}
@@ -88,6 +92,14 @@ export function SSLCertificateField({
 				icon: <IconShield size={14} className="text-lime" />,
 			});
 		}
+
+		// Prepend the Dummy option
+		server.unshift({
+			value: 0,
+			label: intl.formatMessage({ id: "certificate.dummy.title" }),
+			subLabel: intl.formatMessage({ id: "certificate.dummy.subtitle" }),
+			icon: <IconShield size={14} className="text-orange" />,
+		});
 
 		// Prepend the None option
 		server.unshift({
