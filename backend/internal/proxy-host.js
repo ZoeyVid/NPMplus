@@ -156,7 +156,6 @@ const internalProxyHost = {
 		await internalAuditLog.add(access, {
 			action: "created",
 			object_type: "proxy-host",
-			object_id: savedRow.id,
 			meta: savedRow,
 		});
 
@@ -266,7 +265,6 @@ const internalProxyHost = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "proxy-host",
-			object_id: savedRow.id,
 			meta: savedRow,
 		});
 
@@ -333,7 +331,6 @@ const internalProxyHost = {
 			await internalAuditLog.add(access, {
 				action: "deleted",
 				object_type: "proxy-host",
-				object_id: row.id,
 				meta: row,
 			});
 		}
@@ -382,7 +379,6 @@ const internalProxyHost = {
 			await internalAuditLog.add(access, {
 				action: "enabled",
 				object_type: "proxy-host",
-				object_id: row.id,
 				meta: savedRow,
 			});
 		}
@@ -421,7 +417,6 @@ const internalProxyHost = {
 			await internalAuditLog.add(access, {
 				action: "disabled",
 				object_type: "proxy-host",
-				object_id: row.id,
 				meta: savedRow,
 			});
 		}

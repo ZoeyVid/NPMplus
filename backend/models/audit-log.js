@@ -19,8 +19,9 @@ class AuditLog extends Model {
 		this.meta = JSON.parse(JSON.stringify(this.meta, jsonReplacer));
 	}
 
-	$beforeUpdate() {
-		this.modified_on = now();
+	$parseDatabaseJson(json) {
+		const { modified_on, object_id, ...thisJson } = super.$parseDatabaseJson(json);
+		return thisJson;
 	}
 
 	static tableName = "audit_log";
