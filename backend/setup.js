@@ -73,7 +73,6 @@ const setupDefaultSettings = async () => {
 			name: "Default Site",
 			description: "What to show when Nginx is hit with an unknown Host",
 			value: process.env.INITIAL_DEFAULT_PAGE || "congratulations",
-			meta: {},
 		});
 		logger.info("Default settings added");
 	} else if (process.env.INITIAL_DEFAULT_PAGE) {
