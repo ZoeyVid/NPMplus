@@ -37,7 +37,7 @@ const internalHost = {
 		if (!(combinedData.certificate_id > 0) && !newCert) {
 			combinedData.ssl_forced = false;
 			combinedData.npmplus_http3_support = false;
-			combinedData.npmplus_mtls_certificate_id = 0;
+			combinedData.npmplus_mtls_certificate_id = null;
 		}
 
 		if (!(combinedData.npmplus_mtls_certificate_id > 0)) {

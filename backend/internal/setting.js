@@ -20,8 +20,8 @@ const internalSetting = {
 		if (["html", "redirect"].includes(merged.value) && !merged[`npmplus_${merged.value}`]) {
 			throw new errs.ValidationError(`npmplus_${merged.value} is required for ${merged.value}`);
 		}
-		if (merged.npmplus_status !== 0 && (merged.npmplus_status < 400 || merged.npmplus_status > 599)) {
-			throw new errs.ValidationError("npmplus_status needs to be 0 or between 400 and 599");
+		if (merged.npmplus_status !== null && (merged.npmplus_status < 400 || merged.npmplus_status > 599)) {
+			throw new errs.ValidationError("npmplus_status needs to be null or between 400 and 599");
 		}
 
 		if (merged.id === "default-site") {
