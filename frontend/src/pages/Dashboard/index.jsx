@@ -28,11 +28,11 @@ const Dashboard = () => {
 						<HasPermission section={PROXY_HOSTS} permission={VIEW} hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
-									href="/nginx/proxy"
+									href="/nginx/proxy-hosts"
 									className="card card-sm card-link card-link-pop"
 									onClick={(e) => {
 										e.preventDefault();
-										void navigate("/nginx/proxy");
+										void navigate("/nginx/proxy-hosts");
 									}}
 								>
 									<div className="card-body">
@@ -55,11 +55,11 @@ const Dashboard = () => {
 						<HasPermission section={REDIRECTION_HOSTS} permission={VIEW} hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
-									href="/nginx/redirection"
+									href="/nginx/redirection-hosts"
 									className="card card-sm card-link card-link-pop"
 									onClick={(e) => {
 										e.preventDefault();
-										void navigate("/nginx/redirection");
+										void navigate("/nginx/redirection-hosts");
 									}}
 								>
 									<div className="card-body">
@@ -83,11 +83,11 @@ const Dashboard = () => {
 						<HasPermission section={DEAD_HOSTS} permission={VIEW} hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
-									href="/nginx/404"
+									href="/nginx/dead-hosts"
 									className="card card-sm card-link card-link-pop"
 									onClick={(e) => {
 										e.preventDefault();
-										void navigate("/nginx/404");
+										void navigate("/nginx/dead-hosts");
 									}}
 								>
 									<div className="card-body">
@@ -108,11 +108,11 @@ const Dashboard = () => {
 						<HasPermission section={STREAMS} permission={VIEW} hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
-									href="/nginx/stream"
+									href="/nginx/streams"
 									className="card card-sm card-link card-link-pop"
 									onClick={(e) => {
 										e.preventDefault();
-										void navigate("/nginx/stream");
+										void navigate("/nginx/streams");
 									}}
 								>
 									<div className="card-body">
@@ -133,11 +133,11 @@ const Dashboard = () => {
 						<HasPermission section={ACCESS_LISTS} permission={VIEW} hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
-									href="/access"
+									href="/nginx/access-lists"
 									className="card card-sm card-link card-link-pop"
 									onClick={(e) => {
 										e.preventDefault();
-										void navigate("/access");
+										void navigate("/nginx/access-lists");
 									}}
 								>
 									<div className="card-body">
@@ -158,11 +158,11 @@ const Dashboard = () => {
 						<HasPermission section={CERTIFICATES} permission={VIEW} hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
-									href="/certificates"
+									href="/nginx/certificates"
 									className="card card-sm card-link card-link-pop"
 									onClick={(e) => {
 										e.preventDefault();
-										void navigate("/certificates");
+										void navigate("/nginx/certificates");
 									}}
 								>
 									<div className="card-body">

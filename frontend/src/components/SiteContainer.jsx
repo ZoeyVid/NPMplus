@@ -2,24 +2,26 @@ import { useLocation } from "react-router";
 import { intl } from "src/locale";
 
 const trailingSlash = /\/$/u;
+const settingsTab = /^\/admin\/settings\/.+/u;
 
 const titles = {
 	"/": "dashboard",
-	"/certificates": "certificates",
-	"/access": "access-lists",
-	"/audit-log": "auditlogs",
-	"/settings": "settings",
-	"/users": "users",
-	"/nginx/proxy": "proxy-hosts",
-	"/nginx/redirection": "redirection-hosts",
-	"/nginx/404": "dead-hosts",
-	"/nginx/stream": "streams",
+	"/nginx/certificates": "certificates",
+	"/nginx/access-lists": "access-lists",
+	"/admin/audit-log": "auditlogs",
+	"/admin/settings": "settings",
+	"/admin/users": "users",
+	"/nginx/proxy-hosts": "proxy-hosts",
+	"/nginx/redirection-hosts": "redirection-hosts",
+	"/nginx/dead-hosts": "dead-hosts",
+	"/nginx/streams": "streams",
 	"/swagger": "API",
 };
 
 export function SiteContainer({ children }) {
 	const { pathname } = useLocation();
-	const title = titles[pathname.replace(trailingSlash, "") || "/"] ?? "notfound.title";
+	const title =
+		titles[pathname.replace(trailingSlash, "").replace(settingsTab, "/admin/settings") || "/"] ?? "notfound.title";
 
 	return (
 		<main tabIndex={-1} className="container-xl flex-fill py-3 min-w-0 overflow-x-auto">
