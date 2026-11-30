@@ -20,7 +20,7 @@ export default function DefaultSite() {
 			value: values.value,
 			npmplusRedirect: values.value === "redirect" ? values.redirect : undefined,
 			npmplusHtml: values.value === "html" ? values.html : undefined,
-			npmplusStatus: values.value === "html" ? values.status || 0 : undefined,
+			npmplusStatus: values.value === "html" ? values.status || null : undefined,
 		};
 
 		try {
