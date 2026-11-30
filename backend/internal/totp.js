@@ -113,7 +113,6 @@ const internalTotp = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "user",
-			object_id: user.id,
 			meta: {
 				name: user.name,
 				totp_enabled: true,
@@ -140,7 +139,6 @@ const internalTotp = {
 			await internalAuditLog.add(access, {
 				action: "updated",
 				object_type: "user",
-				object_id: user.id,
 				meta: {
 					name: user.name,
 					totp_enabled: false,
