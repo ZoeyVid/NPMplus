@@ -32,28 +32,28 @@ import {
 const menuGroups = [
 	[
 		{
-			to: "/nginx/proxy",
+			to: "/nginx/proxy-hosts",
 			icon: IconBolt,
 			label: "proxy-hosts",
 			permissionSection: PROXY_HOSTS,
 			permission: VIEW,
 		},
 		{
-			to: "/nginx/redirection",
+			to: "/nginx/redirection-hosts",
 			icon: IconArrowsCross,
 			label: "redirection-hosts",
 			permissionSection: REDIRECTION_HOSTS,
 			permission: VIEW,
 		},
 		{
-			to: "/nginx/404",
+			to: "/nginx/dead-hosts",
 			icon: IconBoltOff,
 			label: "dead-hosts",
 			permissionSection: DEAD_HOSTS,
 			permission: VIEW,
 		},
 		{
-			to: "/nginx/stream",
+			to: "/nginx/streams",
 			icon: IconDisc,
 			label: "streams",
 			permissionSection: STREAMS,
@@ -62,14 +62,14 @@ const menuGroups = [
 	],
 	[
 		{
-			to: "/access",
+			to: "/nginx/access-lists",
 			icon: IconLock,
 			label: "access-lists",
 			permissionSection: ACCESS_LISTS,
 			permission: VIEW,
 		},
 		{
-			to: "/certificates",
+			to: "/nginx/certificates",
 			icon: IconShield,
 			label: "certificates",
 			permissionSection: CERTIFICATES,
@@ -79,21 +79,21 @@ const menuGroups = [
 	[
 		{
 			icon: IconSettings,
-			label: "settings",
+			label: "administration",
 			permissionSection: ADMIN,
 			items: [
 				{
-					to: "/settings",
+					to: "/admin/settings",
 					icon: IconAdjustments,
 					label: "settings",
 				},
 				{
-					to: "/users",
+					to: "/admin/users",
 					icon: IconUsers,
 					label: "users",
 				},
 				{
-					to: "/audit-log",
+					to: "/admin/audit-log",
 					icon: IconHistory,
 					label: "auditlogs",
 				},
