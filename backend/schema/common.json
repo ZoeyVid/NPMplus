@@ -32,8 +32,8 @@
 			"description": "Certificate ID",
 			"anyOf": [
 				{
-					"type": "integer",
-					"minimum": 0,
+					"type": ["integer", "null"],
+					"minimum": 1,
 					"example": 5
 				},
 				{
@@ -41,7 +41,7 @@
 					"example": "new"
 				}
 			],
-			"default": 0,
+			"default": null,
 			"example": 5
 		},
 		"domain_names": {
@@ -150,10 +150,10 @@
 		},
 		"npmplus_mtls_certificate_id": {
 			"description": "mTLS Certificate ID",
-			"type": "integer",
-			"minimum": 0,
-			"default": 0,
-			"example": 0
+			"type": ["integer", "null"],
+			"minimum": 1,
+			"default": null,
+			"example": null
 		},
 		"npmplus_mtls_verify_client_optional": {
 			"description": "Make the mTLS client verification optional",
@@ -358,16 +358,14 @@
 					"if": {
 						"properties": {
 							"certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						}
 					},
 					"then": {
 						"properties": {
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						}
 					}
@@ -376,8 +374,7 @@
 					"if": {
 						"properties": {
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						}
 					},
@@ -398,8 +395,7 @@
 					"if": {
 						"properties": {
 							"certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						},
 						"required": [
@@ -409,8 +405,7 @@
 					"then": {
 						"properties": {
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						}
 					}
@@ -419,8 +414,7 @@
 					"if": {
 						"properties": {
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						},
 						"required": [
@@ -483,7 +477,9 @@
 					"if": {
 						"properties": {
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
+								"not": {
+									"const": null
+								},
 								"minimum": 1
 							},
 							"npmplus_mtls_verify_client_optional": {
@@ -526,7 +522,9 @@
 						],
 						"properties": {
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
+								"not": {
+									"const": null
+								},
 								"minimum": 1
 							},
 							"npmplus_mtls_verify_client_optional": {
@@ -581,8 +579,7 @@
 					"if": {
 						"properties": {
 							"certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						}
 					},
@@ -682,7 +679,9 @@
 					"if": {
 						"properties": {
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
+								"not": {
+									"const": null
+								},
 								"minimum": 1
 							},
 							"npmplus_mtls_verify_client_optional": {
@@ -719,7 +718,9 @@
 					"then": {
 						"properties": {
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
+								"not": {
+									"const": null
+								},
 								"minimum": 1
 							},
 							"npmplus_mtls_verify_client_optional": {
@@ -776,8 +777,7 @@
 					"if": {
 						"properties": {
 							"certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						},
 						"required": [
@@ -1250,12 +1250,10 @@
 								]
 							},
 							"certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							},
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						}
 					}
@@ -1338,12 +1336,10 @@
 								]
 							},
 							"certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							},
 							"npmplus_mtls_certificate_id": {
-								"type": "integer",
-								"const": 0
+								"const": null
 							}
 						}
 					}
