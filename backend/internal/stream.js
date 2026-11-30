@@ -15,7 +15,7 @@ const cleanStreamData = (data, existingData) => {
 	if (combinedData.udp_forwarding) {
 		combinedData.npmplus_proxy_tls = false;
 		if (combinedData.npmplus_proxy_protocol_forwarding === 1) combinedData.npmplus_proxy_protocol_forwarding = 2;
-		combinedData.certificate_id = 0;
+		combinedData.certificate_id = null;
 	}
 
 	if (combinedData.certificate_id === "new" && !combinedData.npmplus_dns_provider) {
@@ -23,7 +23,7 @@ const cleanStreamData = (data, existingData) => {
 	}
 
 	if (combinedData.certificate_id !== "new" && !(combinedData.certificate_id > 0)) {
-		combinedData.npmplus_mtls_certificate_id = 0;
+		combinedData.npmplus_mtls_certificate_id = null;
 	}
 
 	if (!(combinedData.npmplus_mtls_certificate_id > 0)) {
