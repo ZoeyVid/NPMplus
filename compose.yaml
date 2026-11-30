@@ -54,6 +54,7 @@ services:
 #      - "DISABLE_IPV6=true" # fully disables listening on IPv6 and the IPv6 resolver of nginx, overrides IPV6_BINDING/NPM_IPV6_BINDING, default false
 #      - "NPM_LISTEN_LOCALHOST=true" # Binds the NPM UI only to localhost (IPv4+IPv6), overrides NPM_IPV4_BINDING/NPM_IPV6_BINDING, default false
 #      - "DEFAULT_CERT_ID=1" # ID of cert to use instead of dummycerts, default 0/unset/dummycerts
+#      - "DUMMY_CERT_SAN=DNS:example.com,DNS:*.example.com,IP:192.0.2.1" # SANs of the dummycerts as comma separated list of DNS:<name> and IP:<address>, default DNS:localhost
 #      - "HTTP_PORT=8080" # tcp port to use for http traffic, changing this may break certbot http challenge, default 80
 #      - "HTTPS_PORT=8443" # udp and tcp port to use for https traffic, changing this may break certbot http challenge, default 443
 #      - "DISABLE_HTTP=true" # prevents nginx from listening on port 80, default false
