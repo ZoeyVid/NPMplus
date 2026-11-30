@@ -100,7 +100,7 @@ const internalNginx = {
 		let renderedLocations = "";
 
 		for (const [idx, location] of (host.locations || []).entries()) {
-			if (location.npmplus_enabled === false) {
+			if (location.enabled === false) {
 				continue;
 			}
 
@@ -161,7 +161,7 @@ const internalNginx = {
 		}
 
 		for (const [idx, location] of (host.locations || []).entries()) {
-			if (location.npmplus_enabled === false) {
+			if (location.enabled === false) {
 				continue;
 			}
 
@@ -253,7 +253,7 @@ const internalNginx = {
 				if (htpasswdFileName.length > 0) {
 					location.filename = htpasswdFileName;
 				}
-				if (location.npmplus_enabled === false) continue;
+				if (location.enabled === false) continue;
 				if (location.path === "/.well-known/acme-challenge/" && ["", "^~"].includes(location.location_type)) {
 					host.custom_acme_challenge_location = true;
 				}
@@ -278,7 +278,7 @@ const internalNginx = {
 				} else {
 					for (const location of originalLocations) {
 						if (
-							location.npmplus_enabled !== false &&
+							location.enabled !== false &&
 							(location.npmplus_auth_request === provider ||
 								(provider === "authentik" &&
 									location.npmplus_auth_request === "authentik-send-basic-auth")) &&
