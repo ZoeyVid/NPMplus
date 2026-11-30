@@ -213,8 +213,8 @@ importers:
         specifier: 3.3.0
         version: 3.3.0(mysql2@3.24.6(@types/node@26.6.11))(pg@8.23.1)
       liquidjs:
-        specifier: 10.30.1
-        version: 10.30.1
+        specifier: 10.31.0
+        version: 10.31.0
       multer:
         specifier: 2.5.0
         version: 2.5.0
@@ -775,8 +775,8 @@ packages:
     resolution: {integrity: sha512-b94GiNHQNy6JNTrt5w6zNyffMrNkXZb3KTkCZJb2V1xaEGCk093vkZ2jk3tpaeP33/OiXC+WvK9AxUebnf5nbw==}
     engines: {node: '>= 0.6.3'}
 
-  liquidjs@10.30.1:
-    resolution: {integrity: sha512-P1Iz14WUHZdfbOYwHOIhtl/iAWIOYk1ks5l9rPZlDM6vZo+6BLeYIuWHAPkIz+U8Mm8HKZKITIrjX7DQJO2fqA==}
+  liquidjs@10.31.0:
+    resolution: {integrity: sha512-6yfvjC3XjxwKDeT/nrHXNlz2bO62RM+bHtbadf4f3o1nGkCQbBfWKh8rg1WIPfc59Te4BJOpY337GvmfaizeHA==}
     engines: {node: '>=16'}
     hasBin: true
 
@@ -1612,7 +1612,7 @@ snapshots:
     dependencies:
       readable-stream: 2.3.8
 
-  liquidjs@10.30.1:
+  liquidjs@10.31.0:
     dependencies:
       commander: 10.0.1
 
