@@ -24,8 +24,6 @@ class Stream extends Model {
 		this.created_on = now();
 		this.modified_on = now();
 
-		// Default for meta
-		this.meta ??= {};
 		this.npmplus_advanced_config ??= "";
 		this.npmplus_nginx_err ??= "";
 	}

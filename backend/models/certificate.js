@@ -23,11 +23,6 @@ class Certificate extends Model {
 		// Default for expires_on
 		this.expires_on ??= now();
 
-		// Default for domain_names
-		this.domain_names ??= [];
-
-		// Default for meta
-		this.meta ??= {};
 		this.npmplus_dns_provider_credentials ??= "";
 	}
 
