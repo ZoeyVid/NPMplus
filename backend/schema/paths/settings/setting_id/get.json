@@ -34,7 +34,9 @@
 								"name": "Default Site",
 								"description": "What to show when Nginx is hit with an unknown Host",
 								"value": "congratulations",
-								"meta": {}
+								"npmplus_redirect": "",
+								"npmplus_html": "",
+								"npmplus_status": 0
 							}
 						}
 					},
