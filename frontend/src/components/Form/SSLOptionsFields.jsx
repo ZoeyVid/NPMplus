@@ -8,7 +8,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 	const { values: v, setFieldValue } = useFormikContext();
 
 	const newCertificate = v?.certificateId === "new";
-	const hasCertificate = newCertificate || v?.certificateId > 0;
+	const hasCertificate = newCertificate || Number.isInteger(v?.certificateId);
 	const {
 		sslForced,
 		npmplusHttp3Support,
@@ -110,7 +110,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 									type="checkbox"
 									checked={hstsEnabled}
 									onChange={(e) => handleToggleChange(e, field.name)}
-									disabled={!hasCertificate || !sslForced}
+									disabled={!hasCertificate || !sslForced || v.certificateId === 0}
 								/>
 
 								<span className="form-check-label">

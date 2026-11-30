@@ -269,14 +269,13 @@ if { [ "$DEFAULT_CERT" = "/data/tls/dummycert.pem" ] && [ "$DEFAULT_KEY" != "/da
     echo "something went wrong, using dummycerts."
 fi
 
-if [ "$DEFAULT_CERT" = "/data/tls/dummycert.pem" ] || [ "$DEFAULT_KEY" = "/data/tls/dummykey.pem" ]; then
-    if [ ! -s /data/tls/dummycert.pem ] || [ ! -s /data/tls/dummykey.pem ]; then
-        rm -vrf /data/tls/dummycert.pem /data/tls/dummykey.pem
-        openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -x509 -days 365000 -nodes -subj "/" -sha512 -keyout /data/tls/dummykey.pem -out /data/tls/dummycert.pem
-    fi
-    unset DEFAULT_STAPLING_FILE
-else
+if [ ! -s /data/tls/dummycert.pem ] || [ ! -s /data/tls/dummykey.pem ] || openssl x509 -checkend 71280000 -noout -in /data/tls/dummycert.pem > /dev/null || ! openssl x509 -checkend 8208000 -noout -in /data/tls/dummycert.pem > /dev/null; then
     rm -vrf /data/tls/dummycert.pem /data/tls/dummykey.pem
+    openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -x509 -days 825 -nodes -subj "/" -sha512 -addext "subjectAltName=critical,DNS:localhost" -addext "basicConstraints=critical,CA:FALSE" -addext "extendedKeyUsage=serverAuth" -keyout /data/tls/dummykey.pem -out /data/tls/dummycert.pem
+fi
+
+if [ "$DEFAULT_CERT" = "/data/tls/dummycert.pem" ] || [ "$DEFAULT_KEY" = "/data/tls/dummykey.pem" ]; then
+    unset DEFAULT_STAPLING_FILE
 fi
 
 sed -i "s|ssl_certificate .*|ssl_certificate $DEFAULT_CERT;|g" /app/templates/default.conf
