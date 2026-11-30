@@ -22,7 +22,7 @@ const cleanStreamData = (data, existingData) => {
 		throw new errs.ValidationError("New certificates for streams require the DNS challenge");
 	}
 
-	if (combinedData.certificate_id !== "new" && !(combinedData.certificate_id > 0)) {
+	if (combinedData.certificate_id !== "new" && !Number.isInteger(combinedData.certificate_id)) {
 		combinedData.npmplus_mtls_certificate_id = null;
 	}
 

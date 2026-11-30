@@ -79,7 +79,7 @@ export default function Table({
 					<DomainsFormatter
 						domains={value.domainNames}
 						createdOn={value.createdOn}
-						ssl={value.certificateId > 0}
+						ssl={Number.isInteger(value.certificateId)}
 					/>
 				);
 			},

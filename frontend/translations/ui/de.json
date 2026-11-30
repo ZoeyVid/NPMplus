@@ -54,6 +54,8 @@
 	"certificate.custom-certificate": "Zertifikat",
 	"certificate.custom-certificate-key": "Privater Schlüssel",
 	"certificate.custom-intermediate": "Zwischenzertifikat",
+	"certificate.dummy.subtitle": "Selbstsigniert, Browser zeigen eine Warnung",
+	"certificate.dummy.title": "Dummy-Zertifikat",
 	"certificate.in-use": "In Benutzung",
 	"certificate.none.subtitle": "Kein Zertifikat zugewiesen",
 	"certificate.none.subtitle.for-http": "Dieser Host verwendet kein HTTPS.",
