@@ -191,7 +191,7 @@
 					}
 				],
 				"properties": {
-					"npmplus_enabled": {
+					"enabled": {
 						"$ref": "../common.json#/properties/enabled"
 					},
 					"path": {
@@ -262,9 +262,8 @@
 					"npmplus_auth_request_upstream": {
 						"$ref": "#/properties/npmplus_auth_request_upstream"
 					},
-					"advanced_config": {
-						"type": "string",
-						"default": ""
+					"npmplus_location_config": {
+						"$ref": "#/properties/npmplus_location_config"
 					},
 					"npmplus_access_list_ids": {
 						"$ref": "../common.json#/properties/npmplus_access_list_ids"
