@@ -95,12 +95,12 @@
 			"example": "dns_cloudflare_api_token=123"
 		},
 		"npmplus_propagation_seconds": {
-			"description": "DNS propagation seconds, 0 uses the default of the DNS plugin",
-			"type": "integer",
-			"minimum": 0,
+			"description": "DNS propagation seconds, null uses the default of the DNS plugin",
+			"type": ["integer", "null"],
+			"minimum": 1,
 			"maximum": 7200,
-			"default": 0,
-			"example": 0
+			"default": null,
+			"example": null
 		}
 	}
 }
