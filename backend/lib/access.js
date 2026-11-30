@@ -64,7 +64,7 @@ export default function (tokenString) {
 		token: Token,
 
 		get visibility() {
-			return permissions.visibility;
+			return isAdmin ? "all" : permissions.visibility;
 		},
 
 		/**
