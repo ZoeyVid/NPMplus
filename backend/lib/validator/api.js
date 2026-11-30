@@ -17,8 +17,8 @@ const untrimmedPaths = new Set([
 	"/advanced_config",
 	"/npmplus_advanced_config",
 	"/npmplus_location_config",
-	"/locations/advanced_config",
-	"/meta/html",
+	"/locations/npmplus_location_config",
+	"/npmplus_html",
 ]);
 
 const trimStrings = (value, path = "", depth = 0) => {
