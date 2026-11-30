@@ -85,7 +85,6 @@ const internalAccessList = {
 			await internalAuditLog.add(access, {
 				action: "created",
 				object_type: "access-list",
-				object_id: freshRow.id,
 				meta: freshRow,
 			});
 		}
@@ -187,7 +186,6 @@ const internalAccessList = {
 			await internalAuditLog.add(access, {
 				action: "updated",
 				object_type: "access-list",
-				object_id: data.id,
 				meta: savedRow,
 			});
 		}
@@ -308,7 +306,6 @@ const internalAccessList = {
 			await internalAuditLog.add(access, {
 				action: "deleted",
 				object_type: "access-list",
-				object_id: row.id,
 				meta: deletedRow,
 			});
 		}
