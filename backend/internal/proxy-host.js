@@ -12,8 +12,7 @@ const authProvider = (authRequest) => authRequest?.replace("-send-basic-auth", "
 
 const hasAuthRequestUpstreamConflict = (host) => {
 	const locations = (host.locations ?? []).filter(
-		({ npmplus_enabled, npmplus_auth_request = "none" }) =>
-			npmplus_enabled !== false && npmplus_auth_request !== "none",
+		({ enabled, npmplus_auth_request = "none" }) => enabled !== false && npmplus_auth_request !== "none",
 	);
 	return locations.some((location) => {
 		if (authProvider(host.npmplus_auth_request) === authProvider(location.npmplus_auth_request)) {
