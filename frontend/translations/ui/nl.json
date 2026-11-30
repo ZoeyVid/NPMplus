@@ -54,6 +54,8 @@
 	"certificate.custom-certificate": "Certificaat",
 	"certificate.custom-certificate-key": "Certificaatsleutel",
 	"certificate.custom-intermediate": "Intermediate certificaat",
+	"certificate.dummy.subtitle": "Zelfondertekend, browsers tonen een waarschuwing",
+	"certificate.dummy.title": "Dummycertificaat",
 	"certificate.in-use": "In gebruik",
 	"certificate.none.subtitle": "Geen certificaat toegewezen",
 	"certificate.none.subtitle.for-http": "Deze host gebruikt geen HTTPS",

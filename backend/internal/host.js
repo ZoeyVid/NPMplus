@@ -34,7 +34,7 @@ const internalHost = {
 	cleanSslHstsData: (newCert, data, existingData) => {
 		const combinedData = { ...existingData, ...data };
 
-		if (!(combinedData.certificate_id > 0) && !newCert) {
+		if (!Number.isInteger(combinedData.certificate_id) && !newCert) {
 			combinedData.ssl_forced = false;
 			combinedData.npmplus_http3_support = false;
 			combinedData.npmplus_mtls_certificate_id = null;
@@ -48,7 +48,7 @@ const internalHost = {
 			combinedData.ssl_forced = true;
 		}
 
-		if (!combinedData.ssl_forced) {
+		if (!combinedData.ssl_forced || combinedData.certificate_id === 0) {
 			combinedData.hsts_enabled = false;
 		}
 
