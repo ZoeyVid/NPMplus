@@ -81,7 +81,7 @@ const internalSetting = {
 	 */
 	getAll: (access) => {
 		access.canAdmin();
-		return settingModel.query().orderBy("description", "ASC");
+		return settingModel.query().orderBy("id", "ASC");
 	},
 };
 
