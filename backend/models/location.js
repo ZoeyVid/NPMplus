@@ -9,7 +9,7 @@ import AccessList from "./access_list.js";
 Model.knex(db());
 
 const boolFields = [
-	"npmplus_enabled",
+	"enabled",
 	"npmplus_noindex",
 	"npmplus_disable_crowdsec_appsec",
 	"npmplus_disable_proxy_request_buffering",
@@ -19,7 +19,7 @@ const boolFields = [
 
 class Location extends Model {
 	$beforeInsert() {
-		this.advanced_config ??= "";
+		this.npmplus_location_config ??= "";
 	}
 
 	$parseDatabaseJson(json) {

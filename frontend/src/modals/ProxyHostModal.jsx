@@ -56,7 +56,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 				createUiLocation({
 					...location,
 					forwardPort: location.forwardPort || "",
-					advancedConfig: stripAdminConfig ? "" : location.advancedConfig,
+					npmplusLocationConfig: stripAdminConfig ? "" : location.npmplusLocationConfig,
 					npmplusAccessListIds: accessLists.map((accessList) => accessList.id),
 				}),
 			),
@@ -325,7 +325,9 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 															<button
 																type="button"
 																className="btn p-0"
-																title={intl.formatMessage({ id: "nginx-config.label" })}
+																title={intl.formatMessage({
+																	id: "nginx-config.location.label",
+																})}
 																onClick={() => setAdvVisible((prev) => !prev)}
 															>
 																<IconSettings size={20} />
