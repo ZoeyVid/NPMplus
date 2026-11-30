@@ -29,11 +29,11 @@
 			"example": 2
 		},
 		"certificate_id": {
-			"description": "Certificate ID",
+			"description": "Certificate ID, 0 for the dummy certificate",
 			"anyOf": [
 				{
 					"type": ["integer", "null"],
-					"minimum": 1,
+					"minimum": 0,
 					"example": 5
 				},
 				{
@@ -579,6 +579,26 @@
 					"if": {
 						"properties": {
 							"certificate_id": {
+								"const": 0
+							}
+						},
+						"required": [
+							"certificate_id"
+						]
+					},
+					"then": {
+						"properties": {
+							"hsts_enabled": {
+								"type": "boolean",
+								"const": false
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"certificate_id": {
 								"const": null
 							}
 						}
@@ -772,6 +792,26 @@
 				},
 				{
 					"$ref": "#/properties/mtls_update_rules"
+				},
+				{
+					"if": {
+						"properties": {
+							"certificate_id": {
+								"const": 0
+							}
+						},
+						"required": [
+							"certificate_id"
+						]
+					},
+					"then": {
+						"properties": {
+							"hsts_enabled": {
+								"type": "boolean",
+								"const": false
+							}
+						}
+					}
 				},
 				{
 					"if": {
