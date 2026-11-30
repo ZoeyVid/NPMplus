@@ -84,7 +84,6 @@ const internalUser = {
 		await internalAuditLog.add(access, {
 			action: "created",
 			object_type: "user",
-			object_id: user.id,
 			meta: user,
 		});
 
@@ -147,7 +146,6 @@ const internalUser = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "user",
-			object_id: savedUser.id,
 			meta: { ...savedUser, avatar_changed: true },
 		});
 
@@ -207,7 +205,6 @@ const internalUser = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "user",
-			object_id: user.id,
 			meta: user,
 		});
 
@@ -285,7 +282,6 @@ const internalUser = {
 		await internalAuditLog.add(access, {
 			action: "deleted",
 			object_type: "user",
-			object_id: user.id,
 			meta: user,
 		});
 
@@ -358,7 +354,6 @@ const internalUser = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "user",
-			object_id: user.id,
 			meta: {
 				name: user.name,
 				password_changed: true,
@@ -417,7 +412,6 @@ const internalUser = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "user",
-			object_id: user.id,
 			meta: {
 				name: user.name,
 				permissions,
@@ -437,7 +431,6 @@ const internalUser = {
 		await internalAuditLog.add(access, {
 			action: "updated",
 			object_type: "user",
-			object_id: user.id,
 			meta: {
 				name: user.name,
 				sessions_revoked: true,

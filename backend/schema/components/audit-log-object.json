@@ -4,10 +4,8 @@
 	"required": [
 		"id",
 		"created_on",
-		"modified_on",
 		"user_id",
 		"object_type",
-		"object_id",
 		"action",
 		"meta"
 	],
@@ -19,18 +17,12 @@
 		"created_on": {
 			"$ref": "../common.json#/properties/created_on"
 		},
-		"modified_on": {
-			"$ref": "../common.json#/properties/modified_on"
-		},
 		"user_id": {
 			"$ref": "../common.json#/properties/user_id"
 		},
 		"object_type": {
 			"type": "string",
 			"example": "certificate"
-		},
-		"object_id": {
-			"$ref": "../common.json#/properties/id"
 		},
 		"action": {
 			"type": "string",
