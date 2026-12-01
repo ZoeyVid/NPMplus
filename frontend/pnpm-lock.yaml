@@ -601,125 +601,125 @@ packages:
   '@scarf/scarf@1.4.0':
     resolution: {integrity: sha512-xxeapPiUXdZAE3che6f3xogoJPeZgig6omHEy1rIY5WVsB3H2BHNnZH+gHG6x91SCWyQCzWGsuL2Hh3ClO5/qQ==}
 
-  '@swagger-api/apidom-ast@1.15.0':
-    resolution: {integrity: sha512-KKzgtaT42JN0ziT6OaC7PrEO8Nmg38uYXEQDgyEAiPkJy7Jdht9Hu/qFSOgvqSj8MdlLvhujqF9HSBV//gXdTQ==}
+  '@swagger-api/apidom-ast@1.16.0':
+    resolution: {integrity: sha512-Zo46zvSqBemRf6Wju0L2bvp9V+MZEVwZiedcLVcBTyHlfWZimN8/+XZ/l1tRzhW8I932vxnLgh6b9GseeDiwQA==}
 
-  '@swagger-api/apidom-core@1.15.0':
-    resolution: {integrity: sha512-umi/tl5ou1bKF4PM1OuKSlza1GmiIDAGpULJ/0yZH0ijZ5V1vXrT+81Y5gr2aQ57Vqu/N/vZXHPz9g1ZiCwggg==}
+  '@swagger-api/apidom-core@1.16.0':
+    resolution: {integrity: sha512-7Y9iiFtdwxq2YKdKHJxPYPxEmd8sDKpTg61PcvjX9fisWeAOsjxaTfu5xGpOloyJ3fZIRkNDhgIOwU3OJpBHmw==}
 
-  '@swagger-api/apidom-error@1.15.0':
-    resolution: {integrity: sha512-H7HNJoA6UX7fdNTnjTHzRlodMy9WnrXkpAQLqaE5LiNnE8W/d78lg+gkMAa+lkTrr0flKHqLZHuBmMQlh8H/ew==}
+  '@swagger-api/apidom-error@1.16.0':
+    resolution: {integrity: sha512-L30470+XZP7tpKabf3pInZ70ST/a31MgtQASomqC2rzePL+iizAwwvp1JZ2oNSU5FxUzd/2iEISQH0ZzSUNA4Q==}
 
-  '@swagger-api/apidom-json-pointer@1.15.0':
-    resolution: {integrity: sha512-ZmOfIIsrxSS0jYAl8Ul7cFk1ERXbIeQ03BR3Cjl8VgdBLyppjaiVZcVXQ3Ha+7ciaIoiE7+SpHwyR0Mh2uWtqQ==}
+  '@swagger-api/apidom-json-pointer@1.16.0':
+    resolution: {integrity: sha512-+h4ZWsOlDQfQKjOX/kiToyKHG81lrlLdzExpTDEjP8sCKBIKnOj4JnEGWWya2LltddhxLQLkIw3ECP1Sv1TYEA==}
 
-  '@swagger-api/apidom-ns-a2a-1@1.15.0':
-    resolution: {integrity: sha512-jXjT4YmEfbaoj2BwZnbJFR9s+GLSn8WlgIZeG8PjT1c7XWXeXPoWW5+5G9hESMzA4ZT1AjfVydZfqxOUCQUddQ==}
+  '@swagger-api/apidom-ns-a2a-1@1.16.0':
+    resolution: {integrity: sha512-BHf0MzaC0dSW2g8hxMyI1nO4L1DFbgVG+XYMZtWg+rEX0ilnfnqgjjjSS7tufkwfW6KyXERCLp4+LSDYNFo87w==}
 
-  '@swagger-api/apidom-ns-api-design-systems@1.15.0':
-    resolution: {integrity: sha512-M08WfgKOasEJNRu/F5YcYkbnYMiWUPSDiM+7p8jbBkVOUvEq7p7MEK6dYes/ryg7Fm07TJ6BLwaK30aPHCM4Eg==}
+  '@swagger-api/apidom-ns-api-design-systems@1.16.0':
+    resolution: {integrity: sha512-sNW6tgwH4/tgPpocjvYsT19OiUDJSUziUb2Ko5wwEkkYSUiG9CcbSSJhdOfWWpXaNxJXpPqASQkIDainN0lp7A==}
 
-  '@swagger-api/apidom-ns-arazzo-1@1.15.0':
-    resolution: {integrity: sha512-80DYzzFmqUIL8X6YeoKZSzwwzc60yD1K/Sko6jpPM3HekxSv480I/TS0xag0rl+el0ivpApv0caN4cHLgXhuew==}
+  '@swagger-api/apidom-ns-arazzo-1@1.16.0':
+    resolution: {integrity: sha512-GWEV/8CJtSsIz0L3xujaoNhY2pXomPMIvnQRWdJ8VOPaWE9IzaulfDf7FZwVVdmgZpwmVsDobtvRSP9szLrKgQ==}
 
-  '@swagger-api/apidom-ns-asyncapi-2@1.15.0':
-    resolution: {integrity: sha512-KS5ATEoeRWgd5XX96AATel89cTDNFsZy1z6fXdJA3GauGKji/Rck7IfK7lpgJG38fDbxcy0pR7QNDb+u816VnQ==}
+  '@swagger-api/apidom-ns-asyncapi-2@1.16.0':
+    resolution: {integrity: sha512-LKA4COV4dAiPuZ8Ons5YMMQyjmFn0DobJCNP3jMqrkTG14c4bioBchNku1T06BxgHqz8VHt82TmS1gUi19jLaA==}
 
-  '@swagger-api/apidom-ns-asyncapi-3@1.15.0':
-    resolution: {integrity: sha512-uJrgHh9HKFreaJCKApK4Unrgx3YvsBNTUGjwwU3N4cG3g/SGp/CjGswrKkLCGGpqbl4b9kPsaw4K1XHddvsP3w==}
+  '@swagger-api/apidom-ns-asyncapi-3@1.16.0':
+    resolution: {integrity: sha512-TNe6gnDKNOH5FvFIc6pliwwCY+Fdh8BsTuqz+WIo7lKxLva150UIv8PzvksmvV63IbKEMudwMWAQY4wPn5etHg==}
 
-  '@swagger-api/apidom-ns-json-schema-2019-09@1.15.0':
-    resolution: {integrity: sha512-Av94P2wGuP2WCJc58DXZMrEV1TJQHgenAv9KjiLd1HxYqDLA3hDVsPdkf/CshjU58KcbbmlVd5BtMHUX+u4Few==}
+  '@swagger-api/apidom-ns-json-schema-2019-09@1.16.0':
+    resolution: {integrity: sha512-dwZfz0MLz5IBDwk4TbanDL0ld9WICqhSPtxh6Hke8BEaHhiMNzP7nOqMaxF9Co4X2SlxoIqhS4dNsNVW1dvEeA==}
 
-  '@swagger-api/apidom-ns-json-schema-2020-12@1.15.0':
-    resolution: {integrity: sha512-i9fxMDS/bxelYnwabApDLjKmeZaIs5lusRs+w9J77R3Yck5gIKQCTQUs4XrGYcChhrdl3bGx4eja3PCIuIYH/g==}
+  '@swagger-api/apidom-ns-json-schema-2020-12@1.16.0':
+    resolution: {integrity: sha512-3NS1cwaJBsiayzejOn53+kmo7SNqUV2lWZqXGMiagoVQVgXVYQkTlyqbiW3Y4TIyN5bI6ShIscPzEuoon/490Q==}
 
-  '@swagger-api/apidom-ns-json-schema-draft-4@1.15.0':
-    resolution: {integrity: sha512-XRbEh2XOrEa/DFyWMcVOqEMhPB/09MEEjNo0JyH95aBUAu/ymtw3yNQaqvr9bCm2Myt5fz6m/LIzSD3IGUui4w==}
+  '@swagger-api/apidom-ns-json-schema-draft-4@1.16.0':
+    resolution: {integrity: sha512-H6nUWzVXKo1ZBHfYwxKIfBIkO+ZXBMreJpmhkZEfdPOzI53WlqBsYST20mNBI1zTJULxWTlnGV5IuyS6Pk1oYg==}
 
-  '@swagger-api/apidom-ns-json-schema-draft-6@1.15.0':
-    resolution: {integrity: sha512-kbDMAFzQQXiHKZzTfvuJ2x0XYa9p5VcCSeVYVs1x3hyCNb5eerHz61t0SA9hpfavwgSymWyJHUu/PTxrZB4a8g==}
+  '@swagger-api/apidom-ns-json-schema-draft-6@1.16.0':
+    resolution: {integrity: sha512-5Hue4jzU6xBIK7cn+eeoPeJfFDX3U7C+QYAH107zguj7THjmduoCoS7RVlxYu12KDTOc3w+PzGbitWT4gTornQ==}
 
-  '@swagger-api/apidom-ns-json-schema-draft-7@1.15.0':
-    resolution: {integrity: sha512-aTfLmH11DgCctv4qn4TG207AVFPNwkeaLl8sdyCOHGYJ4UtUv2ZsBGW4RqLY4pwGrRFF7+iUbYhfniTi4/vy6g==}
+  '@swagger-api/apidom-ns-json-schema-draft-7@1.16.0':
+    resolution: {integrity: sha512-QqtK2581lUIXnKfPURPGGy43gNK/p9rzgRuHIW5Kww8+ENBUBjdzs3cr1T2YiuaJjGkP/KhKvdVkhDbMsPCn5g==}
 
-  '@swagger-api/apidom-ns-openapi-2@1.15.0':
-    resolution: {integrity: sha512-wQ/kS6Ws8wpO11jhVnhmuuV4acZH4HqxeJZMPsUbaQzu5vFUu7T26yRhwDELrtZfArMhPCwSG7uVs51QiYQ1ug==}
+  '@swagger-api/apidom-ns-openapi-2@1.16.0':
+    resolution: {integrity: sha512-v8G6aomEB6xnBMTmCTgF9x9XA3xqtB5FKM9QnBdeV9MsMt5ObywQi+RrlKpNAeCOxsmK/Z6tYmrNUtWlGJ3TVg==}
 
-  '@swagger-api/apidom-ns-openapi-3-0@1.15.0':
-    resolution: {integrity: sha512-rpI2Q8HjaC4gz+lb2rX2xce3hqlA154vQfhyOgCv3G2/p0DTsRvVex0UjofDcCqfpUJ70AyaOhUG7o+XeM9+8A==}
+  '@swagger-api/apidom-ns-openapi-3-0@1.16.0':
+    resolution: {integrity: sha512-fckyJUp2dWadRhWZxgOcJZwND0cYX8bOYpe7+WJtxLJGr83ZphpRTFLuJ3YCJGU9eGLkvodC745ZfYRXvWtB7g==}
 
-  '@swagger-api/apidom-ns-openapi-3-1@1.15.0':
-    resolution: {integrity: sha512-j+8PUqI8RvaI06iQVFTTZIeu3OeU++e5m1w3gTw46jy96yddaChoC1DEPBupk5Hd/faCkQn++4d6QHknMN8oWA==}
+  '@swagger-api/apidom-ns-openapi-3-1@1.16.0':
+    resolution: {integrity: sha512-qZ/iJvOQ2T5Jnkk8JH+N3tKU9xF3GXfOgekZ1pxWxejS/6VFuEtUYtXcjLTmrwn7KG84KS9ibpzOOpFrwqes/Q==}
 
-  '@swagger-api/apidom-ns-openapi-3-2@1.15.0':
-    resolution: {integrity: sha512-qYz7Pe2+ZRy8k/P7RIDexlb21RH5EnNsp9BG7gSP+4ik1eBWBRjD2YhDhvnrH4bc3WYtIaXR1rGG/2hi7XMxew==}
+  '@swagger-api/apidom-ns-openapi-3-2@1.16.0':
+    resolution: {integrity: sha512-Qn2qbCkBsWLeIW8yWPx2EZCl6R/VZYP5eYq/SzjdAbbHlrxf8cjrcondWoCllXoTxnisIJ2o1jWI1mKhE7wKIQ==}
 
-  '@swagger-api/apidom-parser-adapter-a2a-json-1@1.15.0':
-    resolution: {integrity: sha512-szRPykNQPvFoJSsFzf1S7CEKGsioS2B2X8fbchNTCNDzLpdJsOgHXEaQ96rr46ERrTMbmuIz6XjP30gd7D/3jw==}
+  '@swagger-api/apidom-parser-adapter-a2a-json-1@1.16.0':
+    resolution: {integrity: sha512-M1bwYl2DrCbAGgoOFOtq6R6lPeqHmTOkOC3rKItMDJ8JDo4gCophUcW8w56753zhrAfsT4hhNz80thWhJmWPQg==}
 
-  '@swagger-api/apidom-parser-adapter-a2a-yaml-1@1.15.0':
-    resolution: {integrity: sha512-ZEdlxdAW/zndAc939LAiha4Hw4doMptigWSZJdkJ+bqAr7KkfagQc6crlDZ2W4V7SZBRe7s4ZM18KRGlwyTh9Q==}
+  '@swagger-api/apidom-parser-adapter-a2a-yaml-1@1.16.0':
+    resolution: {integrity: sha512-MTQvssmYjasgujgkyugD5aT4B5/m6sQtPc0syd3luoylpZGna/vge8A6SUV3zN+FNtbmBLlthx8uPE2AIbQhEQ==}
 
-  '@swagger-api/apidom-parser-adapter-api-design-systems-json@1.15.0':
-    resolution: {integrity: sha512-EabC8ByK5tHmyzVZcse99EFVp6C2Ljia7hMuy/kgujx561zd90tFRJR6mtAL+pX3MQ2+mjiSHcsNx6DVGDcMNw==}
+  '@swagger-api/apidom-parser-adapter-api-design-systems-json@1.16.0':
+    resolution: {integrity: sha512-48TuX08ES192jev3nDX7QLow5KTilbWXLYe3Ql9uEzS9zeDnolbHRfK0p2SdwfHJ8Fh7tQYCNSUWqurqbuS23Q==}
 
-  '@swagger-api/apidom-parser-adapter-api-design-systems-yaml@1.15.0':
-    resolution: {integrity: sha512-zHfBgqz1RfIpMwN3khBVS68Q8fn79Mas/hxQasYShEeJ902sgZWtYbkL1M1c3Gfmrcw3mNVzmlqHWyvF7E0++Q==}
+  '@swagger-api/apidom-parser-adapter-api-design-systems-yaml@1.16.0':
+    resolution: {integrity: sha512-nUoMk5vpcQUArszFCPjW5cmZanAet7bswlQOT3OCzSwCK6AWWvMiLi1Wr9XwXCCDQzCwAhFVoIX5REanU1EPRg==}
 
-  '@swagger-api/apidom-parser-adapter-arazzo-json-1@1.15.0':
-    resolution: {integrity: sha512-gycdWG9gYIMzBDwdNGAKuqy0dp5RRJsvO15KxPnxRoYSI95Njid0BU5s0XCMn6m54svGgfmHs1nhmtZ/FiWDvQ==}
+  '@swagger-api/apidom-parser-adapter-arazzo-json-1@1.16.0':
+    resolution: {integrity: sha512-+egwCGf77dHVMCov0KNvpm57FTFTtDyaLmh5KiQNRhsG/ZZsJccZhB+Zizsq6+do0XUU22dz7tzGVAsflTfpgQ==}
 
-  '@swagger-api/apidom-parser-adapter-arazzo-yaml-1@1.15.0':
-    resolution: {integrity: sha512-ZAc1ztVUzqDrJjdZhs5tBn6qJ1vo2PYKZ7kQApg7dPjnHOKUNZIArPiMOSrx/CcDXrfeU/T0K2iXBlld6MGOGQ==}
+  '@swagger-api/apidom-parser-adapter-arazzo-yaml-1@1.16.0':
+    resolution: {integrity: sha512-ErYhj5su1d7Uqn/D2/1qzgb9L32w7kHi37d4257UVAr3P2rH30J/dkU/Lq8lIlDbxzkScPlpIfNOt1G6aVv0XA==}
 
-  '@swagger-api/apidom-parser-adapter-asyncapi-json-2@1.15.0':
-    resolution: {integrity: sha512-TY1SGGpxujfG515+DO9JoSsnYv3sPzsz3p6Zy/+2O+6X6CBcGvQ4fKfoa2aULlluM5wyjnydRb4qs/whjKNp0A==}
+  '@swagger-api/apidom-parser-adapter-asyncapi-json-2@1.16.0':
+    resolution: {integrity: sha512-pHlkm8IWpldgrPa1uC1OeIsr4Mo36aPtPX40YSdppkPWWwVVEoI6w9kgGwcoTjTW37W2thcRZnK3vLh+nZq0Pg==}
 
-  '@swagger-api/apidom-parser-adapter-asyncapi-json-3@1.15.0':
-    resolution: {integrity: sha512-XRluLdh8NaPWdkgF7lbPJNEx7hZnAiVR7DcO+5EJfHzw2ACeAAzr9vOYkApZ6yM4oWgqfA5RRsmlrjjC08c9dw==}
+  '@swagger-api/apidom-parser-adapter-asyncapi-json-3@1.16.0':
+    resolution: {integrity: sha512-N1q5ciltiHnnFFd6DCi9ivusMDTwuwnjvb+KiXXjgs9xoEtOBjjDJkflLZTxIIOFLmN6hgLB+ObSdYlOkiEYGw==}
 
-  '@swagger-api/apidom-parser-adapter-asyncapi-yaml-2@1.15.0':
-    resolution: {integrity: sha512-VpEj2Lgz3eEXCv69Lm7M1pAPCh1q8FtpcqT7i/2d300Z33sY4gMbF2APJZN/u9XZuGQ6ZkWiis1nI0kQDK5giA==}
+  '@swagger-api/apidom-parser-adapter-asyncapi-yaml-2@1.16.0':
+    resolution: {integrity: sha512-4otvKroGnaP02UvuCpxbL2MFAUe0iztKADI/swmp7KjV2tKdznbvstLvq0CWL7ETeiu4r1y274xNPfsMC83r7w==}
 
-  '@swagger-api/apidom-parser-adapter-asyncapi-yaml-3@1.15.0':
-    resolution: {integrity: sha512-fH9+aRZ6cThZHSXF7v1cq8+6I/4luumoZb+/+dHD4H6jfaCxxY5UdXF0yJcPlhGYAZIZgTUHR/cbdgJks2VTTQ==}
+  '@swagger-api/apidom-parser-adapter-asyncapi-yaml-3@1.16.0':
+    resolution: {integrity: sha512-I5I3qVDgMPi2BLP5XZeZrvYJkGsRTWOOuwA+FpCMBAUgV5yWRVPr2+is2D+QglcJ7aWXpjcSvyqyPMOyrG+Z4A==}
 
-  '@swagger-api/apidom-parser-adapter-json-schema-json-2020-12@1.15.0':
-    resolution: {integrity: sha512-OM+rSR8pmfrXEGsDUpMLZ5Rh7Vk0FWlI3b7pp33ujYsQ/SsoPMVKvZC7/2ZWYqOfYy4MhBIUnkU9e99eprM93w==}
+  '@swagger-api/apidom-parser-adapter-json-schema-json-2020-12@1.16.0':
+    resolution: {integrity: sha512-Hf0HI+31pD93zsw+HBYrOIuHXdPcSVCL9G0M2xceIS3HSQ38UuPQGE2xlpBezi3ihBU9tBRZPIPKibX+6BvyMg==}
 
-  '@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12@1.15.0':
-    resolution: {integrity: sha512-Vm5utRDSTogRR1aDlzr799ozcz3CFeF71r6I+7/uhC//P7+n87IjH8QNkp74RTN4ieNEC1K8JC0AI4WETZ8oIw==}
+  '@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12@1.16.0':
+    resolution: {integrity: sha512-fz2UK9mbco5j3Ozm1trJNKPC5anix5SCuEX6iydExMBylqc+zgMUjiwdtLBdzOcRd8Riaoz0CmnZXzd/Oz4T7g==}
 
-  '@swagger-api/apidom-parser-adapter-json@1.15.0':
-    resolution: {integrity: sha512-5qtiatLBEimKJPCufJCbEik9rj/IFtpLldhCuXP7YXu0K+x4AXHBcbce5LFQA5BJroJMMyUboL34HykK8RXO6g==}
+  '@swagger-api/apidom-parser-adapter-json@1.16.0':
+    resolution: {integrity: sha512-/tymsnZY/26dl4z4ojWAC59aoIwFaXGaXJI5+m+LMwF8K8WE7erjHBdSvLx8Jc2u4U7NH1yASjV43syJF8FjFQ==}
 
-  '@swagger-api/apidom-parser-adapter-openapi-json-2@1.15.0':
-    resolution: {integrity: sha512-RsLXNsKd/DxZAfJlJPFk/9qrQKGbjmEvrL8e4+g8EsWFInBQMvos0SUB578BFpLDMJSrAFrh7apQvuRqylQD+g==}
+  '@swagger-api/apidom-parser-adapter-openapi-json-2@1.16.0':
+    resolution: {integrity: sha512-YOq1wNsvShSXe57IPM1EcX8Tdh7CC1CE/S70vLHmB0CI/Cb7lfGzhOEKRbbTBAI8W/cU8lbcHwDSlf2PLK2hDg==}
 
-  '@swagger-api/apidom-parser-adapter-openapi-json-3-0@1.15.0':
-    resolution: {integrity: sha512-E3ylB8OP1hifH+qNI1zYUO9lZdvPxT5vEABthj9Zb/owA9SXzCXqBpggPRwkoWGV9EpYwrFQhPcTF1J/INb+9A==}
+  '@swagger-api/apidom-parser-adapter-openapi-json-3-0@1.16.0':
+    resolution: {integrity: sha512-A7vt50vwcI5NXOKrBYCcQdnnyNCOcv83CQ59IeiX4LXvSWtpCbQpqJJvjDUOJPROFPejpUXRKeboI1Q6LFQOWg==}
 
-  '@swagger-api/apidom-parser-adapter-openapi-json-3-1@1.15.0':
-    resolution: {integrity: sha512-QZMwpuwZs9pVmtYbFV3CESjTfcoINXobvkB1/oWaV44lhY9hoL4FiGsjaDophtlzvTujR+H29fIiPO0KGjtbEA==}
+  '@swagger-api/apidom-parser-adapter-openapi-json-3-1@1.16.0':
+    resolution: {integrity: sha512-Cck4SeAF4kLa5IqlGO4NYjdb/OFNOmd1dFhiKKmPYUMqZJgtQJtdsUOzm4msDnMUS2h42/AdWDJHm2YycvNLRA==}
 
-  '@swagger-api/apidom-parser-adapter-openapi-json-3-2@1.15.0':
-    resolution: {integrity: sha512-QPFPr0vToLExOUq3oqDdI9gpgzWeZqNk9GWG+qHn0JX9FCKIybeKCmyGb1MFuHCvLB2xHfhG+BVYlZK/qaGdRw==}
+  '@swagger-api/apidom-parser-adapter-openapi-json-3-2@1.16.0':
+    resolution: {integrity: sha512-CLa67Dj94pbWO9VKA+AmnUmd8jTaulDI1vmwLgQSTlyZCFKWLE/q87cILkVTRlVgW/Ds4b5ygivecVJxpFhekw==}
 
-  '@swagger-api/apidom-parser-adapter-openapi-yaml-2@1.15.0':
-    resolution: {integrity: sha512-Ij4GzYvjU6UDjb39ztZv23J5qzJU0fWusRcMQ/Fu7xEeN3RyyJICXZG9ix+GjukVLUk/EixKsaud98EMAoLv5Q==}
+  '@swagger-api/apidom-parser-adapter-openapi-yaml-2@1.16.0':
+    resolution: {integrity: sha512-8YjRlkR0ZUdNDVpfT/9SHCNjNIFYaybU23y0gBKqllPOVnPYsXng6MCcEILRPESAcARq+wvKkky9KOYO30hPnw==}
 
-  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-0@1.15.0':
-    resolution: {integrity: sha512-HlWjfkxlJkYJV2dRVvO76nk+gqmDVk3nWWELsi86QsQhLhQbmDrcTJjg9t7EWRU9YlNF+xHARq1ylX+5NmSskg==}
+  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-0@1.16.0':
+    resolution: {integrity: sha512-jV/OWh1wnDzH3B836f/K7GdDPGpn+mhV9aqE9IBeImCkB66zyLGIaVvRnjy0zY8U+mnNgqTEIirH8qKEE5pYag==}
 
-  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-1@1.15.0':
-    resolution: {integrity: sha512-n95O8uPYD6mmsGYRz0MkHrzR2lIDCFojqlygEoziGQaEKAMpi/nglJnp3Un5eE4eLWxM5N/eeacTpGGlnQ397Q==}
+  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-1@1.16.0':
+    resolution: {integrity: sha512-O7kYyGctLgvcyRJQi+c5XqytfQZYvr7KnoCZ3HxpPyoS1GpsPIetZ+rHQU/R79lJU3SG3zlMK1S3kz8wCKeboQ==}
 
-  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-2@1.15.0':
-    resolution: {integrity: sha512-suXMImLcS3KMH8IJ/XG4pyQo6eyHvxl53Kkmyy1DeMzd9w07l2Rh9Rt/rohJIxss5j7ff+Dw5ad0/yn9K9n1SA==}
+  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-2@1.16.0':
+    resolution: {integrity: sha512-+ZYAMXwUxO0DAv01u92AXgpf7yTSsS/4cFZczH5/lDqafDXbjGUfBWz5Y8HayAW2Lg0MlT0tJcB7m/d93HzFIA==}
 
-  '@swagger-api/apidom-parser-adapter-yaml-1-2@1.15.0':
-    resolution: {integrity: sha512-fthP2w722THaHZOQYPj7jNqLUucVmkdSUTaGj9E+xH1HgsacePipdvV7hkTDq9nkj43uCnCE5bz8HZ9DPlKHSQ==}
+  '@swagger-api/apidom-parser-adapter-yaml-1-2@1.16.0':
+    resolution: {integrity: sha512-dul+wZIerTduPxV89ydMzeDYOZ8M23yxjsz4yPocICswON6wv1FtACEPAANFC30q/MwCy5HVEXMrpENC9kS6CQ==}
 
   '@swagger-api/apidom-reference@1.15.0':
     resolution: {integrity: sha512-tod1U4BDvmk0ET5Q509XF+LxA9lagjX0OxpxNdmdJiPxq8C8R5XYN8l744tANLuc3c83m09slOHfeCIG9f8P1w==}
@@ -904,8 +904,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  brace-expansion@5.1.0:
-    resolution: {integrity: sha512-aa11Dv491GKnYqxaul3aRJ0szew7yMJMfZPnqD44NjGrZXoj62l41OEDDpdpC4eE2P88vBFfLuSyRhpG91NUvg==}
+  brace-expansion@5.1.2:
+    resolution: {integrity: sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==}
     engines: {node: 20 || >=22}
 
   buffer@6.0.3:
@@ -1326,8 +1326,8 @@ packages:
     resolution: {integrity: sha512-bjdr2xW1dBCMsMGGsUeqM4eFI60m94+szhxWys+B1ztIt6gWSfeGBdSVCIawezeHYLYn0j6zrsXdQS/JllBzww==}
     engines: {node: '>=6'}
 
-  minimatch@11.0.9:
-    resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
+  minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
     engines: {node: 20 || >=22}
 
   ms@2.1.3:
@@ -2131,20 +2131,20 @@ snapshots:
 
   '@scarf/scarf@1.4.0': {}
 
-  '@swagger-api/apidom-ast@1.15.0':
+  '@swagger-api/apidom-ast@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-error': 1.15.0
+      '@swagger-api/apidom-error': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       unraw: 3.0.0
 
-  '@swagger-api/apidom-core@1.15.0':
+  '@swagger-api/apidom-core@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-ast': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
+      '@swagger-api/apidom-ast': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
       '@types/ramda': 0.30.2
       minim: 0.23.8
       ramda: 0.30.1
@@ -2152,314 +2152,314 @@ snapshots:
       short-unique-id: 5.3.2
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-error@1.15.0':
+  '@swagger-api/apidom-error@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
 
-  '@swagger-api/apidom-json-pointer@1.15.0':
+  '@swagger-api/apidom-json-pointer@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
       '@swaggerexpert/json-pointer': 2.10.2
 
-  '@swagger-api/apidom-ns-a2a-1@1.15.0':
+  '@swagger-api/apidom-ns-a2a-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
     optional: true
 
-  '@swagger-api/apidom-ns-api-design-systems@1.15.0':
+  '@swagger-api/apidom-ns-api-design-systems@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-1': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-1': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
     optional: true
 
-  '@swagger-api/apidom-ns-arazzo-1@1.15.0':
+  '@swagger-api/apidom-ns-arazzo-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-2020-12': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-2020-12': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
     optional: true
 
-  '@swagger-api/apidom-ns-asyncapi-2@1.15.0':
+  '@swagger-api/apidom-ns-asyncapi-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-draft-7': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-draft-7': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
     optional: true
 
-  '@swagger-api/apidom-ns-asyncapi-3@1.15.0':
+  '@swagger-api/apidom-ns-asyncapi-3@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-asyncapi-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-asyncapi-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
     optional: true
 
-  '@swagger-api/apidom-ns-json-schema-2019-09@1.15.0':
+  '@swagger-api/apidom-ns-json-schema-2019-09@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-draft-7': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-draft-7': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-ns-json-schema-2020-12@1.15.0':
+  '@swagger-api/apidom-ns-json-schema-2020-12@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-2019-09': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-2019-09': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-ns-json-schema-draft-4@1.15.0':
+  '@swagger-api/apidom-ns-json-schema-draft-4@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-ast': 1.15.0
-      '@swagger-api/apidom-core': 1.15.0
+      '@swagger-api/apidom-ast': 1.16.0
+      '@swagger-api/apidom-core': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-ns-json-schema-draft-6@1.15.0':
+  '@swagger-api/apidom-ns-json-schema-draft-6@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-draft-4': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-draft-4': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-ns-json-schema-draft-7@1.15.0':
+  '@swagger-api/apidom-ns-json-schema-draft-7@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-draft-6': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-draft-6': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-ns-openapi-2@1.15.0':
+  '@swagger-api/apidom-ns-openapi-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-draft-4': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-draft-4': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
     optional: true
 
-  '@swagger-api/apidom-ns-openapi-3-0@1.15.0':
+  '@swagger-api/apidom-ns-openapi-3-0@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-draft-4': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-draft-4': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-ns-openapi-3-1@1.15.0':
+  '@swagger-api/apidom-ns-openapi-3-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-ast': 1.15.0
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-json-pointer': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-2020-12': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-0': 1.15.0
+      '@swagger-api/apidom-ast': 1.16.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-json-pointer': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-2020-12': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-0': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-ns-openapi-3-2@1.15.0':
+  '@swagger-api/apidom-ns-openapi-3-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-ast': 1.15.0
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-json-pointer': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-2020-12': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-0': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-1': 1.15.0
+      '@swagger-api/apidom-ast': 1.16.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-json-pointer': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-2020-12': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-0': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-1': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
       ts-mixer: 6.0.4
 
-  '@swagger-api/apidom-parser-adapter-a2a-json-1@1.15.0':
+  '@swagger-api/apidom-parser-adapter-a2a-json-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-a2a-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-a2a-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-a2a-yaml-1@1.15.0':
+  '@swagger-api/apidom-parser-adapter-a2a-yaml-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-a2a-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-a2a-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-api-design-systems-json@1.15.0':
+  '@swagger-api/apidom-parser-adapter-api-design-systems-json@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-api-design-systems': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-api-design-systems': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-api-design-systems-yaml@1.15.0':
+  '@swagger-api/apidom-parser-adapter-api-design-systems-yaml@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-api-design-systems': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-api-design-systems': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-arazzo-json-1@1.15.0':
+  '@swagger-api/apidom-parser-adapter-arazzo-json-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-arazzo-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-arazzo-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-arazzo-yaml-1@1.15.0':
+  '@swagger-api/apidom-parser-adapter-arazzo-yaml-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-arazzo-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-arazzo-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-asyncapi-json-2@1.15.0':
+  '@swagger-api/apidom-parser-adapter-asyncapi-json-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-asyncapi-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-asyncapi-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-asyncapi-json-3@1.15.0':
+  '@swagger-api/apidom-parser-adapter-asyncapi-json-3@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-asyncapi-3': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-asyncapi-3': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-asyncapi-yaml-2@1.15.0':
+  '@swagger-api/apidom-parser-adapter-asyncapi-yaml-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-asyncapi-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-asyncapi-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-asyncapi-yaml-3@1.15.0':
+  '@swagger-api/apidom-parser-adapter-asyncapi-yaml-3@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-asyncapi-3': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-asyncapi-3': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-json-schema-json-2020-12@1.15.0':
+  '@swagger-api/apidom-parser-adapter-json-schema-json-2020-12@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-2020-12': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-2020-12': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12@1.15.0':
+  '@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-2020-12': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-2020-12': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-json@1.15.0':
+  '@swagger-api/apidom-parser-adapter-json@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-ast': 1.15.0
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
+      '@swagger-api/apidom-ast': 1.16.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
@@ -2468,100 +2468,100 @@ snapshots:
       web-tree-sitter: 0.24.5
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-openapi-json-2@1.15.0':
+  '@swagger-api/apidom-parser-adapter-openapi-json-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-openapi-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-openapi-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-openapi-json-3-0@1.15.0':
+  '@swagger-api/apidom-parser-adapter-openapi-json-3-0@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-0': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-0': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-openapi-json-3-1@1.15.0':
+  '@swagger-api/apidom-parser-adapter-openapi-json-3-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-openapi-json-3-2@1.15.0':
+  '@swagger-api/apidom-parser-adapter-openapi-json-3-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-openapi-yaml-2@1.15.0':
+  '@swagger-api/apidom-parser-adapter-openapi-yaml-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-openapi-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-openapi-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-0@1.15.0':
+  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-0@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-0': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-0': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-1@1.15.0':
+  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-1@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-2@1.15.0':
+  '@swagger-api/apidom-parser-adapter-openapi-yaml-3-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
       '@types/ramda': 0.30.2
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optional: true
 
-  '@swagger-api/apidom-parser-adapter-yaml-1-2@1.15.0':
+  '@swagger-api/apidom-parser-adapter-yaml-1-2@1.16.0':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-ast': 1.15.0
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
+      '@swagger-api/apidom-ast': 1.16.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
       '@tree-sitter-grammars/tree-sitter-yaml': 0.7.1(tree-sitter@0.22.4)
       '@types/ramda': 0.30.2
       ramda: 0.30.1
@@ -2573,45 +2573,45 @@ snapshots:
   '@swagger-api/apidom-reference@1.15.0(debug@4.4.3)':
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
       '@types/ramda': 0.30.2
       axios: 1.21.1(debug@4.4.3)
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optionalDependencies:
-      '@swagger-api/apidom-json-pointer': 1.15.0
-      '@swagger-api/apidom-ns-a2a-1': 1.15.0
-      '@swagger-api/apidom-ns-arazzo-1': 1.15.0
-      '@swagger-api/apidom-ns-asyncapi-2': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-2020-12': 1.15.0
-      '@swagger-api/apidom-ns-openapi-2': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-0': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-1': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-a2a-json-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-a2a-yaml-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-api-design-systems-json': 1.15.0
-      '@swagger-api/apidom-parser-adapter-api-design-systems-yaml': 1.15.0
-      '@swagger-api/apidom-parser-adapter-arazzo-json-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-arazzo-yaml-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-asyncapi-json-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-asyncapi-json-3': 1.15.0
-      '@swagger-api/apidom-parser-adapter-asyncapi-yaml-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-asyncapi-yaml-3': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json-schema-json-2020-12': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-json-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-json-3-0': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-json-3-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-json-3-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-yaml-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-0': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-json-pointer': 1.16.0
+      '@swagger-api/apidom-ns-a2a-1': 1.16.0
+      '@swagger-api/apidom-ns-arazzo-1': 1.16.0
+      '@swagger-api/apidom-ns-asyncapi-2': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-2020-12': 1.16.0
+      '@swagger-api/apidom-ns-openapi-2': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-0': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-1': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-a2a-json-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-a2a-yaml-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-api-design-systems-json': 1.16.0
+      '@swagger-api/apidom-parser-adapter-api-design-systems-yaml': 1.16.0
+      '@swagger-api/apidom-parser-adapter-arazzo-json-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-arazzo-yaml-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-asyncapi-json-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-asyncapi-json-3': 1.16.0
+      '@swagger-api/apidom-parser-adapter-asyncapi-yaml-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-asyncapi-yaml-3': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json-schema-json-2020-12': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-json-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-json-3-0': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-json-3-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-json-3-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-yaml-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-0': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -2777,7 +2777,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  brace-expansion@5.1.0:
+  brace-expansion@5.1.2:
     dependencies:
       balanced-match: 4.0.4
 
@@ -3154,10 +3154,10 @@ snapshots:
     dependencies:
       lodash: 4.18.1
 
-  minimatch@11.0.9:
+  minimatch@11.0.10:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.0
+      brace-expansion: 5.1.2
 
   ms@2.1.3: {}
 
@@ -3508,12 +3508,12 @@ snapshots:
     dependencies:
       '@babel/runtime-corejs3': 7.29.16
       '@scarf/scarf': 1.4.0
-      '@swagger-api/apidom-core': 1.15.0
-      '@swagger-api/apidom-error': 1.15.0
-      '@swagger-api/apidom-json-pointer': 1.15.0
-      '@swagger-api/apidom-ns-json-schema-2020-12': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-1': 1.15.0
-      '@swagger-api/apidom-ns-openapi-3-2': 1.15.0
+      '@swagger-api/apidom-core': 1.16.0
+      '@swagger-api/apidom-error': 1.16.0
+      '@swagger-api/apidom-json-pointer': 1.16.0
+      '@swagger-api/apidom-ns-json-schema-2020-12': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-1': 1.16.0
+      '@swagger-api/apidom-ns-openapi-3-2': 1.16.0
       '@swagger-api/apidom-reference': 1.15.0(debug@4.4.3)
       '@swaggerexpert/cookie': 2.2.0
       deepmerge: 4.3.1
@@ -3526,29 +3526,29 @@ snapshots:
       ramda: 0.30.1
       ramda-adjunct: 5.1.0(ramda@0.30.1)
     optionalDependencies:
-      '@swagger-api/apidom-ns-asyncapi-2': 1.15.0
-      '@swagger-api/apidom-ns-asyncapi-3': 1.15.0
-      '@swagger-api/apidom-ns-openapi-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-api-design-systems-json': 1.15.0
-      '@swagger-api/apidom-parser-adapter-api-design-systems-yaml': 1.15.0
-      '@swagger-api/apidom-parser-adapter-arazzo-json-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-arazzo-yaml-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-asyncapi-json-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-asyncapi-json-3': 1.15.0
-      '@swagger-api/apidom-parser-adapter-asyncapi-yaml-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-asyncapi-yaml-3': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json-schema-json-2020-12': 1.15.0
-      '@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-json-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-json-3-0': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-json-3-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-json-3-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-yaml-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-0': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-1': 1.15.0
-      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-2': 1.15.0
-      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.15.0
+      '@swagger-api/apidom-ns-asyncapi-2': 1.16.0
+      '@swagger-api/apidom-ns-asyncapi-3': 1.16.0
+      '@swagger-api/apidom-ns-openapi-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-api-design-systems-json': 1.16.0
+      '@swagger-api/apidom-parser-adapter-api-design-systems-yaml': 1.16.0
+      '@swagger-api/apidom-parser-adapter-arazzo-json-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-arazzo-yaml-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-asyncapi-json-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-asyncapi-json-3': 1.16.0
+      '@swagger-api/apidom-parser-adapter-asyncapi-yaml-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-asyncapi-yaml-3': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json-schema-json-2020-12': 1.16.0
+      '@swagger-api/apidom-parser-adapter-json-schema-yaml-2020-12': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-json-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-json-3-0': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-json-3-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-json-3-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-yaml-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-0': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-1': 1.16.0
+      '@swagger-api/apidom-parser-adapter-openapi-yaml-3-2': 1.16.0
+      '@swagger-api/apidom-parser-adapter-yaml-1-2': 1.16.0
     transitivePeerDependencies:
       - debug
       - supports-color
