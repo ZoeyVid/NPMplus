@@ -63,6 +63,7 @@ const cleanForwardOptions = (item) => {
 			item.npmplus_upstream_compression = false;
 		} else {
 			item.npmplus_fancyindex = false;
+			if (item.forward_host.startsWith("cu_")) item.forward_port = null;
 		}
 	}
 	if (!item.npmplus_disable_crowdsec_appsec) item.npmplus_disable_proxy_request_buffering = false;
