@@ -30,6 +30,8 @@ const cleanStreamData = (data, existingData) => {
 		combinedData.npmplus_mtls_verify_client_optional = false;
 	}
 
+	if (combinedData.forwarding_host.startsWith("cu_")) combinedData.forwarding_port = "";
+
 	return combinedData;
 };
 

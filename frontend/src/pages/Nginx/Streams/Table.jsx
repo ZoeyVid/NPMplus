@@ -22,6 +22,7 @@ import {
 } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
+import { forwardingSummary } from "src/modules/Forward";
 import { MANAGE, STREAMS } from "src/modules/Permissions";
 
 const features = tableFeatures({
@@ -84,7 +85,7 @@ export default function Table({
 				return value || <span className="text-secondary">—</span>;
 			},
 		}),
-		columnHelper.accessor((row) => `${row.forwardingHost}${row.forwardingPort ? `:${row.forwardingPort}` : ""}`, {
+		columnHelper.accessor(forwardingSummary, {
 			id: "destination",
 			header: intl.formatMessage({ id: "column.destination" }),
 			cell: (info) => info.getValue(),
