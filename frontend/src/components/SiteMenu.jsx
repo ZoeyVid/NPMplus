@@ -12,6 +12,7 @@ import {
 	IconShield,
 	IconUsers,
 } from "@tabler/icons-react";
+import cn from "clsx";
 import React from "react";
 import { useLocation } from "react-router";
 import { NavLink } from "src/components";
@@ -37,6 +38,15 @@ const menuGroups = [
 			label: "proxy-hosts",
 			permissionSection: PROXY_HOSTS,
 			permission: VIEW,
+			items: [
+				{
+					to: "/nginx/access-lists",
+					icon: IconLock,
+					label: "access-lists",
+					permissionSection: ACCESS_LISTS,
+					permission: VIEW,
+				},
+			],
 		},
 		{
 			to: "/nginx/redirection-hosts",
@@ -61,13 +71,6 @@ const menuGroups = [
 		},
 	],
 	[
-		{
-			to: "/nginx/access-lists",
-			icon: IconLock,
-			label: "access-lists",
-			permissionSection: ACCESS_LISTS,
-			permission: VIEW,
-		},
 		{
 			to: "/nginx/certificates",
 			icon: IconShield,
@@ -108,9 +111,17 @@ const menuGroups = [
 	],
 ];
 
-const getMenuItem = (item, onClick, pathname) => {
-	if (item.items) {
-		return getMenuDropown(item, onClick, pathname);
+const canView = (item, user) => {
+	if (item.goaccess) return user?.goaccess;
+	return hasPermission(item.permissionSection, item.permission, user?.permissions, user?.npmplusIsAdmin);
+};
+
+const isVisible = (item, user) => canView(item, user) || item.items?.some((subitem) => canView(subitem, user));
+
+const getMenuItem = (item, onClick, pathname, user) => {
+	const items = item.items?.filter((subitem) => canView(subitem, user));
+	if (items?.length) {
+		return getMenuDropown({ ...item, to: canView(item, user) ? item.to : undefined, items }, onClick, pathname);
 	}
 
 	return (
@@ -129,33 +140,57 @@ const getMenuItem = (item, onClick, pathname) => {
 	);
 };
 
-const getMenuDropown = (item, onClick, pathname) => (
-	<li
-		key={`item-${item.label}`}
-		className={`nav-item dropdown${item.items.some((subitem) => pathname.startsWith(subitem.to)) ? " active" : ""}`}
-	>
-		<button type="button" className="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+const getMenuDropown = (item, onClick, pathname) => {
+	const title = (
+		<>
 			<span className="nav-link-icon">{React.createElement(item.icon, { height: 24, width: 24 })}</span>
 			<span className="nav-link-title">
 				<T id={item.label} />
 			</span>
-		</button>
-		<div className="dropdown-menu">
-			{item.items?.map((subitem, idx) => (
-				<NavLink
-					key={`${idx}-${subitem.to}`}
-					to={subitem.to}
-					isDropdownItem
-					active={pathname.startsWith(subitem.to)}
-					onClick={onClick}
-				>
-					{React.createElement(subitem.icon, { width: 18 })}
-					<T id={subitem.label} />
-				</NavLink>
-			))}
-		</div>
-	</li>
-);
+		</>
+	);
+
+	return (
+		<li
+			key={`item-${item.label}`}
+			className={cn("nav-item dropdown", {
+				"flex-row flex-wrap flex-lg-nowrap justify-content-start": item.to,
+				active:
+					(item.to && pathname.startsWith(item.to)) ||
+					item.items.some((subitem) => pathname.startsWith(subitem.to)),
+			})}
+		>
+			{item.to && (
+				<>
+					<NavLink to={item.to} onClick={onClick}>
+						{title}
+					</NavLink>
+					<button type="button" className="nav-link dropdown-toggle" data-bs-toggle="dropdown" />
+					<div className="w-100 d-lg-none" />
+				</>
+			)}
+			{!item.to && (
+				<button type="button" className="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+					{title}
+				</button>
+			)}
+			<div className="dropdown-menu">
+				{item.items.map((subitem, idx) => (
+					<NavLink
+						key={`${idx}-${subitem.to}`}
+						to={subitem.to}
+						isDropdownItem
+						active={pathname.startsWith(subitem.to)}
+						onClick={onClick}
+					>
+						{React.createElement(subitem.icon, { width: 18 })}
+						<T id={subitem.label} />
+					</NavLink>
+				))}
+			</div>
+		</li>
+	);
+};
 
 export function SiteMenu() {
 	const { data: user } = useUser("me");
@@ -176,19 +211,7 @@ export function SiteMenu() {
 							<div className="col">
 								<ul className="navbar-nav">
 									{menuGroups
-										.map((group) =>
-											group.filter((item) => {
-												if (item.goaccess) {
-													return user?.goaccess;
-												}
-												return hasPermission(
-													item.permissionSection,
-													item.permission,
-													user?.permissions,
-													user?.npmplusIsAdmin,
-												);
-											}),
-										)
+										.map((group) => group.filter((item) => isVisible(item, user)))
 										.filter((group) => group.length)
 										.map((group, idx) => (
 											<React.Fragment key={group[0].label}>
@@ -197,7 +220,7 @@ export function SiteMenu() {
 														<div className="vr h-50 my-auto" />
 													</li>
 												)}
-												{group.map((item) => getMenuItem(item, closeMenu, pathname))}
+												{group.map((item) => getMenuItem(item, closeMenu, pathname, user))}
 											</React.Fragment>
 										))}
 								</ul>
