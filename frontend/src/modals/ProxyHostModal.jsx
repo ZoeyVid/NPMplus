@@ -306,7 +306,10 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 																			{ id: "example" },
 																			{ value: "8081" },
 																		)}
-																		disabled={form.values.forwardScheme === "path"}
+																		disabled={
+																			form.values.forwardScheme === "path" ||
+																			form.values.forwardHost.startsWith("cu_")
+																		}
 																		{...field}
 																	/>
 
