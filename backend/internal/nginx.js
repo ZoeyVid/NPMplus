@@ -9,6 +9,7 @@ import internalProxyHostAccessList from "./proxy-host-access-list.js";
 
 const controlApi = new Client("http://localhost", { connect: { socketPath: "/run/nginx-control.sock" } });
 const authRequestProviders = ["anubis", "tinyauth", "oauth2proxy", "voidauth", "authelia", "authentik"];
+const namedUpstreamPattern = /^cu_/u;
 const rawPlaceholderPattern = /^[ \t]*npmplus#raw#(?<index>\d+);$/gmu;
 
 const internalNginx = {
@@ -115,7 +116,7 @@ const internalNginx = {
 				location.forward_path = `/${split.join("/")}`;
 			}
 
-			if (location.forward_host?.startsWith("cu_")) {
+			if (namedUpstreamPattern.test(location.forward_host)) {
 				location.forward_upstream_name = location.forward_host;
 			} else {
 				location.forward_upstream_name = `upstream_${host.id}_location_${idx}`;
@@ -152,7 +153,7 @@ const internalNginx = {
 				host.forward_path = `/${split.join("/")}`;
 			}
 
-			if (host.forward_host?.startsWith("cu_")) {
+			if (namedUpstreamPattern.test(host.forward_host)) {
 				host.forward_upstream_name = host.forward_host;
 			} else {
 				host.forward_upstream_name = `upstream_${host.id}`;
@@ -179,7 +180,7 @@ const internalNginx = {
 				location.forward_path = `/${split.join("/")}`;
 			}
 
-			if (location.forward_host?.startsWith("cu_")) {
+			if (namedUpstreamPattern.test(location.forward_host)) {
 				location.forward_upstream_name = location.forward_host;
 			} else {
 				location.forward_upstream_name = `upstream_${host.id}_location_${idx}`;
