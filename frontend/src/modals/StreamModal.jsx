@@ -254,6 +254,9 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 																			{ id: "example" },
 																			{ value: "8081" },
 																		)}
+																		disabled={values.forwardingHost.startsWith(
+																			"cu_",
+																		)}
 																		{...field}
 																	/>
 																</div>

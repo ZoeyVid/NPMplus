@@ -7,4 +7,7 @@ const forwardSummary = ({ forwardScheme, forwardHost, forwardPort }) => {
 	return forwardHost;
 };
 
-export { forwardSummary };
+const forwardingSummary = ({ forwardingHost, forwardingPort }) =>
+	`${forwardingHost}${forwardingPort ? `:${forwardingPort}` : ""}`;
+
+export { forwardingSummary, forwardSummary };

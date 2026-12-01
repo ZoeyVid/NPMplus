@@ -449,7 +449,10 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 																	{ id: "example" },
 																	{ value: "8081" },
 																)}
-																disabled={item.forwardScheme === "path"}
+																disabled={
+																	item.forwardScheme === "path" ||
+																	item.forwardHost.startsWith("cu_")
+																}
 																{...field}
 															/>
 															{meta.error && (
