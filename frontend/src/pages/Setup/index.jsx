@@ -36,11 +36,11 @@ export default function Setup() {
 			}
 			try {
 				await login(user.email, password);
-				// Trigger a Health change
-				await queryClient.refetchQueries({ queryKey: ["health"] });
-				// window.location.reload();
 			} catch (err) {
 				setErrorMsg(<T id={err.message} />);
+			} finally {
+				// Trigger a Health change
+				await queryClient.refetchQueries({ queryKey: ["health"] });
 			}
 		} catch (err) {
 			setErrorMsg(<T id={err.message} />);

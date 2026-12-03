@@ -10,7 +10,7 @@ const updateLineage = async (dir, force) => {
 	const cert = `${dir}/cert.pem`;
 	const chain = `${dir}/chain.pem`;
 	const staple = `${dir}.der`;
-	const ocsp = ["ocsp", "-no_nonce", "-issuer", chain, "-cert", cert, "-verify_other", chain];
+	const ocsp = ["ocsp", "-no_nonce", "-timeout", "10", "-issuer", chain, "-cert", cert, "-verify_other", chain];
 
 	if (!force) {
 		try {
