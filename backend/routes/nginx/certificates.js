@@ -55,7 +55,7 @@ router
 	 * Create a new certificate
 	 */
 	.post(jwtdecode, validate, async (req, res) => {
-		req.setTimeout(900000); // 15 minutes timeout
+		req.setTimeout(7200000); // 2 hours timeout
 		const result = await internalCertificate.create(res.locals.access, res.locals.body);
 		res.status(201).send(result);
 	});
@@ -190,7 +190,7 @@ router
 	 * Renew certificate
 	 */
 	.post(jwtdecode, validate, async (req, res) => {
-		req.setTimeout(900000); // 15 minutes timeout
+		req.setTimeout(7200000); // 2 hours timeout
 		const result = await internalCertificate.renew(res.locals.access, {
 			id: Number(res.locals.params.certificate_id),
 		});

@@ -139,9 +139,9 @@ const internalCertificate = {
 		const propagationSeconds = data.npmplus_propagation_seconds ?? null;
 		if (
 			propagationSeconds !== null &&
-			(!Number.isInteger(propagationSeconds) || propagationSeconds < 1 || propagationSeconds > 7200)
+			(!Number.isInteger(propagationSeconds) || propagationSeconds < 1 || propagationSeconds > 3600)
 		) {
-			throw new error.ValidationError("DNS propagation seconds need to be empty or between 1 and 7200");
+			throw new error.ValidationError("DNS propagation seconds need to be empty or between 1 and 3600");
 		}
 
 		if (data.provider === "letsencrypt") {

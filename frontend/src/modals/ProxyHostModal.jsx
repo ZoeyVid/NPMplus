@@ -289,7 +289,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 													<div className="col-md">
 														<Field
 															name="forwardPort"
-															validate={(value) => validateNumber(value, -1, 65535)}
+															validate={(value) => validateNumber(value, 65535)}
 														>
 															{({ field, form, meta }) => (
 																<div className="mb-3">
