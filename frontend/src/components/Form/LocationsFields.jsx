@@ -435,7 +435,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 												</label>
 												<Field
 													name={`${name}.${idx}.forwardPort`}
-													validate={(value) => validateNumber(value, -1, 65535)}
+													validate={(value) => validateNumber(value, 65535)}
 												>
 													{({ field, meta }) => (
 														<>
