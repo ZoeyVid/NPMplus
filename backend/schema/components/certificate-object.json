@@ -98,7 +98,7 @@
 			"description": "DNS propagation seconds, null uses the default of the DNS plugin",
 			"type": ["integer", "null"],
 			"minimum": 1,
-			"maximum": 7200,
+			"maximum": 3600,
 			"default": null,
 			"example": null
 		}

@@ -21,17 +21,8 @@ const validateString = (value, minLength = 0, maxLength = 0, trim = true) => {
 	}
 };
 
-const validateNumber = (value, min = -1, max = -1) => {
-	const int = Number(value);
-	if (min > -1 && !int) {
-		return intl.formatMessage({ id: "error.required" });
-	}
-	if (min > -1 && int < min) {
-		return intl.formatMessage({ id: "error.minimum" }, { min });
-	}
-	if (max > -1 && int > max) {
-		return intl.formatMessage({ id: "error.maximum" }, { max });
-	}
+const validateNumber = (value, max) => {
+	if (Number(value) > max) return intl.formatMessage({ id: "error.maximum" }, { max });
 };
 
 const validateEmail = (value) => {
