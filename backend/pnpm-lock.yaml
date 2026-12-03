@@ -211,7 +211,7 @@ importers:
         version: 6.2.19
       knex:
         specifier: 3.3.0
-        version: 3.3.0(mysql2@3.26.0(@types/node@26.6.11))(pg@8.23.1)
+        version: 3.3.0(mysql2@3.26.1(@types/node@26.6.11))(pg@8.23.1)
       liquidjs:
         specifier: 10.31.0
         version: 10.31.0
@@ -219,11 +219,11 @@ importers:
         specifier: 2.5.0
         version: 2.5.0
       mysql2:
-        specifier: 3.26.0
-        version: 3.26.0(@types/node@26.6.11)
+        specifier: 3.26.1
+        version: 3.26.1(@types/node@26.6.11)
       objection:
         specifier: 4.4.6
-        version: 4.4.6(knex@3.3.0(mysql2@3.26.0(@types/node@26.6.11))(pg@8.23.1))
+        version: 4.4.6(knex@3.3.0(mysql2@3.26.1(@types/node@26.6.11))(pg@8.23.1))
       openid-client:
         specifier: 6.9.1
         version: 6.9.1
@@ -836,8 +836,8 @@ packages:
     resolution: {integrity: sha512-BsqOzYGVq49JcW2IzoSAxeKYRevb+dGGPPWleOR8Lrlk4igwxu1/9pwSXlByhCb7MVZDrNJFC0IBP5/O5nLYRw==}
     engines: {node: '>= 10.16.0'}
 
-  mysql2@3.26.0:
-    resolution: {integrity: sha512-zM3GPCWL1gHvOr+9IWoYxKLTWGQlY1n+m1lTRClgXp6IN+xcSpoZC+XMJbH3i+0ZRZPxCIxbPjn2uuVpGO90Hg==}
+  mysql2@3.26.1:
+    resolution: {integrity: sha512-oaKGziozCVXn3/UQyGIvtSqdWyjbPx04+7/p9QAWOmPkUVSirQpzYaiT6stQys2dOeakrHvM4q46YUXpmUkt8w==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
@@ -1581,7 +1581,7 @@ snapshots:
 
   json-schema-traverse@1.0.0: {}
 
-  knex@3.3.0(mysql2@3.26.0(@types/node@26.6.11))(pg@8.23.1):
+  knex@3.3.0(mysql2@3.26.1(@types/node@26.6.11))(pg@8.23.1):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -1598,7 +1598,7 @@ snapshots:
       tarn: 3.1.2
       tildify: 2.0.0
     optionalDependencies:
-      mysql2: 3.26.0(@types/node@26.6.11)
+      mysql2: 3.26.1(@types/node@26.6.11)
       pg: 8.23.1
     transitivePeerDependencies:
       - supports-color
@@ -1651,7 +1651,7 @@ snapshots:
       busboy: 1.6.0
       type-is: 1.6.18
 
-  mysql2@3.26.0(@types/node@26.6.11):
+  mysql2@3.26.1(@types/node@26.6.11):
     dependencies:
       '@types/node': 26.6.11
       aws-ssl-profiles: 1.1.2
@@ -1671,11 +1671,11 @@ snapshots:
 
   object-inspect@1.14.0: {}
 
-  objection@4.4.6(knex@3.3.0(mysql2@3.26.0(@types/node@26.6.11))(pg@8.23.1)):
+  objection@4.4.6(knex@3.3.0(mysql2@3.26.1(@types/node@26.6.11))(pg@8.23.1)):
     dependencies:
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
-      knex: 3.3.0(mysql2@3.26.0(@types/node@26.6.11))(pg@8.23.1)
+      knex: 3.3.0(mysql2@3.26.1(@types/node@26.6.11))(pg@8.23.1)
 
   on-finished@2.4.2:
     dependencies:
