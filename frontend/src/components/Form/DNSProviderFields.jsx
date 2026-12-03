@@ -94,7 +94,7 @@ export function DNSProviderFields({ showBoundaryBox }) {
 									type="number"
 									className="form-control"
 									min={1}
-									max={7200}
+									max={3600}
 									{...field}
 									value={field.value ?? ""}
 								/>
