@@ -125,6 +125,14 @@ router
 	 */
 	.get(async (req, res) => {
 		try {
+			if (
+				!["code_verifier", "state", "nonce"].every(
+					(name) => req.signedCookies?.[`__Host-Http-npmplus_oidc_${name}`],
+				)
+			) {
+				throw new errs.PermissionError("Missing OIDC login cookies");
+			}
+
 			const config = await discovery(
 				new URL(process.env.OIDC_ISSUER_URL),
 				await readSecret("OIDC_CLIENT_ID"),
