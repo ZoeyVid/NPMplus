@@ -4,7 +4,7 @@ import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import {
 	Button,
-	CommandOutput,
+	CodeBlock,
 	DirectoryField,
 	Loading,
 	NginxConfigField,
@@ -65,7 +65,7 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 				setFieldValue("certificateId", err.payload.error.certificate_id);
 			}
 			if (err.payload?.error?.output) {
-				setErrorMsg(<CommandOutput output={err.payload.error.output} />);
+				setErrorMsg(<CodeBlock code={err.payload.error.output} />);
 			} else {
 				setErrorMsg(<T id={err.message} />);
 			}
