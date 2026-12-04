@@ -58,6 +58,9 @@ const internalIpRanges = {
 				.split("\n")
 				.map((line) => line.trim())
 				.filter((line) => regIpV6.test(line));
+			if (v4Ranges.length === 0 || v6Ranges.length === 0) {
+				throw new Error("Cloudflare returned no valid IP ranges");
+			}
 
 			const ip_ranges = [...v4Ranges, ...v6Ranges];
 
