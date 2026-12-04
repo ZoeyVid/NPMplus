@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { createCertificate, testHttpCertificate } from "src/api/backend";
-import { Button, CommandOutput, DomainNamesField } from "src/components";
+import { Button, CodeBlock, DomainNamesField } from "src/components";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
 import { showObjectSuccess } from "src/notifications";
@@ -28,7 +28,7 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove, close, formRef
 			remove();
 		} catch (err) {
 			if (err.payload?.error?.output) {
-				setErrorMsg(<CommandOutput output={err.payload.error.output} />);
+				setErrorMsg(<CodeBlock code={err.payload.error.output} />);
 			} else {
 				setErrorMsg(<T id={err.message} />);
 			}

@@ -1,7 +1,7 @@
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { decamelizeKeys } from "src/api/backend/caseConvert";
-import { Button, EventFormatter, GravatarFormatter, Loading } from "src/components";
+import { Button, CodeBlock, EventFormatter, GravatarFormatter, Loading } from "src/components";
 import { useAuditLog } from "src/hooks";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
@@ -32,13 +32,7 @@ const EventDetailsModal = EasyModal.create(({ id, visible, remove }) => {
 							<EventFormatter row={data} />
 						</div>
 						<hr className="mt-4 mb-3" />
-						<textarea
-							className="form-control font-monospace"
-							spellCheck={false}
-							rows={9}
-							readOnly
-							value={JSON.stringify(decamelizeKeys(data.meta), null, 2)}
-						/>
+						<CodeBlock code={JSON.stringify(decamelizeKeys(data.meta), null, 2)} />
 					</div>
 				)}
 			</Modal.Body>
