@@ -14,7 +14,7 @@ import cn from "clsx";
 import { Field, FieldArray, useFormikContext } from "formik";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { AccessFields } from "src/components";
+import { AccessFields, CodeBlock } from "src/components";
 import { useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { forwardSummary } from "src/modules/Forward";
@@ -820,18 +820,21 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 										(disabled && item.npmplusLocationConfig?.trim())) && (
 										<div className="">
 											<Field name={`${name}.${idx}.npmplusLocationConfig`}>
-												{({ field }) => (
-													<textarea
-														className="form-control font-monospace"
-														spellCheck={false}
-														placeholder={intl.formatMessage({
-															id: "nginx-config.placeholder",
-														})}
-														{...field}
-														rows={8}
-														disabled={!currentUser?.npmplusIsAdmin}
-													/>
-												)}
+												{({ field }) =>
+													currentUser?.npmplusIsAdmin ? (
+														<textarea
+															className="form-control font-monospace"
+															spellCheck={false}
+															placeholder={intl.formatMessage({
+																id: "nginx-config.placeholder",
+															})}
+															{...field}
+															rows={8}
+														/>
+													) : (
+														<CodeBlock code={field.value} />
+													)
+												}
 											</Field>
 										</div>
 									)}
