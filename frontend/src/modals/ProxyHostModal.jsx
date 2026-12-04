@@ -7,7 +7,7 @@ import Modal from "react-bootstrap/Modal";
 import {
 	AccessFields,
 	Button,
-	CommandOutput,
+	CodeBlock,
 	createUiLocation,
 	DirectoryField,
 	DomainNamesField,
@@ -120,7 +120,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 				setFieldValue("certificateId", err.payload.error.certificate_id);
 			}
 			if (err.payload?.error?.output) {
-				setErrorMsg(<CommandOutput output={err.payload.error.output} />);
+				setErrorMsg(<CodeBlock code={err.payload.error.output} />);
 			} else {
 				setErrorMsg(<T id={err.message} />);
 			}
@@ -701,18 +701,21 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 													(!canManage && values?.npmplusLocationConfig?.trim())) && (
 													<div className="">
 														<Field name="npmplusLocationConfig">
-															{({ field }) => (
-																<textarea
-																	className="form-control font-monospace"
-																	spellCheck={false}
-																	placeholder={intl.formatMessage({
-																		id: "nginx-config.placeholder",
-																	})}
-																	rows={8}
-																	disabled={!currentUser?.npmplusIsAdmin}
-																	{...field}
-																/>
-															)}
+															{({ field }) =>
+																currentUser?.npmplusIsAdmin ? (
+																	<textarea
+																		className="form-control font-monospace"
+																		spellCheck={false}
+																		placeholder={intl.formatMessage({
+																			id: "nginx-config.placeholder",
+																		})}
+																		rows={8}
+																		{...field}
+																	/>
+																) : (
+																	<CodeBlock code={field.value} />
+																)
+															}
 														</Field>
 													</div>
 												)}
