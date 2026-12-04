@@ -151,6 +151,7 @@ export default {
 		if (userId && access.token.hasScope("user")) {
 			const signed = await Token.create({
 				uid: userId,
+				sid: access.token.getSessionId(),
 				scope: "user",
 				expiresIn: "1h",
 				iat: Math.floor(Date.now() / 1000) + (afterRevoke ? 1 : 0),
@@ -162,6 +163,20 @@ export default {
 			};
 		}
 		throw new errs.AssertionFailedError("Existing token contained invalid user data");
+	},
+
+	/**
+	 * @param {Access} access
+	 * @returns {Promise}
+	 */
+	revoke: async (access) => {
+		const user = await userModel.query().findById(access.token.getUserId());
+		if (!user) return;
+
+		await userModel
+			.query()
+			.findById(user.id)
+			.patch({ npmplus_revoked_sessions: [...user.npmplus_revoked_sessions, access.token.getSessionId()] });
 	},
 
 	/**

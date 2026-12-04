@@ -84,7 +84,8 @@ router
 	 *
 	 * Delete the Token
 	 */
-	.delete(validate, (_, res) => {
+	.delete(validate, jwtdecode, async (_, res) => {
+		await internalToken.revoke(res.locals.access);
 		res.clearCookie("__Host-Http-token", {
 			httpOnly: true,
 			secure: true,
