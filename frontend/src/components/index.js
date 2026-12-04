@@ -1,5 +1,5 @@
 export * from "./Button";
-export * from "./CommandOutput";
+export * from "./CodeBlock";
 export * from "./CopyButton";
 export * from "./EmptyData";
 export * from "./ErrorNotFound";

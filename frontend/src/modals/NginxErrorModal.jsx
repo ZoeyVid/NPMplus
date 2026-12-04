@@ -1,5 +1,5 @@
 import Modal from "react-bootstrap/Modal";
-import { Button, CommandOutput } from "src/components";
+import { Button, CodeBlock } from "src/components";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
 
@@ -15,7 +15,7 @@ const NginxErrorModal = EasyModal.create(({ nginxErr, visible, remove }) => (
 			</Modal.Title>
 		</Modal.Header>
 		<Modal.Body>
-			<CommandOutput output={nginxErr} />
+			<CodeBlock code={nginxErr} />
 		</Modal.Body>
 		<Modal.Footer>
 			<Button onClick={remove}>
