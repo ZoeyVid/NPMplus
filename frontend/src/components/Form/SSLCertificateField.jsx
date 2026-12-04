@@ -129,7 +129,9 @@ export function SSLCertificateField({
 						<label className="form-label" htmlFor={id}>
 							<T id={label} />
 						</label>
-						{isPending ? <div className="placeholder placeholder-lg col-12 my-3 placeholder-glow" /> : null}
+						{isPending ? (
+							<div className="placeholder placeholder-lg col-12 my-3 placeholder-pulse" />
+						) : null}
 						{isError ? (
 							<div className="invalid-feedback d-block">
 								<T id={error.message} />
@@ -159,7 +161,9 @@ export function SSLCertificateField({
 						<label className="form-label" htmlFor="mtlsCertificate">
 							<T id={mtlsLabel} />
 						</label>
-						{isPending ? <div className="placeholder placeholder-lg col-12 my-3 placeholder-glow" /> : null}
+						{isPending ? (
+							<div className="placeholder placeholder-lg col-12 my-3 placeholder-pulse" />
+						) : null}
 						{isError ? (
 							<div className="invalid-feedback d-block">
 								<T id={error.message} />
