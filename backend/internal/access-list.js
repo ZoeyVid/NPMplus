@@ -123,7 +123,12 @@ const internalAccessList = {
 
 		const items = [];
 		for (const item of data.items ?? []) {
-			if (item.password) items.push({ username: item.username, password: await bcrypt.hash(item.password, 5) });
+			items.push({
+				username: item.username,
+				password: item.password
+					? await bcrypt.hash(item.password, 5)
+					: row.items.find(({ username }) => username === item.username).password,
+			});
 		}
 
 		await accessListModel.transaction(async (trx) => {
@@ -138,16 +143,7 @@ const internalAccessList = {
 
 			// Check for items and add/update/remove them
 			if (data.items) {
-				// Items supplied with an empty password are kept, but their password is left untouched
-				await accessListAuthModel
-					.query(trx)
-					.delete()
-					.where("access_list_id", data.id)
-					.whereNotIn(
-						"username",
-						data.items.filter((item) => !item.password).map((item) => item.username),
-					);
-				// Add new items
+				await accessListAuthModel.query(trx).delete().where("access_list_id", data.id);
 				for (const item of items) {
 					await accessListAuthModel.query(trx).insert({ access_list_id: data.id, ...item });
 				}
