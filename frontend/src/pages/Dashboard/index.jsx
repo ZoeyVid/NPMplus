@@ -38,7 +38,7 @@ const Dashboard = () => {
 									<div className="card-body">
 										<div className="row align-items-center">
 											<div className="col-auto">
-												<span className="bg-lime text-white avatar avatar-square">
+												<span className="bg-lime text-lime-fg avatar avatar-square">
 													<IconBolt />
 												</span>
 											</div>
@@ -65,7 +65,7 @@ const Dashboard = () => {
 									<div className="card-body">
 										<div className="row align-items-center">
 											<div className="col-auto">
-												<span className="bg-yellow text-white avatar avatar-square">
+												<span className="bg-yellow text-yellow-fg avatar avatar-square">
 													<IconArrowsCross />
 												</span>
 											</div>
@@ -93,7 +93,7 @@ const Dashboard = () => {
 									<div className="card-body">
 										<div className="row align-items-center">
 											<div className="col-auto">
-												<span className="bg-red text-white avatar avatar-square">
+												<span className="bg-red text-red-fg avatar avatar-square">
 													<IconBoltOff />
 												</span>
 											</div>
@@ -118,7 +118,7 @@ const Dashboard = () => {
 									<div className="card-body">
 										<div className="row align-items-center">
 											<div className="col-auto">
-												<span className="bg-blue text-white avatar avatar-square">
+												<span className="bg-blue text-blue-fg avatar avatar-square">
 													<IconDisc />
 												</span>
 											</div>
@@ -143,7 +143,7 @@ const Dashboard = () => {
 									<div className="card-body">
 										<div className="row align-items-center">
 											<div className="col-auto">
-												<span className="bg-cyan text-white avatar avatar-square">
+												<span className="bg-cyan text-cyan-fg avatar avatar-square">
 													<IconLock />
 												</span>
 											</div>
@@ -168,7 +168,7 @@ const Dashboard = () => {
 									<div className="card-body">
 										<div className="row align-items-center">
 											<div className="col-auto">
-												<span className="bg-pink text-white avatar avatar-square">
+												<span className="bg-pink text-pink-fg avatar avatar-square">
 													<IconShield />
 												</span>
 											</div>
