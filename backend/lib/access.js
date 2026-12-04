@@ -45,7 +45,10 @@ export default function (tokenString) {
 				.first();
 
 			if (user) {
-				if (tokenData.iat <= user.npmplus_token_valid_after) {
+				if (
+					tokenData.iat <= user.npmplus_token_valid_after ||
+					user.npmplus_revoked_sessions.includes(Token.getSessionId())
+				) {
 					throw new errs.PermissionError("Token has been revoked");
 				}
 
