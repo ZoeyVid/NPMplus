@@ -110,7 +110,9 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 							<span className="fw-bold">
 								<T id="totp.status" />
 							</span>
-							<span className={`badge text-white ${isEnabled ? "bg-success" : "bg-secondary"}`}>
+							<span
+								className={`badge ${isEnabled ? "bg-success text-success-fg" : "bg-secondary text-secondary-fg"}`}
+							>
 								{isEnabled ? <T id="totp.enabled" /> : <T id="totp.disabled" />}
 							</span>
 						</div>
