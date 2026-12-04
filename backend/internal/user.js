@@ -102,6 +102,7 @@ const internalUser = {
 					headers: {
 						"User-Agent": `NPMplus/${pjson.version}`,
 					},
+					signal: AbortSignal.timeout(10000),
 				},
 			);
 
