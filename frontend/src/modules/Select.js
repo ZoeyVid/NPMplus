@@ -1,8 +1,7 @@
 import cn from "clsx";
 
 export const selectClassNames = {
-	control: ({ isFocused, isDisabled }) =>
-		cn("form-control", isFocused && "border-primary", isDisabled && "bg-surface-tertiary text-secondary"),
+	control: ({ isDisabled }) => cn("form-control", isDisabled && "bg-surface-tertiary text-secondary"),
 	valueContainer: ({ isMulti, hasValue }) => cn("gap-1", isMulti && hasValue && "my-n1"),
 	placeholder: () => "text-secondary",
 	indicatorsContainer: () => "gap-1",
