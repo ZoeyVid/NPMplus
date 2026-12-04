@@ -77,5 +77,7 @@ export default () => {
 		 * @returns {Integer}
 		 */
 		getUserId: (defaultValue) => tokenData.uid || defaultValue || 0,
+
+		getSessionId: () => tokenData.sid ?? tokenData.jti,
 	};
 };
