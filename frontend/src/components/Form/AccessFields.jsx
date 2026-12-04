@@ -110,7 +110,7 @@ export function AccessFields({ location, name, typeFieldName, authRequest, disab
 
 	return (
 		<div className="mb-3">
-			{isPending ? <div className="placeholder placeholder-lg col-12 my-3 placeholder-glow" /> : null}
+			{isPending ? <div className="placeholder placeholder-lg col-12 my-3 placeholder-pulse" /> : null}
 			{isError ? (
 				<div className="invalid-feedback d-block">
 					<T id={error.message} />
