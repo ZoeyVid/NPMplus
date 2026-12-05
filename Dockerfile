@@ -50,7 +50,7 @@ RUN git config --global advice.detachedHead false && \
 
 RUN git-clone-commit.sh https://github.com/aws/aws-lc "$AWSLC_VER" /src/aws-lc && \
     cd /src/aws-lc && \
-    git apply /src/patches/aws-lc/tls13-cipher-preference.patch && \
+    git apply /src/patches/aws-lc/cipher-preference.patch && \
     cmake /src/aws-lc -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DDISABLE_GO=ON -DDISABLE_PERL=ON -DBUILD_TESTING=OFF && \
     ninja install
 
