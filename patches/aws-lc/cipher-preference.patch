@@ -1,0 +1,100 @@
+Origin: own patch (NPMplus)
+Author: Zoey <zoey@z0ey.de>
+
+diff --git a/ssl/handshake_server.cc b/ssl/handshake_server.cc
+index 029b9ccc6..99e32dff6 100644
+--- a/ssl/handshake_server.cc
++++ b/ssl/handshake_server.cc
+@@ -233,6 +233,7 @@ static const SSL_CIPHER *choose_cipher(SSL_HANDSHAKE *hs,
+   // group_min contains the minimal index so far found in a group, or -1 if no
+   // such value exists yet.
+   int group_min = -1;
++  const bool prefer_chacha = !(ssl->config->aes_hw_override ? ssl->config->aes_hw_override_value : EVP_has_aes_hardware()) || ssl_client_prefers_chacha(ssl->client_cipher_suites.get());
+ 
+   if (ssl->options & SSL_OP_CIPHER_SERVER_PREFERENCE) {
+     prio = server_pref->ciphers.get();
+@@ -243,6 +244,7 @@ static const SSL_CIPHER *choose_cipher(SSL_HANDSHAKE *hs,
+     in_group_flags = NULL;
+     allow = server_pref->ciphers.get();
+   }
++  auto rank = [&](size_t index) { return std::make_pair((sk_SSL_CIPHER_value(allow, index)->algorithm_enc == SSL_CHACHA20POLY1305) != prefer_chacha, index); };
+ 
+   uint32_t mask_k, mask_a;
+   ssl_get_compatible_server_ciphers(hs, &mask_k, &mask_a);
+@@ -262,11 +264,11 @@ static const SSL_CIPHER *choose_cipher(SSL_HANDSHAKE *hs,
+       if (in_group_flags != NULL && in_group_flags[i]) {
+         // This element of |prio| is in a group. Update the minimum index found
+         // so far and continue looking.
+-        if (group_min == -1 || (size_t)group_min > cipher_index) {
++        if (group_min == -1 || rank(cipher_index) < rank((size_t)group_min)) {
+           group_min = cipher_index;
+         }
+       } else {
+-        if (group_min != -1 && (size_t)group_min < cipher_index) {
++        if (group_min != -1 && rank((size_t)group_min) < rank(cipher_index)) {
+           cipher_index = group_min;
+         }
+         return sk_SSL_CIPHER_value(allow, cipher_index);
+diff --git a/ssl/internal.h b/ssl/internal.h
+index fa8ab552f..f2d01ba6c 100644
+--- a/ssl/internal.h
++++ b/ssl/internal.h
+@@ -655,6 +655,8 @@ bool ssl_cipher_requires_server_key_exchange(const SSL_CIPHER *cipher);
+ // it returns zero.
+ size_t ssl_cipher_get_record_split_len(const SSL_CIPHER *cipher);
+ 
++bool ssl_client_prefers_chacha(const STACK_OF(SSL_CIPHER) *client_cipher_suites);
++
+ // ssl_choose_tls13_cipher returns an |SSL_CIPHER| corresponding with the best
+ // available from |client_cipher_suites| compatible with |version| and
+ // configured |tls13_ciphers|. It returns NULL if there isn't a compatible
+diff --git a/ssl/s3_both.cc b/ssl/s3_both.cc
+index 2d363eacb..5b30c7967 100644
+--- a/ssl/s3_both.cc
++++ b/ssl/s3_both.cc
+@@ -562,32 +562,37 @@ class CipherScorer {
+  public:
+   CipherScorer(bool has_aes_hw) : aes_is_fine_(has_aes_hw) {}
+ 
+-  typedef std::tuple<bool, bool> Score;
++  typedef int Score;
+ 
+   // MinScore returns a |Score| that will compare less than the score of all
+   // cipher suites.
+   Score MinScore() const {
+-    return Score(false, false);
++    return 0;
+   }
+ 
+   Score Evaluate(const SSL_CIPHER *a) const {
+-    return Score(
+-        // Something is always preferable to nothing.
+-        true,
+-        // Either AES is fine, or else ChaCha20 is preferred.
+-        aes_is_fine_ || a->algorithm_enc == SSL_CHACHA20POLY1305);
++    switch (a->algorithm_enc) {
++      case SSL_AES256GCM: return aes_is_fine_ ? 4 : 3;
++      case SSL_CHACHA20POLY1305: return aes_is_fine_ ? 3 : 4;
++      case SSL_AES128GCM: return 2;
++      default: return 1;
++    }
+   }
+ 
+  private:
+   const bool aes_is_fine_;
+ };
+ 
++bool ssl_client_prefers_chacha(const STACK_OF(SSL_CIPHER) *client_cipher_suites) {
++  return sk_SSL_CIPHER_num(client_cipher_suites) > 0 && sk_SSL_CIPHER_value(client_cipher_suites, 0)->algorithm_enc == SSL_CHACHA20POLY1305;
++}
++
+ const SSL_CIPHER *ssl_choose_tls13_cipher(
+     const STACK_OF(SSL_CIPHER) *client_cipher_suites, bool has_aes_hw, uint16_t version,
+     const STACK_OF(SSL_CIPHER) *tls13_ciphers) {
+ 
+   const SSL_CIPHER *best = nullptr;
+-  CipherScorer scorer(has_aes_hw);
++  CipherScorer scorer(has_aes_hw && !ssl_client_prefers_chacha(client_cipher_suites));
+   CipherScorer::Score best_score = scorer.MinScore();
+ 
+   for (size_t i = 0; i < sk_SSL_CIPHER_num(client_cipher_suites); i++) {
