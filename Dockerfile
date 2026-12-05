@@ -245,6 +245,7 @@ RUN apk upgrade --no-cache -a && \
 
 ENV UV_CONSTRAINT=/etc/pip-constraints.txt
 ENV UV_OVERRIDE=/etc/pip-overrides.txt
+ENV PYTHONWARNINGS="ignore:DSA is deprecated"
 
 COPY --from=frontend /app/dist /app/frontend
 
