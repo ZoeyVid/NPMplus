@@ -26,26 +26,27 @@ jobs:
           - name: aws-lc
             arg: AWSLC
             repo: aws/aws-lc
+          - name: luajit2
+            arg: LJ
+            repo: openresty/luajit2
+          - name: lua-cjson
+            arg: LCJ
+            repo: openresty/lua-cjson
           - name: nginx
             arg: NGINX
             repo: nginx/nginx
           - name: ngx_http_brotli_module
             arg: NB
             repo: HanadaLee/ngx_http_brotli_module
-            filter: ^[0-9.]\+$
           - name: ngx_http_unbrotli_filter_module
             arg: NUB
             repo: HanadaLee/ngx_http_unbrotli_filter_module
-            bad: ""
-            fine: main
           - name: zstd-nginx-module
             arg: ZNM
             repo: HanadaLee/ngx_http_zstd_module
           - name: ngx_http_unzstd_filter_module
             arg: NHUZFM
             repo: HanadaLee/ngx_http_unzstd_filter_module
-            bad: ""
-            fine: main
           - name: ngx-fancyindex
             arg: NF
             repo: aperezdc/ngx-fancyindex
@@ -64,15 +65,12 @@ jobs:
           - name: nginx-auth-ldap
             arg: NAL
             repo: kvspb/nginx-auth-ldap
-            bad: "v0.1"
-            fine: master
           - name: vts
             arg: VTS
             repo: vozlt/nginx-module-vts
           - name: nginx-ntlm-module
             arg: NNTLM
             repo: gabihodoroaga/nginx-ntlm-module
-            bad: "v1.19.3-beta.1"
             fine: master
           - name: lua-resty-core
             arg: LRC
@@ -80,23 +78,29 @@ jobs:
           - name: lua-resty-lrucache
             arg: LRL
             repo: openresty/lua-resty-lrucache
+          - name: lua-resty-string
+            arg: LRS
+            repo: openresty/lua-resty-string
+          - name: lua-resty-http
+            arg: LRH
+            repo: ledgetech/lua-resty-http
+          - name: lua-resty-openssl
+            arg: LRO
+            repo: fffonion/lua-resty-openssl
     steps:
       - uses: actions/checkout@v7.0.1
       - name: update ${{ matrix.name }} version
         id: update
         run: |
+          OLD="$(sed -n 's|^ARG ${{ matrix.arg }}_VER=\(.*\) #.*|\1|p' Dockerfile)"
+          git init -q /tmp/tags
+          git -C /tmp/tags fetch -q --depth=1 --filter=tree:0 --tags https://github.com/${{ matrix.repo }} "$OLD"
           VER="$(
-          git ls-remote --tags --refs https://github.com/${{ matrix.repo }} \
-              | cut -d/ -f3 \
-              | grep "${{ matrix.filter || '.' }}" \
-              | sed 's|rc|~&|I' \
-              | sort -V \
-              | sed 's|~||' \
-              | tail -1
+              git -C /tmp/tags -c versionsort.suffix=rc -c versionsort.suffix=RC for-each-ref --sort=v:refname --format='%(creatordate:unix) %(refname:short)' refs/tags \
+              | awk -v old="$(git -C /tmp/tags log -1 --format=%ct "$OLD")" -v v="${{ matrix.fine }}" '$1 >= old {v = $2} END {print v}'
           )"
-          if [ "$VER" = "${{ matrix.bad }}" ]; then VER="${{ matrix.fine }}"; fi
           SHA="$(git ls-remote https://github.com/${{ matrix.repo }} "$VER" "$VER^{}" | tail -1 | cut -f1)"
-          echo "compare=https://github.com/${{ matrix.repo }}/compare/$(sed -n 's|^ARG ${{ matrix.arg }}_VER=\(.*\) #.*|\1|p' Dockerfile)...$SHA" >> $GITHUB_OUTPUT
+          echo "compare=https://github.com/${{ matrix.repo }}/compare/$OLD...$SHA" >> $GITHUB_OUTPUT
           sed -i "s|ARG ${{ matrix.arg }}_VER=.*|ARG ${{ matrix.arg }}_VER=$SHA # $VER|" Dockerfile
           echo "version=$VER" >> $GITHUB_OUTPUT
       - uses: peter-evans/create-pull-request@v8.1.3
@@ -116,20 +120,19 @@ jobs:
       - name: update lua-cs-bouncer version
         id: update
         run: |
+          OLD="$(sed -n 's|^ARG LCSB_VER=\(.*\) #.*|\1|p' Dockerfile)"
+          git init -q /tmp/tags
+          git -C /tmp/tags fetch -q --depth=1 --filter=tree:0 --tags https://github.com/crowdsecurity/lua-cs-bouncer "$OLD"
           LCSB_VER="$(
-          git ls-remote --tags --refs https://github.com/crowdsecurity/lua-cs-bouncer \
-              | cut -d/ -f3 \
-              | sed 's|rc|~&|I' \
-              | sort -V \
-              | sed 's|~||' \
-              | tail -1
+              git -C /tmp/tags -c versionsort.suffix=rc -c versionsort.suffix=RC for-each-ref --sort=v:refname --format='%(creatordate:unix) %(refname:short)' refs/tags \
+              | awk -v old="$(git -C /tmp/tags log -1 --format=%ct "$OLD")" -v v=main '$1 >= old {v = $2} END {print v}'
           )"
           LCSB_SHA="$(git ls-remote https://github.com/crowdsecurity/lua-cs-bouncer "$LCSB_VER" "$LCSB_VER^{}" | tail -1 | cut -f1)"
-          echo "compare=https://github.com/crowdsecurity/lua-cs-bouncer/compare/$(sed -n 's|^ARG LCSB_VER=\(.*\) #.*|\1|p' Dockerfile)...$LCSB_SHA" >> $GITHUB_OUTPUT
+          echo "compare=https://github.com/crowdsecurity/lua-cs-bouncer/compare/$OLD...$LCSB_SHA" >> $GITHUB_OUTPUT
           sed -i "s|ARG LCSB_VER=.*|ARG LCSB_VER=$LCSB_SHA # $LCSB_VER|" Dockerfile
           sed -i "s|crowdsec-npmplus-bouncer/.*\"|crowdsec-npmplus-bouncer/$LCSB_VER\"|" rootfs/usr/local/nginx/conf/conf.d/crowdsec.conf.disabled
           echo "version=$LCSB_VER" >> $GITHUB_OUTPUT
-          curl -sSfL https://raw.githubusercontent.com/crowdsecurity/lua-cs-bouncer/refs/tags/"$LCSB_VER"/config_example.conf -o rootfs/etc/crowdsec.conf.original
+          curl -sSfL https://raw.githubusercontent.com/crowdsecurity/lua-cs-bouncer/"$LCSB_SHA"/config_example.conf -o rootfs/etc/crowdsec.conf.original
       - uses: peter-evans/create-pull-request@v8.1.3
         with:
           author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
