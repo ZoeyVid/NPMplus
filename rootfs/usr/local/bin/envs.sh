@@ -122,7 +122,7 @@ export NGINX_WORKER_PROCESSES="${NGINX_WORKER_PROCESSES:-auto}"
 export NGINX_WORKER_CONNECTIONS="${NGINX_WORKER_CONNECTIONS:-512}"
 export NGINX_FORCE_X25519MLKEM768="${NGINX_FORCE_X25519MLKEM768:-false}"
 export NGINX_DISABLE_TLS12="${NGINX_DISABLE_TLS12:-false}"
-export NGINX_TRUST_SECPR1="${NGINX_TRUST_SECPR1:-true}"
+export NGINX_TRUST_SMALL_CURVES="${NGINX_TRUST_SMALL_CURVES:-false}"
 export NGINX_TRUST_RSA_PKCS1="${NGINX_TRUST_RSA_PKCS1:-false}"
 export TRUST_CLOUDFLARE="${TRUST_CLOUDFLARE:-false}"
 export LOGROTATE="${LOGROTATE:-false}"
@@ -274,6 +274,12 @@ fi
 #tmp
 if [ -n "$DISABLE_NGINX_BEAUTIFIER" ]; then
     echo "DISABLE_NGINX_BEAUTIFIER env is not supported anymore."
+    sleep inf
+fi
+
+#tmp
+if [ -n "$NGINX_TRUST_SECPR1" ]; then
+    echo "NGINX_TRUST_SECPR1 env is not supported anymore, also see NGINX_TRUST_SMALL_CURVES"
     sleep inf
 fi
 
@@ -572,8 +578,8 @@ if ! echo "$NGINX_FORCE_X25519MLKEM768" | grep -q "^true$\|^false$"; then
     sleep inf
 fi
 
-if ! echo "$NGINX_TRUST_SECPR1" | grep -q "^true$\|^false$"; then
-    echo "NGINX_TRUST_SECPR1 needs to be true or false."
+if ! echo "$NGINX_TRUST_SMALL_CURVES" | grep -q "^true$\|^false$"; then
+    echo "NGINX_TRUST_SMALL_CURVES needs to be true or false."
     sleep inf
 fi
 
@@ -805,9 +811,9 @@ if [ "$NGINX_FORCE_X25519MLKEM768" = "true" ] && [ "$NGINX_DISABLE_TLS12" = "fal
     echo "setting NGINX_DISABLE_TLS12 to true, since NGINX_FORCE_X25519MLKEM768 is set to true."
 fi
 
-if [ "$NGINX_FORCE_X25519MLKEM768" = "true" ] && [ "$NGINX_TRUST_SECPR1" = "true" ]; then
-    export NGINX_TRUST_SECPR1="false"
-    echo "setting NGINX_TRUST_SECPR1 to false, since NGINX_FORCE_X25519MLKEM768 is set to true."
+if [ "$NGINX_FORCE_X25519MLKEM768" = "true" ] && [ "$NGINX_TRUST_SMALL_CURVES" = "true" ]; then
+    export NGINX_TRUST_SMALL_CURVES="false"
+    echo "setting NGINX_TRUST_SMALL_CURVES to false, since NGINX_FORCE_X25519MLKEM768 is set to true."
 fi
 
 if [ "$GOA" = "true" ] && [ "$LOGROTATE" = "false" ]; then
