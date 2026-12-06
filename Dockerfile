@@ -2,10 +2,13 @@
 FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS nginx
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
-ARG LUAJIT_INC=/usr/include/luajit-2.1
-ARG LUAJIT_LIB=/usr/lib
+ARG LUAJIT_INC=/usr/local/include/luajit-2.1
+ARG LUAJIT_LIB=/usr/local/lib
 
 ARG AWSLC_VER=4378134b6206a0a0fa62f31367d0729ca0780e4c # v5.15.0
+
+ARG LJ_VER=2769af8852a4b32687dfdfc55040c4cb4e6a8417 # v2.1-20261117
+ARG LCJ_VER=5f53e878d0441e1555f53060178c61d161079e06 # 2.1.0.20
 
 ARG NGINX_VER=6c42faed5ed3b296074dfe59dea3d9312118702f # release-1.31.10
 
@@ -30,14 +33,13 @@ COPY rootfs/usr/local/bin/git-clone-commit.sh /usr/local/bin/git-clone-commit.sh
 
 RUN apk upgrade --no-cache -a && \
     apk add --no-cache git clang lld compiler-rt llvm-libunwind-dev libc++-dev linux-headers cmake ninja make pkgconf llvm file \
-                       libatomic_ops-dev pcre2-dev luajit-dev zlib-ng-dev brotli-dev zstd-dev libxslt-dev openldap-dev quickjs-ng-dev libmaxminddb-dev clang-dev
+                       libatomic_ops-dev pcre2-dev zlib-ng-dev brotli-dev zstd-dev libxslt-dev openldap-dev quickjs-ng-dev libmaxminddb-dev clang-dev
 
 RUN for f in $(apk info --no-cache -qL libgcc-static libstdc++-dev); do rm -v /"$f"; done && \
     echo "-fuse-ld=lld --rtlib=compiler-rt --unwindlib=libunwind -stdlib=libc++ -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE" | tee /etc/clang*/*.cfg
 
 ARG CC=clang
 ARG CXX=clang++
-ARG LD=ld.lld
 ARG AR=llvm-ar
 
 ARG FLAGS
@@ -54,26 +56,28 @@ RUN git-clone-commit.sh https://github.com/aws/aws-lc "$AWSLC_VER" /src/aws-lc &
     cmake /src/aws-lc -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DDISABLE_GO=ON -DDISABLE_PERL=ON -DBUILD_TESTING=OFF && \
     ninja install
 
+RUN git-clone-commit.sh https://github.com/openresty/luajit2 "$LJ_VER" /src/luajit2 && \
+    make -j "$(nproc)" -C /src/luajit2 install CC="$CC" TARGET_AR="$AR rcus" XCFLAGS="-DLUAJIT_ENABLE_LUA52COMPAT -DLUAJIT_NUMMODE=2"
+
+RUN git-clone-commit.sh https://github.com/openresty/lua-cjson "$LCJ_VER" /src/lua-cjson && \
+    make -j "$(nproc)" -C /src/lua-cjson install CFLAGS="$CFLAGS" LUA_INCLUDE_DIR="$LUAJIT_INC"
+
 RUN git-clone-commit.sh https://github.com/nginx/nginx "$NGINX_VER" /src/nginx && \
-    cd /src/nginx && \
-    git apply /src/patches/nginx/*.patch && \
+    git -C /src/nginx apply /src/patches/nginx/*.patch && \
     \
     git-clone-commit.sh https://github.com/HanadaLee/ngx_http_brotli_module "$NB_VER" /src/ngx_http_brotli_module && \
     git-clone-commit.sh https://github.com/HanadaLee/ngx_http_unbrotli_filter_module "$NUB_VER" /src/ngx_http_unbrotli_filter_module && \
     git-clone-commit.sh https://github.com/HanadaLee/ngx_http_zstd_module "$ZNM_VER" /src/zstd-nginx-module && \
     git-clone-commit.sh https://github.com/HanadaLee/ngx_http_unzstd_filter_module "$NHUZFM_VER" /src/ngx_http_unzstd_filter_module && \
     git-clone-commit.sh https://github.com/aperezdc/ngx-fancyindex "$NF_VER" /src/ngx-fancyindex && \
-    cd /src/ngx-fancyindex && \
-    git apply /src/patches/ngx-fancyindex/close-headerfooter-files.patch && \
+    git -C /src/ngx-fancyindex apply /src/patches/ngx-fancyindex/close-headerfooter-files.patch && \
     git-clone-commit.sh https://github.com/openresty/headers-more-nginx-module "$HMNM_VER" /src/headers-more-nginx-module && \
     git-clone-commit.sh https://github.com/vision5/ngx_devel_kit "$NDK_VER" /src/ngx_devel_kit && \
     git-clone-commit.sh https://github.com/openresty/lua-nginx-module "$LNM_VER" /src/lua-nginx-module && \
-    cd /src/lua-nginx-module && \
-    git apply /src/patches/lua-nginx-module/aws-lc.patch && \
+    git -C /src/lua-nginx-module apply /src/patches/lua-nginx-module/aws-lc.patch && \
     \
     git-clone-commit.sh https://github.com/nginx/njs "$NJS_VER" /src/njs && \
-    cd /src/njs && \
-    git apply /src/patches/njs/zlib-ng.patch && \
+    git -C /src/njs apply /src/patches/njs/zlib-ng.patch && \
     git-clone-commit.sh https://github.com/kvspb/nginx-auth-ldap "$NAL_VER" /src/nginx-auth-ldap && \
     git-clone-commit.sh https://github.com/vozlt/nginx-module-vts "$VTS_VER" /src/nginx-module-vts && \
     git-clone-commit.sh https://github.com/gabihodoroaga/nginx-ntlm-module "$NNTLM_VER" /src/nginx-ntlm-module
@@ -178,8 +182,14 @@ FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e2
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 ENV NODE_ENV=production
 ENV NODE_OPTIONS=--use-openssl-ca
+
+ARG LUA_LIB_DIR=/usr/local/share/lua/5.1
+
 ARG LRC_VER=8c8091a829fc5209980821c3845f936851d5c5e5 # v0.1.35rc3
 ARG LRL_VER=3ff6300e68b73ba20e909c7d16bd839aef2e5a4b # v0.15
+ARG LRS_VER=282590f58d4c927226492e0211b974d72b759329 # v0.19
+ARG LRH_VER=03995ff9a08194d48d446ed2fa099cd6de38fbef # v0.18.0
+ARG LRO_VER=532e753201edf68274a3da33664fe8d7bccc5418 # 1.10.0
 ARG LCSB_VER=92a8617ede3b781c33cd39e73734505597e318fd # main
 ARG CERTBOT_VER=5.10.0
 
@@ -187,6 +197,8 @@ COPY --from=nginx /usr/local/nginx            /usr/local/nginx
 COPY --from=nginx /usr/local/bin/bssl         /usr/local/bin/bssl
 COPY --from=nginx /usr/local/lib/libssl.so    /usr/local/lib/libssl.so
 COPY --from=nginx /usr/local/lib/libcrypto.so /usr/local/lib/libcrypto.so
+COPY --from=nginx /usr/local/lib/libluajit-5.1.so.2 /usr/local/lib/libluajit-5.1.so.2
+COPY --from=nginx /usr/local/lib/lua          /usr/local/lib/lua
 
 COPY --from=backend  /app                /app
 COPY --from=node     /usr/local/bin/node /usr/local/bin/node
@@ -198,38 +210,36 @@ COPY COPYING /COPYING
 WORKDIR /app
 RUN apk upgrade --no-cache -a && \
     apk add --no-cache tzdata tini dinit llvm-libunwind libc++ \
-                       pcre2 luajit zlib-ng brotli zstd lua5.1-cjson libxml2 libldap quickjs-ng-libs libmaxminddb-libs \
+                       pcre2 zlib-ng brotli zstd libxml2 libldap quickjs-ng-libs libmaxminddb-libs \
                        curl coreutils findutils grep jq openssl shadow su-exec \
                        bash bash-completion nano \
                        logrotate goaccess \
-                       luarocks5.1 git make \
+                       git make \
                        libatomic libstdc++ \
                        python3 uv && \
-    \
-    luarocks-5.1 install lua-resty-http && \
-    luarocks-5.1 install lua-resty-string && \
-    luarocks-5.1 install lua-resty-openssl && \
-    sed -i 's|^local legacy_nids = {}$|C.ERR_clear_error()\n&|' /usr/local/share/lua/5.1/resty/openssl/pkey.lua && \
     \
     git config --global advice.detachedHead false && \
     git config --global init.defaultBranch main && \
     \
     git-clone-commit.sh https://github.com/openresty/lua-resty-core "$LRC_VER" /src/lua-resty-core && \
-    cd /src/lua-resty-core && \
-    make -j "$(nproc)" install LUA_LIB_DIR=/usr/local/share/lua/5.1 && \
-    \
+    make -j "$(nproc)" -C /src/lua-resty-core install && \
     git-clone-commit.sh https://github.com/openresty/lua-resty-lrucache "$LRL_VER" /src/lua-resty-lrucache && \
-    cd /src/lua-resty-lrucache && \
-    make -j "$(nproc)" install LUA_LIB_DIR=/usr/local/share/lua/5.1 && \
+    make -j "$(nproc)" -C /src/lua-resty-lrucache install && \
+    git-clone-commit.sh https://github.com/openresty/lua-resty-string "$LRS_VER" /src/lua-resty-string && \
+    make -j "$(nproc)" -C /src/lua-resty-string install && \
+    git-clone-commit.sh https://github.com/ledgetech/lua-resty-http "$LRH_VER" /src/lua-resty-http && \
+    make -j "$(nproc)" -C /src/lua-resty-http install && \
+    git-clone-commit.sh https://github.com/fffonion/lua-resty-openssl "$LRO_VER" /src/lua-resty-openssl && \
+    make -j "$(nproc)" -C /src/lua-resty-openssl install && \
+    sed -i 's|^local legacy_nids = {}$|C.ERR_clear_error()\n&|' "$LUA_LIB_DIR"/resty/openssl/pkey.lua && \
     \
     git-clone-commit.sh https://github.com/crowdsecurity/lua-cs-bouncer "$LCSB_VER" /src/lua-cs-bouncer && \
-    mv /src/lua-cs-bouncer/lib/* /usr/local/share/lua/5.1 && \
+    mv /src/lua-cs-bouncer/lib/* "$LUA_LIB_DIR" && \
     mv /src/lua-cs-bouncer/templates/captcha.html /etc/captcha.html.original && \
     mv /src/lua-cs-bouncer/templates/ban.html /etc/ban.html.original && \
     \
-    cd && \
-    rm -vr /src /tmp/luarocks_local_cache-* && \
-    apk del --no-cache luarocks5.1 git make && \
+    rm -vr /src && \
+    apk del --no-cache git make && \
     \
     uv venv --allow-existing /usr/local && \
     uv pip install --no-cache certbot=="$CERTBOT_VER" && \
