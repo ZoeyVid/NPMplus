@@ -57,6 +57,7 @@ RUN git-clone-commit.sh https://github.com/aws/aws-lc "$AWSLC_VER" /src/aws-lc &
     ninja install
 
 RUN git-clone-commit.sh https://github.com/openresty/luajit2 "$LJ_VER" /src/luajit2 && \
+    git -C /src/luajit2 apply /src/patches/luajit2/llvm-libunwind.patch && \
     make -j "$(nproc)" -C /src/luajit2 install CC="$CC" TARGET_AR="$AR rcus" XCFLAGS="-DLUAJIT_ENABLE_LUA52COMPAT -DLUAJIT_NUMMODE=2"
 
 RUN git-clone-commit.sh https://github.com/openresty/lua-cjson "$LCJ_VER" /src/lua-cjson && \
