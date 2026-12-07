@@ -87,7 +87,13 @@
 				"noImportCycles": "off",
 				"noLeakedRender": "off",
 				"noReactSpecificProps": "off",
-				"noUnnecessaryConditions": "off"
+				"noUnnecessaryConditions": "off",
+				"useBaseline": {
+					"level": "on",
+					"options": {
+						"available": "newly"
+					}
+				}
 			}
 		}
 	},
