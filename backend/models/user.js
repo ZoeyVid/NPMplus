@@ -31,11 +31,6 @@ class User extends Model {
 		return super.$formatDatabaseJson(thisJson);
 	}
 
-	$formatJson(json) {
-		const { npmplus_revoked_sessions, ...thisJson } = super.$formatJson(json);
-		return thisJson;
-	}
-
 	static tableName = "user";
 
 	static jsonAttributes = ["npmplus_revoked_sessions"];

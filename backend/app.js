@@ -20,7 +20,7 @@ app.set("json spaces", 2);
 app.set("json replacer", jsonReplacer);
 
 app.use(cookieParser((await readSecret("COOKIE_SECRET")) ?? crypto.randomBytes(16).toString("hex")));
-app.use(express.json());
+app.use(express.json({ inflate: false }));
 
 /**
  * General Logging, BEFORE routes
