@@ -192,7 +192,7 @@ ARG LRS_VER=282590f58d4c927226492e0211b974d72b759329 # v0.19
 ARG LRH_VER=03995ff9a08194d48d446ed2fa099cd6de38fbef # v0.18.0
 ARG LRO_VER=a7bbbb672ec72dc2166a713d6b2863901a0172cd # 1.10.1
 ARG LCSB_VER=26314ef0930c5128d75a914e318c1ec19729dc25 # main
-ARG CERTBOT_VER=5.10.0
+ARG CERTBOT_VER=5.11.0
 
 COPY --from=nginx /usr/local/nginx            /usr/local/nginx
 COPY --from=nginx /usr/local/bin/bssl         /usr/local/bin/bssl
