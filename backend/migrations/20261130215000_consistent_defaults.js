@@ -69,7 +69,7 @@ const up = async (knex) => {
 	logger.info(`[${migrateName}] audit_log Table altered`);
 
 	await knex.schema.alterTable("npmplus_proxy_host_access_list", (table) => {
-		table.integer("location_id").notNull().unsigned().alter();
+		table.integer("location_id").notNull().unsigned().alter({ alterNullable: false });
 		table.integer("position").notNull().unsigned().alter();
 	});
 	logger.info(`[${migrateName}] npmplus_proxy_host_access_list Table altered`);

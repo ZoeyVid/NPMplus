@@ -40,8 +40,12 @@ router
 	 *
 	 * OAuth Authorization Code flow initialisation
 	 */
-	.get(validate, async (_, res) => {
+	.get(validate, async (req, res) => {
 		try {
+			if (req.host !== process.env.OIDC_REDIRECT_DOMAIN) {
+				return res.redirect(`https://${process.env.OIDC_REDIRECT_DOMAIN}/api/oidc`);
+			}
+
 			const config = await discovery(
 				new URL(process.env.OIDC_ISSUER_URL),
 				await readSecret("OIDC_CLIENT_ID"),
