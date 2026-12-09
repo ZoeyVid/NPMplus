@@ -25,8 +25,8 @@ app.use(
 	}),
 );
 app.use(cookieParser(process.env.COOKIE_SECRET || crypto.randomBytes(16).toString("hex")));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ inflate: false }));
+app.use(express.urlencoded({ extended: true, inflate: false }));
 
 /**
  * General Logging, BEFORE routes
