@@ -8,13 +8,13 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.26.0"
+			"version": "12.29.0"
 		}
 	},
 	"dependencies": {
 		"@ebay/nice-modal-react": "1.2.13",
 		"@tabler/core": "1.8.2",
-		"@tabler/icons-react": "3.56.0",
+		"@tabler/icons-react": "3.57.0",
 		"@tanstack/react-query": "5.108.7",
 		"@tanstack/react-table": "9.3.1",
 		"clsx": "2.1.1",
@@ -24,7 +24,7 @@
 		"react-bootstrap": "2.10.10",
 		"react-dom": "19.3.1",
 		"react-intl": "12.2.3",
-		"react-router": "8.5.3",
+		"react-router": "8.5.4",
 		"react-select": "5.10.2",
 		"react-toastify": "11.2.0",
 		"swagger-ui-react": "5.36.0"

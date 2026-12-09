@@ -9,7 +9,7 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.26.0"
+			"version": "12.29.0"
 		}
 	},
 	"dependencies": {
@@ -19,12 +19,12 @@
 		"bcryptjs": "3.0.3",
 		"cookie-parser": "1.4.7",
 		"express": "5.3.0",
-		"express-rate-limit": "8.7.5",
+		"express-rate-limit": "8.7.6",
 		"jose": "6.3.1",
 		"knex": "3.3.0",
 		"liquidjs": "10.31.0",
 		"multer": "2.5.0",
-		"mysql2": "3.26.1",
+		"mysql2": "3.26.6",
 		"objection": "4.4.6",
 		"openid-client": "6.9.1",
 		"otplib": "13.6.0",
