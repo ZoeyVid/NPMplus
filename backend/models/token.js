@@ -5,13 +5,12 @@
 
 import crypto from "node:crypto";
 import { decodeJwt, jwtVerify, SignJWT } from "jose";
-import { getPrivateKey, getPublicKey } from "../lib/config.js";
+import { getSecretKey } from "../lib/config.js";
 import errs from "../lib/error.js";
 import { global as logger } from "../logger.js";
 
-const ALGO = "Ed25519";
-let privateKey;
-let publicKey;
+const ALGO = "HS512";
+let secretKey;
 
 export default () => {
 	let tokenData = {};
@@ -22,19 +21,18 @@ export default () => {
 		 * @returns {Promise}
 		 */
 		create: async ({ expiresIn, ...payload }) => {
-			if (!getPrivateKey()) {
-				logger.error("Private key is empty!");
+			if (!getSecretKey()) {
+				logger.error("Secret key is empty!");
 			}
 
 			payload.jti = crypto.randomBytes(12).toString("base64url");
-			privateKey ??= crypto.createPrivateKey(getPrivateKey());
+			secretKey ??= crypto.createSecretKey(getSecretKey(), "base64url");
 
-			// sign with Ed25519
 			const token = await new SignJWT(payload)
 				.setProtectedHeader({ alg: ALGO })
 				.setIssuedAt(payload.iat)
 				.setExpirationTime(expiresIn)
-				.sign(privateKey);
+				.sign(secretKey);
 			return { token, expires: new Date(decodeJwt(token).exp * 1000).toISOString() };
 		},
 
@@ -43,14 +41,14 @@ export default () => {
 		 * @returns {Promise}
 		 */
 		load: async (token) => {
-			if (!getPublicKey()) {
-				logger.error("Public key is empty!");
+			if (!getSecretKey()) {
+				logger.error("Secret key is empty!");
 			}
 
-			publicKey ??= crypto.createPublicKey(getPublicKey());
+			secretKey ??= crypto.createSecretKey(getSecretKey(), "base64url");
 
 			try {
-				({ payload: tokenData } = await jwtVerify(token, publicKey, {
+				({ payload: tokenData } = await jwtVerify(token, secretKey, {
 					algorithms: [ALGO],
 					requiredClaims: ["uid", "scope", "jti", "iat", "exp"],
 				}));

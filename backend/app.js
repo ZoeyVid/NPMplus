@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import cookieParser from "cookie-parser";
 import express from "express";
 import multer from "multer";
@@ -19,7 +18,7 @@ app.disable("x-powered-by");
 app.set("json spaces", 2);
 app.set("json replacer", jsonReplacer);
 
-app.use(cookieParser((await readSecret("COOKIE_SECRET")) ?? crypto.randomBytes(16).toString("hex")));
+app.use(cookieParser(await readSecret("COOKIE_SECRET")));
 app.use(express.json({ inflate: false }));
 
 /**
