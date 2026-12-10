@@ -54,6 +54,7 @@ router
 	.get(jwtdecode, validate, async (_, res) => {
 		const row = await internalProxyHost.get(res.locals.access, {
 			id: Number(res.locals.params.host_id),
+			expand: ["access_lists", "locations.access_lists"],
 		});
 		res.status(200).send(row);
 	})
