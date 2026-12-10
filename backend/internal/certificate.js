@@ -184,6 +184,7 @@ const internalCertificate = {
 		} catch (err) {
 			// Delete the certificate here. This is a hard delete, since it never existed properly
 			await certificateModel.query().deleteById(certificate.id);
+			await internalCertificate.removeCertbotFiles(certificate.id);
 			throw err;
 		}
 
@@ -816,11 +817,19 @@ const internalCertificate = {
 			logger.error(err.message);
 		}
 
-		await rm(`/data/tls/certbot/live/npm-${certificate.id}`, { recursive: true, force: true });
-		await rm(`/data/tls/certbot/live/npm-${certificate.id}.der`, { force: true });
-		await rm(`/data/tls/certbot/archive/npm-${certificate.id}`, { recursive: true, force: true });
-		await rm(`/data/tls/certbot/renewal/npm-${certificate.id}.conf`, { force: true });
-		await rm(`/tmp/certbot-credentials/credentials-${certificate.id}`, { force: true });
+		await internalCertificate.removeCertbotFiles(certificate.id);
+	},
+
+	/**
+	 * @param   {Number}  id    the certificate id
+	 * @returns {Promise}
+	 */
+	removeCertbotFiles: async (id) => {
+		await rm(`/data/tls/certbot/live/npm-${id}`, { recursive: true, force: true });
+		await rm(`/data/tls/certbot/live/npm-${id}.der`, { force: true });
+		await rm(`/data/tls/certbot/archive/npm-${id}`, { recursive: true, force: true });
+		await rm(`/data/tls/certbot/renewal/npm-${id}.conf`, { force: true });
+		await rm(`/tmp/certbot-credentials/credentials-${id}`, { force: true });
 	},
 
 	/**
