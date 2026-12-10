@@ -513,7 +513,10 @@ if ! echo "$DEFAULT_CERT_ID" | grep -q "^[0-9]\+$"; then
     sleep inf
 fi
 
-if printf '%s\n' "$DUMMY_CERT_SAN" | grep -q "[[:space:]\$#\"'\\]" || ! openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -x509 -nodes -subj "/" -addext "subjectAltName=critical,$DUMMY_CERT_SAN" -keyout /dev/null -out /dev/null > /dev/null 2>&1; then
+DUMMY_CERT_CN="$(printf '%s\n' "$DUMMY_CERT_SAN" | sed 's|^[^:]*:\([^,]*\).*|\1|')"
+export DUMMY_CERT_CN
+if [ "${#DUMMY_CERT_CN}" -gt 64 ]; then export DUMMY_CERT_CN="localhost"; fi
+if printf '%s\n' "$DUMMY_CERT_SAN" | grep -q "[[:space:]\$#\"'\\]" || ! openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:secp384r1 -x509 -nodes -subj "/CN=$DUMMY_CERT_CN" -addext "subjectAltName=critical,$DUMMY_CERT_SAN" -keyout /dev/null -out /dev/null > /dev/null 2>&1; then
     echo "DUMMY_CERT_SAN needs to be a valid comma separated list of SAN entries like DNS:<name> or IP:<address> without whitespaces or special characters."
     sleep inf
 fi
