@@ -186,7 +186,11 @@ export function SSLCertificateField({
 										void setFieldValue("npmplusMtlsVerifyClientOptional", false);
 									}
 								}}
-								isDisabled={disabled || v?.udpForwarding || !v?.certificateId}
+								isDisabled={
+									disabled ||
+									v?.udpForwarding ||
+									(!Number.isInteger(v?.certificateId) && v?.certificateId !== "new")
+								}
 							/>
 						) : null}
 					</div>
