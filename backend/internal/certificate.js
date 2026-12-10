@@ -393,7 +393,18 @@ const internalCertificate = {
 			query.andWhere("owner_user_id", access.token.getUserId(1));
 		}
 
-		if (expand) query.withGraphFetched(`[${expand.join(", ")}]`);
+		if (expand) {
+			query
+				.withGraphFetched(`[${expand.join(", ")}]`)
+				.modifyGraph("owner", (builder) => builder.select("id", "name", "avatar"))
+				.modifyGraph(
+					"[proxy_hosts, redirection_hosts, dead_hosts, mtls_proxy_hosts, mtls_redirection_hosts, mtls_dead_hosts]",
+					(builder) => builder.select("id", "domain_names"),
+				)
+				.modifyGraph("[streams, mtls_streams]", (builder) =>
+					builder.select("id", "forwarding_host", "forwarding_port"),
+				);
+		}
 
 		const rows = await query;
 		for (const row of rows) row.is_default = row.id === Number(process.env.DEFAULT_CERT_ID);
