@@ -97,12 +97,13 @@ export default function Table({
 			header: intl.formatMessage({ id: "column.destination" }),
 			cell: (info) => info.getValue(),
 		}),
-		columnHelper.accessor((row) => (row.certificate ? row.certificate.provider : "http-only"), {
+		columnHelper.accessor((row) => row.certificate?.provider ?? (row.certificateId === 0 ? "dummy" : "http-only"), {
 			id: "certificate",
 			header: intl.formatMessage({ id: "column.ssl" }),
 			cell: (info) => (
 				<CertificateFormatter
 					certificate={info.row.original.certificate}
+					certificateId={info.row.original.certificateId}
 					mtlsCertificate={info.row.original.mtlsCertificate}
 				/>
 			),

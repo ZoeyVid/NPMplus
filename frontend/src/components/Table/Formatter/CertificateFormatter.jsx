@@ -14,7 +14,27 @@ export function certificateProviderTranslation(provider) {
 	return providerTranslations[provider];
 }
 
-export function CertificateFormatter({ certificate, mtlsCertificate }) {
+const MtlsLabel = ({ mtlsCertificate }) =>
+	mtlsCertificate && (
+		<div
+			className={cn(
+				"small",
+				Date.parse(mtlsCertificate.expiresOn) < Date.now() ? "text-danger" : "text-secondary",
+			)}
+		>
+			mTLS: {mtlsCertificate.niceName}
+		</div>
+	);
+
+export function CertificateFormatter({ certificate, certificateId, mtlsCertificate }) {
+	if (certificateId === 0) {
+		return (
+			<>
+				<T id="certificate.dummy.title" />
+				<MtlsLabel mtlsCertificate={mtlsCertificate} />
+			</>
+		);
+	}
 	if (!certificate) return <T id="no-tls" />;
 
 	const popover = (
@@ -73,16 +93,7 @@ export function CertificateFormatter({ certificate, mtlsCertificate }) {
 				{certificate.provider !== "letsencrypt" && certificate.niceName && (
 					<div className="text-secondary small">{certificate.niceName}</div>
 				)}
-				{mtlsCertificate && (
-					<div
-						className={cn(
-							"small",
-							Date.parse(mtlsCertificate.expiresOn) < Date.now() ? "text-danger" : "text-secondary",
-						)}
-					>
-						mTLS: {mtlsCertificate.niceName}
-					</div>
-				)}
+				<MtlsLabel mtlsCertificate={mtlsCertificate} />
 			</button>
 		</OverlayTrigger>
 	);
