@@ -335,7 +335,11 @@ const internalAccessList = {
 			query.andWhere("access_list.owner_user_id", access.token.getUserId(1));
 		}
 
-		if (expand) query.withGraphFetched(`[${expand.join(", ")}]`);
+		if (expand) {
+			query
+				.withGraphFetched(`[${expand.join(", ")}]`)
+				.modifyGraph("owner", (builder) => builder.select("id", "name", "avatar"));
+		}
 
 		return query;
 	},
