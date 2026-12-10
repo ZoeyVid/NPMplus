@@ -1,5 +1,6 @@
-import { writeFile } from "node:fs/promises";
+import { readdir, writeFile } from "node:fs/promises";
 import dnsPlugins from "./certbot/dns-plugins.json" with { type: "json" };
+import internalCertificate from "./internal/certificate.js";
 import internalHost from "./internal/host.js";
 import internalNginx from "./internal/nginx.js";
 import internalProxyHost from "./internal/proxy-host.js";
@@ -15,6 +16,8 @@ import redirectionModel from "./models/redirection_host.js";
 import settingModel from "./models/setting.js";
 import streamModel from "./models/stream.js";
 import userModel from "./models/user.js";
+
+const regRenewalConf = /^npm-(?<id>\d+)\.conf$/u;
 
 /**
  * Creates a default admin users if one doesn't already exist in the database
@@ -129,6 +132,24 @@ const setupCertbotPlugins = async () => {
 };
 
 /**
+ * Removes the Certbot files of certificates which no longer exist, so they are not renewed anymore
+ *
+ * @returns {Promise}
+ */
+const removeOrphanedCertbotFiles = async () => {
+	const ids = new Set(
+		(await certificateModel.query().where("provider", "letsencrypt").select("id")).map(({ id }) => id),
+	);
+
+	for (const file of await readdir("/data/tls/certbot/renewal")) {
+		const id = Number(file.match(regRenewalConf)?.groups.id);
+		if (!id || ids.has(id)) continue;
+		await internalCertificate.removeCertbotFiles(id);
+		logger.warn(`Removed the Certbot files of Cert #${id}, since there is no Certbot certificate with this id`);
+	}
+};
+
+/**
  * regenerate all hosts if needed
  *
  * @returns {Promise}
@@ -207,6 +228,7 @@ export default async () => {
 	await setupDefaultUser();
 	await setupDefaultSettings();
 	await setupCertbotPlugins();
+	await removeOrphanedCertbotFiles();
 	await regenerateAllHosts();
 	await setupAio();
 };
