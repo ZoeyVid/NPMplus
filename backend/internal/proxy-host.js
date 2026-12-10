@@ -171,7 +171,10 @@ const internalProxyHost = {
 	 */
 	update: async (access, data) => {
 		let thisData = data;
-		const existingRow = await internalProxyHost.get(access, { id: thisData.id });
+		const existingRow = await internalProxyHost.get(access, {
+			id: thisData.id,
+			expand: ["access_lists", "locations.access_lists"],
+		});
 		const createCertificate = thisData.certificate_id === "new";
 
 		if (createCertificate) {
@@ -286,7 +289,7 @@ const internalProxyHost = {
 			.query(trx)
 			.where("id", data.id)
 			.allowGraph("[access_lists.[clients,items],certificate,locations.access_lists.[clients,items]]")
-			.withGraphFetched("[access_lists, locations.access_lists]")
+			.withGraphFetched("locations")
 			.first();
 
 		if (access.visibility !== "all") {
@@ -446,7 +449,11 @@ const internalProxyHost = {
 			query.andWhere("owner_user_id", access.token.getUserId(1));
 		}
 
-		if (expand) query.withGraphFetched(`[${expand.join(", ")}]`);
+		if (expand) {
+			query
+				.withGraphFetched(`[${expand.join(", ")}]`)
+				.modifyGraph("owner", (builder) => builder.select("id", "name", "avatar"));
+		}
 
 		return query;
 	},
