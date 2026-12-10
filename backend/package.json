@@ -24,7 +24,7 @@
 		"knex": "3.3.0",
 		"liquidjs": "10.31.0",
 		"multer": "2.5.0",
-		"mysql2": "3.26.4",
+		"mysql2": "3.26.5",
 		"objection": "4.4.6",
 		"openid-client": "6.9.1",
 		"otplib": "13.6.0",
