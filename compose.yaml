@@ -86,7 +86,7 @@ services:
 #      - "INITIAL_ADMIN_PASSWORD_FILE=/run/secrets/initial_admin_password" # alternative to INITIAL_ADMIN_PASSWORD, path to a file (like a docker secret) containing the password, needs to be readable by PUID/PGID
 #      - "INITIAL_DEFAULT_PAGE=444" # default page to set on initial start of NPMplus, default "congratulations", can be one of: 404, 444, redirect, congratulations or html
 #      - "DISABLE_GRAVATAR=true" # disables usage of gravatar images, users need to update theier profile for this to apply, default false
-#      - "COOKIE_SECRET=some-random-string" # by default a new secret to sign cookies is used after each restart, to keep cookies valid after restarts you can set a static secret here
+#      - "COOKIE_SECRET=some-random-string" # by default a new secret to sign cookies is used after each restart, to keep cookies valid after restarts you can set a static secret here, it should be 64 random characters, for example generated with: openssl rand -hex 32
 #      - "COOKIE_SECRET_FILE=/run/secrets/cookie_secret" # alternative to COOKIE_SECRET, path to a file (like a docker secret) containing the secret, needs to be readable by PUID/PGID
 #      - "TOKEN_MAX_EXPIRY=720" # Set how many hours a token requested via POST /api/tokens with {"expires_in": <hours>} can be valid at most, longer requests get capped, set COOKIE_SECRET to keep these tokens valid after restarts, default 1
 #      - "ENABLE_PRERUN=true" # see readme, default off

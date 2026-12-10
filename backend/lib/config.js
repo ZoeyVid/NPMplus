@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { global as logger } from "../logger.js";
 import sqliteEngine from "./knex-node-sqlite.js";
 
-const keysFile = "/data/npmplus/keys-ed25519.json";
+const keysFile = "/data/npmplus/keys-hs512.json";
 const mysqlEngine = "mysql2";
 const postgresEngine = "pg";
 const truthyPattern = /^(?:1|true|yes|on)$/iu;
@@ -110,34 +110,24 @@ const getKeys = () => {
 		const rawData = readFileSync(keysFile, "utf8");
 		return JSON.parse(rawData);
 	} catch (err) {
-		logger.error(`Could not read JWT key pair from config file: ${keysFile}`, err);
+		logger.error(`Could not read JWT key from config file: ${keysFile}`, err);
 		process.exit(1);
 	}
 };
 
 const generateKeys = () => {
-	logger.info("Creating a new JWT key pair...");
-
-	// Now create the keys and save them in the config.
-	const { privateKey, publicKey } = crypto.generateKeyPairSync("ed25519", {
-		publicKeyEncoding: {
-			type: "spki",
-			format: "pem",
-		},
-		privateKeyEncoding: {
-			type: "pkcs8",
-			format: "pem",
-		},
-	});
+	logger.info("Creating a new JWT key...");
 
 	// Write keys config
 	try {
-		writeFileSync(keysFile, JSON.stringify({ key: privateKey, pub: publicKey }, null, 2), { mode: 0o600 });
+		writeFileSync(keysFile, JSON.stringify({ key: crypto.randomBytes(64).toString("base64url") }, null, 2), {
+			mode: 0o600,
+		});
 	} catch (err) {
-		logger.error(`Could not write JWT key pair to config file: ${keysFile}: ${err.message}`);
+		logger.error(`Could not write JWT key to config file: ${keysFile}: ${err.message}`);
 		process.exit(1);
 	}
-	logger.info(`Wrote JWT key pair to config file: ${keysFile}`);
+	logger.info(`Wrote JWT key to config file: ${keysFile}`);
 };
 
 /**
@@ -183,23 +173,13 @@ const isPostgres = () => {
 };
 
 /**
- * Returns a public key
+ * Returns a secret key
  *
  * @returns {string}
  */
-const getPublicKey = () => {
-	instance ??= configure();
-	return instance.keys.pub;
-};
-
-/**
- * Returns a private key
- *
- * @returns {string}
- */
-const getPrivateKey = () => {
+const getSecretKey = () => {
 	instance ??= configure();
 	return instance.keys.key;
 };
 
-export { configGet, getPrivateKey, getPublicKey, isMysql, isPostgres, isSqlite };
+export { configGet, getSecretKey, isMysql, isPostgres, isSqlite };
