@@ -45,6 +45,8 @@
 	"action.search": "Search",
 	"action.view-details": "View Details",
 	"administration": "Administration",
+	"audit-log.ip": "IP address",
+	"audit-log.user-agent": "User agent",
 	"auditlogs": "Audit Logs",
 	"auto": "Auto",
 	"avatar.remove": "Remove avatar",

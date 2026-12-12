@@ -12,7 +12,7 @@ export default async (req, res, next) => {
 	//}
 
 	try {
-		const access = new Access(token);
+		const access = new Access(token, { ip: req.ip, user_agent: req.get("user-agent") ?? "" });
 		await access.load();
 		res.locals.access = access;
 		next();

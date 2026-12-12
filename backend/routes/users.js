@@ -74,7 +74,7 @@ router
 	 *
 	 * Create the initial admin User, only possible while no User exists
 	 */
-	.post(validate, async (_, res) => {
+	.post(validate, async (req, res) => {
 		if (setupRunning) {
 			throw new errs.PermissionError();
 		}
@@ -85,7 +85,7 @@ router
 			}
 			logger.info("Creating a new user in setup mode");
 
-			const access = new Access(null);
+			const access = new Access(null, { ip: req.ip, user_agent: req.get("user-agent") ?? "" });
 			await access.load(true);
 
 			// Force this first user to be an admin.
