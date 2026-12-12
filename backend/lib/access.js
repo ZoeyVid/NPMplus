@@ -8,7 +8,7 @@ import TokenModel from "../models/token.js";
 import userModel from "../models/user.js";
 import errs from "./error.js";
 
-export default function (tokenString) {
+export default function (tokenString, client) {
 	const Token = TokenModel();
 	let initialised = false;
 	let isAdmin = false;
@@ -65,6 +65,7 @@ export default function (tokenString) {
 
 	return {
 		token: Token,
+		client,
 
 		get visibility() {
 			return isAdmin ? "all" : permissions.visibility;

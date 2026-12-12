@@ -45,6 +45,8 @@
 	"action.search": "搜索",
 	"action.view-details": "查看详情",
 	"administration": "管理",
+	"audit-log.ip": "IP 地址",
+	"audit-log.user-agent": "用户代理",
 	"auditlogs": "审计日志",
 	"auto": "自动",
 	"avatar.remove": "移除头像",
