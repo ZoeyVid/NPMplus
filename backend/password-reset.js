@@ -74,31 +74,42 @@ try {
 	const user = db.prepare("SELECT id FROM user WHERE email = ?").get(EMAIL);
 
 	if (user) {
-		if (PASSWORD) {
-			const secret = await hash(PASSWORD);
-			const { changes } = db
-				.prepare(
-					"UPDATE auth SET secret = ?, modified_on = CURRENT_TIMESTAMP WHERE user_id = ? AND type = 'password'",
-				)
-				.run(secret, user.id);
-			if (!changes) {
-				db.prepare(
-					"INSERT INTO auth (created_on, modified_on, user_id, type, secret, meta) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?, 'password', ?, '{}')",
-				).run(user.id, secret);
+		let secret;
+		let changes;
+		if (PASSWORD) secret = await hash(PASSWORD);
+
+		db.exec("BEGIN IMMEDIATE");
+		try {
+			if (PASSWORD) {
+				({ changes } = db
+					.prepare(
+						"UPDATE auth SET secret = ?, modified_on = CURRENT_TIMESTAMP WHERE user_id = ? AND type = 'password'",
+					)
+					.run(secret, user.id));
+				if (!changes) {
+					db.prepare(
+						"INSERT INTO auth (created_on, modified_on, user_id, type, secret, meta) VALUES (CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?, 'password', ?, '{}')",
+					).run(user.id, secret);
+				}
+				db.prepare("UPDATE user SET npmplus_token_valid_after = ? WHERE id = ?").run(
+					Math.floor(Date.now() / 1000),
+					user.id,
+				);
 			}
-			db.prepare("UPDATE user SET npmplus_token_valid_after = ? WHERE id = ?").run(
-				Math.floor(Date.now() / 1000),
-				user.id,
-			);
-			console.log(`Password for user ${EMAIL} has been ${changes ? "reset" : "set"}.`);
+
+			if (DISABLE_MFA) {
+				db.prepare(
+					"DELETE FROM auth WHERE user_id = ? AND type IN ('totp', 'totp_pending', 'backup_code')",
+				).run(user.id);
+			}
+			db.exec("COMMIT");
+		} catch (error) {
+			db.exec("ROLLBACK");
+			throw error;
 		}
 
-		if (DISABLE_MFA) {
-			db.prepare("DELETE FROM auth WHERE user_id = ? AND type IN ('totp', 'totp_pending', 'backup_code')").run(
-				user.id,
-			);
-			console.log(`MFA for user ${EMAIL} has been disabled.`);
-		}
+		if (PASSWORD) console.log(`Password for user ${EMAIL} has been ${changes ? "reset" : "set"}.`);
+		if (DISABLE_MFA) console.log(`MFA for user ${EMAIL} has been disabled.`);
 	} else {
 		console.log(`No user found with email ${EMAIL}.`);
 		process.exitCode = 1;
