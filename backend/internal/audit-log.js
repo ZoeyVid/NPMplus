@@ -85,6 +85,8 @@ const internalAuditLog = {
 			action: data.action,
 			object_type: data.object_type,
 			meta: data.meta,
+			npmplus_ip: access.client?.ip ?? "",
+			npmplus_user_agent: access.client?.user_agent ?? "",
 		});
 	},
 };

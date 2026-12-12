@@ -1,4 +1,5 @@
 import { decodeJwt } from "jose";
+import Access from "../lib/access.js";
 import errs from "../lib/error.js";
 import authModel from "../models/auth.js";
 import TokenModel from "../models/token.js";
@@ -22,9 +23,10 @@ export default {
 	 * @param   {Object} data
 	 * @param   {String} data.identity
 	 * @param   {String} data.secret
+	 * @param   {Object} client
 	 * @returns {Promise}
 	 */
-	getTokenFromEmail: async (data) => {
+	getTokenFromEmail: async (data, client) => {
 		const Token = TokenModel();
 
 		const user = await userModel
@@ -80,7 +82,7 @@ export default {
 		});
 
 		if (data.expires_in) {
-			await internalAuditLog.add(null, {
+			await internalAuditLog.add(new Access(null, client), {
 				user_id: user.id,
 				action: "updated",
 				object_type: "user",

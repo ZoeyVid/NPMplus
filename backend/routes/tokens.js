@@ -50,12 +50,15 @@ router
 	 *
 	 * Create a new Token
 	 */
-	.post(limiter, validate, async (_, res) => {
+	.post(limiter, validate, async (req, res) => {
 		if (process.env.OIDC_DISABLE_PASSWORD === "true") {
 			throw new errs.PermissionError("Non OIDC login is disabled");
 		}
 
-		const result = await internalToken.getTokenFromEmail(res.locals.body);
+		const result = await internalToken.getTokenFromEmail(res.locals.body, {
+			ip: req.ip,
+			user_agent: req.get("user-agent") ?? "",
+		});
 		const { token, ...responseBody } = result;
 
 		if (result.requiresTotp) {

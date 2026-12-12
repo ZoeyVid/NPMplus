@@ -45,6 +45,8 @@
 	"action.search": "Zoeken",
 	"action.view-details": "Details weergeven",
 	"administration": "Beheer",
+	"audit-log.ip": "IP-adres",
+	"audit-log.user-agent": "User-agent",
 	"auditlogs": "Logboeken",
 	"auto": "Automatisch",
 	"avatar.remove": "Gebruikersafbeelding verwijderen",

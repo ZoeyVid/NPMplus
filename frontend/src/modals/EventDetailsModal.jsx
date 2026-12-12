@@ -32,6 +32,18 @@ const EventDetailsModal = EasyModal.create(({ id, visible, remove }) => {
 							<EventFormatter row={data} />
 						</div>
 						<hr className="mt-4 mb-3" />
+						<label className="mb-3 d-block">
+							<span className="form-label small text-secondary">
+								<T id="audit-log.ip" />
+							</span>
+							<input type="text" className="form-control" value={data.npmplusIp || "-"} readOnly />
+						</label>
+						<label className="mb-3 d-block">
+							<span className="form-label small text-secondary">
+								<T id="audit-log.user-agent" />
+							</span>
+							<input type="text" className="form-control" value={data.npmplusUserAgent || "-"} readOnly />
+						</label>
 						<CodeBlock code={JSON.stringify(decamelizeKeys(data.meta), null, 2)} />
 					</div>
 				)}
