@@ -33,7 +33,7 @@ export default {
 			throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");
 		}
 
-		const auth = await authModel.getPasswordAuth(user.id);
+		const auth = await authModel.query().where("user_id", user.id).andWhere("type", "password").first();
 
 		if (!auth) {
 			throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");

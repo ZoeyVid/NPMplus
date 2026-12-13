@@ -123,7 +123,7 @@ const internalProxyHostAccessList = {
 		if (proxyHost.npmplus_access_list_type === "custom") {
 			const accessLists = Array.isArray(proxyHost.access_lists) ? proxyHost.access_lists : [];
 			if (accessLists.length === 1) {
-				return internalAccessList.getFilename(accessLists[0]);
+				return `/data/access/${accessLists[0].id}`;
 			}
 			return `/data/access/host-${proxyHost.id}`;
 		}
@@ -143,7 +143,7 @@ const internalProxyHostAccessList = {
 		if (location.npmplus_access_list_type === "custom") {
 			const accessLists = Array.isArray(location.access_lists) ? location.access_lists : [];
 			if (accessLists.length === 1) {
-				return internalAccessList.getFilename(accessLists[0]);
+				return `/data/access/${accessLists[0].id}`;
 			}
 			return `/data/access/host-${proxyHost.id}-location-${location.id}`;
 		}

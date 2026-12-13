@@ -1,18 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useEffectEvent, useState } from "react";
 import { deleteToken, getToken, refreshToken, revokeSessions, verifyTotp } from "src/api/backend";
-import AuthStore from "src/modules/AuthStore";
 import { getCookie } from "src/modules/Cookies";
 
 const AuthContext = createContext(null);
 
 function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 	const queryClient = useQueryClient();
-	const [authenticated, setAuthenticated] = useState(AuthStore.hasActiveToken());
+	const [authenticated, setAuthenticated] = useState(Date.parse(localStorage.getItem("auth")) - 60000 > Date.now());
 	const [totpChallenge, setTotpChallenge] = useState(() => getCookie("__Host-npmplus_oidc_totp_required") === "true");
 
 	const handleTokenUpdate = (response) => {
-		AuthStore.set(response);
+		localStorage.setItem("auth", response.expires);
 		setAuthenticated(true);
 		setTotpChallenge(false);
 	};
@@ -33,7 +32,7 @@ function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 
 	const logout = async () => {
 		await deleteToken();
-		AuthStore.clear();
+		localStorage.removeItem("auth");
 		setAuthenticated(false);
 		queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "health" });
 		queryClient.getMutationCache().clear();
@@ -41,7 +40,7 @@ function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 
 	const logoutEverywhere = async () => {
 		await revokeSessions("me");
-		AuthStore.clear();
+		localStorage.removeItem("auth");
 		setAuthenticated(false);
 		queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "health" });
 		queryClient.getMutationCache().clear();

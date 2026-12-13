@@ -299,7 +299,7 @@ const internalAccessList = {
 			await internalNginx.reload();
 
 			// delete the htpasswd file
-			await rm(internalAccessList.getFilename(row), { force: true });
+			await rm(`/data/access/${row.id}`, { force: true });
 		} finally {
 			// 4. audit log
 			await internalAuditLog.add(access, {
@@ -370,13 +370,6 @@ const internalAccessList = {
 	},
 
 	/**
-	 * @param   {Object}  list
-	 * @param   {Integer} list.id
-	 * @returns {String}
-	 */
-	getFilename: (list) => `/data/access/${list.id}`,
-
-	/**
 	 *
 	 * @param {*} htpasswdFile
 	 * @param {*} items
@@ -399,7 +392,7 @@ const internalAccessList = {
 	build: async (list) => {
 		logger.info(`Building Access file #${list.id} for: ${list.name}`);
 
-		const htpasswdFile = internalAccessList.getFilename(list);
+		const htpasswdFile = `/data/access/${list.id}`;
 
 		await rm(htpasswdFile, { force: true });
 		await internalAccessList.writeData(htpasswdFile, list.items);

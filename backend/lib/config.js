@@ -3,28 +3,15 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { global as logger } from "../logger.js";
 import sqliteEngine from "./knex-node-sqlite.js";
 
-const keysFile = "/data/npmplus/keys-hs512.json";
-const mysqlEngine = "mysql2";
-const postgresEngine = "pg";
-const truthyPattern = /^(?:1|true|yes|on)$/iu;
-
 let instance = null;
 
 const configure = () => {
-	const toBool = (v) => truthyPattern.test((v || "").trim());
-
 	const envMysqlHost = process.env.DB_MYSQL_HOST || null;
 	const envMysqlUser = process.env.DB_MYSQL_USER || null;
 	const envMysqlName = process.env.DB_MYSQL_NAME || null;
-	const envMysqlSSL = toBool(process.env.DB_MYSQL_SSL);
-	const envMysqlSSLRejectUnauthorized =
-		process.env.DB_MYSQL_SSL_REJECT_UNAUTHORIZED === undefined
-			? true
-			: toBool(process.env.DB_MYSQL_SSL_REJECT_UNAUTHORIZED);
-	const envMysqlSSLVerifyIdentity =
-		process.env.DB_MYSQL_SSL_VERIFY_IDENTITY === undefined
-			? true
-			: toBool(process.env.DB_MYSQL_SSL_VERIFY_IDENTITY);
+	const envMysqlSSL = process.env.DB_MYSQL_SSL === "true";
+	const envMysqlSSLRejectUnauthorized = process.env.DB_MYSQL_SSL_REJECT_UNAUTHORIZED !== "false";
+	const envMysqlSSLVerifyIdentity = process.env.DB_MYSQL_SSL_VERIFY_IDENTITY !== "false";
 	if (envMysqlHost && envMysqlUser && envMysqlName) {
 		// we have enough mysql creds to go with mysql
 		logger.info("Using MySQL configuration");
@@ -33,7 +20,7 @@ const configure = () => {
 		);
 		return {
 			database: {
-				engine: mysqlEngine,
+				engine: "mysql2",
 				host: envMysqlHost,
 				port: process.env.DB_MYSQL_PORT || 3306,
 				user: envMysqlUser,
@@ -58,7 +45,7 @@ const configure = () => {
 		);
 		return {
 			database: {
-				engine: postgresEngine,
+				engine: "pg",
 				host: envPostgresHost,
 				port: process.env.DB_POSTGRES_PORT || 5432,
 				user: envPostgresUser,
@@ -69,16 +56,14 @@ const configure = () => {
 		};
 	}
 
-	const envSqliteFile = "/data/npmplus/database.sqlite";
-
-	logger.info(`Using Sqlite: ${envSqliteFile}`);
+	logger.info("Using Sqlite: /data/npmplus/database.sqlite");
 	return {
 		database: {
 			engine: "knex-native",
 			knex: {
 				client: sqliteEngine,
 				connection: {
-					filename: envSqliteFile,
+					filename: "/data/npmplus/database.sqlite",
 					options: { timeout: 1000 },
 				},
 				useNullAsDefault: true,
@@ -99,18 +84,18 @@ const configure = () => {
 
 const getKeys = () => {
 	// Get keys from file
-	logger.info("Checking for keys file:", keysFile);
-	if (!existsSync(keysFile)) {
+	logger.info("Checking for keys file: /data/npmplus/keys-hs512.json");
+	if (!existsSync("/data/npmplus/keys-hs512.json")) {
 		generateKeys();
 	} else {
 		logger.info("Keys file exists OK");
 	}
 	try {
 		// Load this json keysFile synchronously and return the json object
-		const rawData = readFileSync(keysFile, "utf8");
+		const rawData = readFileSync("/data/npmplus/keys-hs512.json", "utf8");
 		return JSON.parse(rawData);
 	} catch (err) {
-		logger.error(`Could not read JWT key from config file: ${keysFile}`, err);
+		logger.error("Could not read JWT key from config file: /data/npmplus/keys-hs512.json", err);
 		process.exit(1);
 	}
 };
@@ -120,14 +105,16 @@ const generateKeys = () => {
 
 	// Write keys config
 	try {
-		writeFileSync(keysFile, JSON.stringify({ key: crypto.randomBytes(64).toString("base64url") }, null, 2), {
-			mode: 0o600,
-		});
+		writeFileSync(
+			"/data/npmplus/keys-hs512.json",
+			JSON.stringify({ key: crypto.randomBytes(64).toString("base64url") }, null, 2),
+			{ mode: 0o600 },
+		);
 	} catch (err) {
-		logger.error(`Could not write JWT key to config file: ${keysFile}: ${err.message}`);
+		logger.error(`Could not write JWT key to config file: /data/npmplus/keys-hs512.json: ${err.message}`);
 		process.exit(1);
 	}
-	logger.info(`Wrote JWT key to config file: ${keysFile}`);
+	logger.info("Wrote JWT key to config file: /data/npmplus/keys-hs512.json");
 };
 
 /**
@@ -159,7 +146,7 @@ const isSqlite = () => {
  */
 const isMysql = () => {
 	instance ??= configure();
-	return instance.database.engine === mysqlEngine;
+	return instance.database.engine === "mysql2";
 };
 
 /**
@@ -169,7 +156,7 @@ const isMysql = () => {
  */
 const isPostgres = () => {
 	instance ??= configure();
-	return instance.database.engine === postgresEngine;
+	return instance.database.engine === "pg";
 };
 
 /**
