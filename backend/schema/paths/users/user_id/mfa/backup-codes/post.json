@@ -1,6 +1,7 @@
 {
 	"operationId": "regenUserMfaBackupCodes",
 	"summary": "Regenerate MFA backup codes",
+	"description": "Not possible with tokens created with a custom expires_in.",
 	"tags": ["users"],
 	"security": [
 		{

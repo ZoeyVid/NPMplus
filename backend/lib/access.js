@@ -47,14 +47,16 @@ export default function (tokenString, client) {
 				.first();
 
 			if (user) {
-				if (
-					!(await sessionModel
-						.query()
-						.findById(Token.getSessionId())
-						.where("user_id", user.id)
-						.andWhere("expires_on", ">", now()))
-				) {
+				const session = await sessionModel
+					.query()
+					.findById(Token.getSessionId())
+					.where("user_id", user.id)
+					.andWhere("expires_on", ">", now());
+				if (!session || (session.jti !== tokenData.jti && session.prev_jti !== tokenData.jti)) {
 					throw new errs.PermissionError("Token has been revoked");
+				}
+				if (session.jti === tokenData.jti && session.prev_jti) {
+					await sessionModel.query().findById(session.id).patch({ prev_jti: "" });
 				}
 
 				// make sure user has all scopes of the token
