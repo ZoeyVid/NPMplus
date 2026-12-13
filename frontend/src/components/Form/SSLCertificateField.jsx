@@ -2,7 +2,7 @@ import { IconShield } from "@tabler/icons-react";
 import { Field, useFormikContext } from "formik";
 import { useMemo } from "react";
 import Select, { components } from "react-select";
-import { certificateProviderTranslation } from "src/components";
+import { providerTranslations } from "src/components";
 import { useCertificates, useUser } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
@@ -22,7 +22,7 @@ const Option = (props) => (
 const toOption = (cert) => ({
 	value: cert.id,
 	label: cert.niceName,
-	subLabel: `${intl.formatMessage({ id: certificateProviderTranslation(cert.provider) })} — ${intl.formatMessage({ id: "expires.on" }, { date: formatDateTime(cert.expiresOn) })}`,
+	subLabel: `${intl.formatMessage({ id: providerTranslations[cert.provider] })} — ${intl.formatMessage({ id: "expires.on" }, { date: formatDateTime(cert.expiresOn) })}`,
 	icon: <IconShield size={14} className="text-pink" />,
 });
 

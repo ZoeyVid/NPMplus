@@ -14,12 +14,12 @@ import {
 import {
 	ActionButton,
 	CertificateInUseFormatter,
-	certificateProviderTranslation,
 	DateFormatter,
 	DomainsFormatter,
 	EmptyData,
 	GravatarFormatter,
 	HasPermission,
+	providerTranslations,
 } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
@@ -100,7 +100,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 						}
 						return <T id="lets-encrypt" />;
 					}
-					return <T id={certificateProviderTranslation(r.provider)} />;
+					return <T id={providerTranslations[r.provider]} />;
 				},
 			},
 		),

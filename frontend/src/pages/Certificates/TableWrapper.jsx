@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import Alert from "react-bootstrap/Alert";
 import { deleteCertificate, downloadCertificate } from "src/api/backend";
-import { certificateProviderTranslation, HasPermission, LoadingPage } from "src/components";
+import { HasPermission, LoadingPage, providerTranslations } from "src/components";
 import { useCertificates } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import {
@@ -167,7 +167,7 @@ export default function TableWrapper() {
 										<div>{certificate.niceName}</div>
 									) : null}
 									<div>
-										<T id={certificateProviderTranslation(certificate.provider)} />
+										<T id={providerTranslations[certificate.provider]} />
 										{certificate.npmplusDnsProvider ? ` – ${certificate.npmplusDnsProvider}` : null}
 									</div>
 									<div>
