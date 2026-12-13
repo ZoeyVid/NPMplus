@@ -6,7 +6,6 @@ import { Button, HasPermission, LoadingPage } from "src/components";
 import { getDirectory, useRedirectionHosts } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showRedirectionHostModal } from "src/modals";
-import { MANAGE, REDIRECTION_HOSTS } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -109,7 +108,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={REDIRECTION_HOSTS} permission={MANAGE} hideError>
+								<HasPermission section="redirectionHosts" permission="manage" hideError>
 									{data?.length ? (
 										<Button
 											size="sm"

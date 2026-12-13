@@ -6,7 +6,6 @@ import { Button, HasPermission, LoadingPage } from "src/components";
 import { getDirectory, useDeadHosts } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeadHostModal, showDeleteConfirmModal } from "src/modals";
-import { DEAD_HOSTS, MANAGE } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -99,7 +98,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={DEAD_HOSTS} permission={MANAGE} hideError>
+								<HasPermission section="deadHosts" permission="manage" hideError>
 									{data?.length ? (
 										<Button size="sm" className="btn-red" onClick={() => showDeadHostModal("new")}>
 											<T id="object.add" tData={{ object: "dead-host" }} />

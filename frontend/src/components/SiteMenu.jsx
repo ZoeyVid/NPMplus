@@ -18,17 +18,7 @@ import { useLocation } from "react-router";
 import { NavLink } from "src/components";
 import { useUser } from "src/hooks";
 import { T } from "src/locale";
-import {
-	ACCESS_LISTS,
-	ADMIN,
-	CERTIFICATES,
-	DEAD_HOSTS,
-	hasPermission,
-	PROXY_HOSTS,
-	REDIRECTION_HOSTS,
-	STREAMS,
-	VIEW,
-} from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 
 const menuGroups = [
 	[
@@ -36,15 +26,15 @@ const menuGroups = [
 			to: "/nginx/proxy-hosts",
 			icon: IconBolt,
 			label: "proxy-hosts",
-			permissionSection: PROXY_HOSTS,
-			permission: VIEW,
+			permissionSection: "proxyHosts",
+			permission: "view",
 			items: [
 				{
 					to: "/nginx/access-lists",
 					icon: IconLock,
 					label: "access-lists",
-					permissionSection: ACCESS_LISTS,
-					permission: VIEW,
+					permissionSection: "accessLists",
+					permission: "view",
 				},
 			],
 		},
@@ -52,22 +42,22 @@ const menuGroups = [
 			to: "/nginx/redirection-hosts",
 			icon: IconArrowsCross,
 			label: "redirection-hosts",
-			permissionSection: REDIRECTION_HOSTS,
-			permission: VIEW,
+			permissionSection: "redirectionHosts",
+			permission: "view",
 		},
 		{
 			to: "/nginx/dead-hosts",
 			icon: IconBoltOff,
 			label: "dead-hosts",
-			permissionSection: DEAD_HOSTS,
-			permission: VIEW,
+			permissionSection: "deadHosts",
+			permission: "view",
 		},
 		{
 			to: "/nginx/streams",
 			icon: IconDisc,
 			label: "streams",
-			permissionSection: STREAMS,
-			permission: VIEW,
+			permissionSection: "streams",
+			permission: "view",
 		},
 	],
 	[
@@ -75,15 +65,15 @@ const menuGroups = [
 			to: "/nginx/certificates",
 			icon: IconShield,
 			label: "certificates",
-			permissionSection: CERTIFICATES,
-			permission: VIEW,
+			permissionSection: "certificates",
+			permission: "view",
 		},
 	],
 	[
 		{
 			icon: IconSettings,
 			label: "administration",
-			permissionSection: ADMIN,
+			permissionSection: "admin",
 			items: [
 				{
 					to: "/admin/settings",

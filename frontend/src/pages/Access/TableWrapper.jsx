@@ -6,7 +6,6 @@ import { Button, HasPermission, LoadingPage } from "src/components";
 import { useAccessLists } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showAccessListModal, showDeleteConfirmModal } from "src/modals";
-import { ACCESS_LISTS, MANAGE } from "src/modules/Permissions";
 import { showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -58,7 +57,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={ACCESS_LISTS} permission={MANAGE} hideError>
+								<HasPermission section="accessLists" permission="manage" hideError>
 									{data?.length ? (
 										<Button
 											size="sm"
