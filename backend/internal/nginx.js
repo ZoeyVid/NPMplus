@@ -37,7 +37,7 @@ const internalNginx = {
 
 		try {
 			await internalNginx.generateConfig(host_type, host);
-			await (skipReload ? internalNginx.test() : internalNginx.reload());
+			await (skipReload ? utils.execFile("nginx", ["-tq"]) : internalNginx.reload());
 			status = { npmplus_nginx_online: true, npmplus_nginx_err: "" };
 
 			await model.query(trx).where("id", host.id).patch(status);
@@ -56,11 +56,6 @@ const internalNginx = {
 
 		return status;
 	},
-
-	/**
-	 * @returns {Promise}
-	 */
-	test: () => utils.execFile("nginx", ["-tq"]),
 
 	/**
 	 * @returns {Promise}

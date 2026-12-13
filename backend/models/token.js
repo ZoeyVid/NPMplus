@@ -75,10 +75,25 @@ export default () => {
 		 */
 		getUserId: (defaultValue) => tokenData.uid || defaultValue || 0,
 
+		/**
+		 * ID of the session, the jti of the first token of the session
+		 *
+		 * @returns {String}
+		 */
 		getSessionId: () => tokenData.sid ?? tokenData.jti,
 
+		/**
+		 * ID of this token
+		 *
+		 * @returns {String}
+		 */
 		getJti: () => tokenData.jti,
 
+		/**
+		 * Lifetime of this token in seconds
+		 *
+		 * @returns {Integer}
+		 */
 		getLifetime: () => tokenData.exp - tokenData.iat,
 	};
 };

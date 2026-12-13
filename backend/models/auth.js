@@ -45,10 +45,6 @@ class Auth extends Model {
 	 * @param   {number} userId
 	 * @returns {Promise<object|undefined>}
 	 */
-	static getPasswordAuth(userId) {
-		return Auth.query().where("user_id", userId).andWhere("type", "password").first();
-	}
-
 	static tableName = "auth";
 
 	static jsonAttributes = ["meta"];

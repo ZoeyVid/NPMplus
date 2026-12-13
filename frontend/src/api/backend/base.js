@@ -1,6 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
 import { intl } from "src/locale";
-import AuthStore from "src/modules/AuthStore";
 import { camelizeKeys, decamelizeKeys } from "./caseConvert";
 
 export const queryClient = new QueryClient({
@@ -37,7 +36,7 @@ async function processResponse(response, reload = true) {
 	if (!response.ok) {
 		if (response.status === 401) {
 			// Force logout user and reload the page if Unauthorized
-			AuthStore.clear();
+			localStorage.removeItem("auth");
 			if (reload) {
 				window.location.reload();
 			}

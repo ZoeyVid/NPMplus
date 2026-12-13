@@ -321,7 +321,8 @@ const internalUser = {
 			// they're setting their own password. Make sure their current password is correct
 			if (!data.current) throw new errs.ValidationError("Current password was not supplied");
 
-			if (!(await (await authModel.getPasswordAuth(user.id))?.verifyPassword(data.current))) {
+			const auth = await authModel.query().where("user_id", user.id).andWhere("type", "password").first();
+			if (!(await auth?.verifyPassword(data.current))) {
 				throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");
 			}
 		}

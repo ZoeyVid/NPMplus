@@ -91,7 +91,7 @@ const internalCertificate = {
 			for (const certificate of await certificateModel.query().where("provider", "letsencrypt")) {
 				try {
 					const certInfo = await internalCertificate.getCertificateInfoFromFile(
-						`${internalCertificate.getLiveCertPath(certificate.id)}/fullchain.pem`,
+						`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
 					);
 
 					await certificateModel
@@ -169,7 +169,7 @@ const internalCertificate = {
 				// At this point, the letsencrypt cert should exist on disk.
 				// Lets get the expiry date from the file and update the row silently
 				const certInfo = await internalCertificate.getCertificateInfoFromFile(
-					`${internalCertificate.getLiveCertPath(certificate.id)}/fullchain.pem`,
+					`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
 				);
 				const savedRow = await certificateModel.query().patchAndFetchById(certificate.id, {
 					expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
@@ -269,14 +269,14 @@ const internalCertificate = {
 		let zipDirectory;
 		let fileNames;
 		if (certificate.provider === "letsencrypt") {
-			zipDirectory = internalCertificate.getLiveCertPath(data.id);
+			zipDirectory = `/data/tls/certbot/live/npm-${data.id}`;
 			fileNames = ["fullchain.pem", "privkey.pem"];
 		} else if (certificate.provider === "mtls") {
 			const mtlsFile = internalCertificate.getCertFile(certificate);
 			zipDirectory = path.dirname(mtlsFile);
 			fileNames = [path.basename(mtlsFile)];
 		} else {
-			zipDirectory = internalCertificate.getCustomCertPath(data.id);
+			zipDirectory = `/data/tls/custom/npm-${data.id}`;
 			fileNames = ["fullchain.pem", "privkey.pem"];
 		}
 
@@ -447,7 +447,7 @@ const internalCertificate = {
 			return;
 		}
 
-		const dir = internalCertificate.getCustomCertPath(certificate.id);
+		const dir = `/data/tls/custom/npm-${certificate.id}`;
 
 		await mkdir(dir, { recursive: true });
 		await writeFile(`${dir}/fullchain.pem`, certificate.certificate);
@@ -723,7 +723,7 @@ const internalCertificate = {
 		if (certificate.provider === "letsencrypt") {
 			await internalCertificate.renewCertbot(certificate);
 			const certInfo = await internalCertificate.getCertificateInfoFromFile(
-				`${internalCertificate.getLiveCertPath(certificate.id)}/fullchain.pem`,
+				`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
 			);
 
 			const updatedCertificate = await certificateModel.query().patchAndFetchById(certificate.id, {
@@ -762,7 +762,7 @@ const internalCertificate = {
 			`Renewing Certbot certificates ${dnsPlugin ? `via ${dnsPlugin.name} ` : ""}for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
 		);
 
-		const oldCertPath = await realpath(`${internalCertificate.getLiveCertPath(certificate.id)}/cert.pem`);
+		const oldCertPath = await realpath(`/data/tls/certbot/live/npm-${certificate.id}/cert.pem`);
 		const oldServer = (await readFile(`/data/tls/certbot/renewal/npm-${certificate.id}.conf`, "utf8")).match(
 			renewalServerPattern,
 		)?.groups.server;
@@ -938,14 +938,10 @@ const internalCertificate = {
 		return `other:${result.responsecode}`;
 	},
 
-	getLiveCertPath: (certificateId) => `/data/tls/certbot/live/npm-${certificateId}`,
-
-	getCustomCertPath: (certificateId) => `/data/tls/custom/npm-${certificateId}`,
-
 	getCertFile: ({ id, provider }) => {
-		if (provider === "letsencrypt") return `${internalCertificate.getLiveCertPath(id)}/fullchain.pem`;
+		if (provider === "letsencrypt") return `/data/tls/certbot/live/npm-${id}/fullchain.pem`;
 		if (provider === "mtls") return `/data/tls/mtls/npm-${id}.pem`;
-		return `${internalCertificate.getCustomCertPath(id)}/fullchain.pem`;
+		return `/data/tls/custom/npm-${id}/fullchain.pem`;
 	},
 };
 
