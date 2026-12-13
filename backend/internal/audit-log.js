@@ -25,13 +25,10 @@ const internalAuditLog = {
 			.allowGraph("[user]");
 
 		if (data.query) {
-			const like = `%${data.query.toLowerCase()}%`;
-			query.where((builder) =>
-				builder
-					.whereILike("object_type", like)
-					.orWhereILike("action", like)
-					.orWhereILike(raw("lower(??)", castJsonIfNeed("meta")), like),
-			);
+			query
+				.whereILike("object_type", `%${data.query}%`)
+				.orWhereILike("action", `%${data.query}%`)
+				.orWhereILike(raw("lower(??)", castJsonIfNeed("meta")), `%${data.query.toLowerCase()}%`);
 		}
 
 		if (data.expand) query.withGraphFetched(`[${data.expand.join(", ")}]`);

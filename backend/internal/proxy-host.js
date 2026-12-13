@@ -8,19 +8,21 @@ import internalHost from "./host.js";
 import internalNginx from "./nginx.js";
 import internalProxyHostAccessList from "./proxy-host-access-list.js";
 
-const authProvider = (authRequest) => authRequest?.replace("-send-basic-auth", "");
-
 const hasAuthRequestUpstreamConflict = (host) => {
 	const locations = (host.locations ?? []).filter(
 		({ enabled, npmplus_auth_request = "none" }) => enabled !== false && npmplus_auth_request !== "none",
 	);
 	return locations.some((location) => {
-		if (authProvider(host.npmplus_auth_request) === authProvider(location.npmplus_auth_request)) {
+		if (
+			host.npmplus_auth_request?.replace("-send-basic-auth", "") ===
+			location.npmplus_auth_request?.replace("-send-basic-auth", "")
+		) {
 			return Boolean(location.npmplus_auth_request_upstream);
 		}
 		return locations.some(
 			(other) =>
-				authProvider(other.npmplus_auth_request) === authProvider(location.npmplus_auth_request) &&
+				other.npmplus_auth_request?.replace("-send-basic-auth", "") ===
+					location.npmplus_auth_request?.replace("-send-basic-auth", "") &&
 				(other.npmplus_auth_request_upstream || "") !== (location.npmplus_auth_request_upstream || ""),
 		);
 	});

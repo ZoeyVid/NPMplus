@@ -4,8 +4,6 @@ import { access as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
 import internalAccessList from "./access-list.js";
 
-const GENERATED_DIR = "/data/access";
-
 const getMergedItems = (accessLists) => {
 	const seen = new Set();
 	const merged = [];
@@ -21,31 +19,13 @@ const getMergedItems = (accessLists) => {
 	return merged;
 };
 
-const getHostFilePrefix = (proxyHost) => `host-${proxyHost.id}`;
-
-/**
- *
- * @param {*} proxyHost
- * @returns
- */
-const getProxyHostFilename = (proxyHost) => `${GENERATED_DIR}/${getHostFilePrefix(proxyHost)}`;
-
-/**
- *
- * @param {*} proxyHost
- * @param {*} location
- * @returns
- */
-const getProxyLocationFilename = (proxyHost, location) =>
-	`${GENERATED_DIR}/${getHostFilePrefix(proxyHost)}-location-${location.id}`;
-
 const findHostFiles = async (proxyHost) => {
-	const prefix = getHostFilePrefix(proxyHost);
-	const entries = await readdir(GENERATED_DIR, { withFileTypes: true });
+	const prefix = `host-${proxyHost.id}`;
+	const entries = await readdir("/data/access", { withFileTypes: true });
 
 	return entries
 		.filter((entry) => entry.isFile() && (entry.name === prefix || entry.name.startsWith(`${prefix}-`)))
-		.map((entry) => `${GENERATED_DIR}/${entry.name}`);
+		.map((entry) => `/data/access/${entry.name}`);
 };
 
 const writeHtpasswdFile = async (filename, items, label) => {
@@ -69,7 +49,7 @@ const buildHostFile = async (proxyHost, accessLists) => {
 	const effectiveAccess = internalProxyHostAccessList.buildAclFile(accessLists);
 
 	if (effectiveAccess.items.length === 0) return; // don't create an empty file
-	await writeHtpasswdFile(getProxyHostFilename(proxyHost), effectiveAccess.items, `proxy host #${proxyHost.id}`);
+	await writeHtpasswdFile(`/data/access/host-${proxyHost.id}`, effectiveAccess.items, `proxy host #${proxyHost.id}`);
 };
 
 /**
@@ -88,7 +68,7 @@ const buildLocationFile = async (proxyHost, location, accessLists) => {
 
 	if (effectiveAccess.items.length === 0) return; // don't create an empty file
 	await writeHtpasswdFile(
-		getProxyLocationFilename(proxyHost, location),
+		`/data/access/host-${proxyHost.id}-location-${location.id}`,
 		effectiveAccess.items,
 		`proxy host #${proxyHost.id} location #${location.id}`,
 	);
@@ -145,7 +125,7 @@ const internalProxyHostAccessList = {
 			if (accessLists.length === 1) {
 				return internalAccessList.getFilename(accessLists[0]);
 			}
-			return getProxyHostFilename(proxyHost);
+			return `/data/access/host-${proxyHost.id}`;
 		}
 		return "";
 	},
@@ -165,7 +145,7 @@ const internalProxyHostAccessList = {
 			if (accessLists.length === 1) {
 				return internalAccessList.getFilename(accessLists[0]);
 			}
-			return getProxyLocationFilename(proxyHost, location);
+			return `/data/access/host-${proxyHost.id}-location-${location.id}`;
 		}
 		return "";
 	},

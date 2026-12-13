@@ -9,17 +9,8 @@ import internalAuditLog from "./audit-log.js";
 import mfa from "./mfa.js";
 import totp from "./totp.js";
 
-const ERROR_MESSAGE_INVALID_AUTH = "Invalid email or password";
-const ERROR_MESSAGE_INVALID_AUTH_I18N = "error.invalid-auth";
-const ERROR_MESSAGE_INVALID_CODE = "Invalid verification code";
-const ERROR_MESSAGE_INVALID_CODE_I18N = "error.invalid-code";
-const ERROR_MESSAGE_INVALID_CHALLENGE = "Invalid or expired challenge token";
-const ERROR_MESSAGE_INVALID_CHALLENGE_I18N = "error.invalid-challenge";
-
 const consumedChallenges = new Map();
 const startTime = Math.floor(Date.now() / 1000);
-
-const toDateTime = (iso) => iso.slice(0, 19).replace("T", " ");
 
 export default {
 	/**
@@ -39,18 +30,18 @@ export default {
 			.first();
 
 		if (!user) {
-			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH, ERROR_MESSAGE_INVALID_AUTH_I18N);
+			throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");
 		}
 
 		const auth = await authModel.getPasswordAuth(user.id);
 
 		if (!auth) {
-			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH, ERROR_MESSAGE_INVALID_AUTH_I18N);
+			throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");
 		}
 
 		const valid = await auth.verifyPassword(data.secret);
 		if (!valid) {
-			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH, ERROR_MESSAGE_INVALID_AUTH_I18N);
+			throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");
 		}
 
 		// Check if MFA is enabled
@@ -59,7 +50,7 @@ export default {
 			if (data.code) {
 				const validCode = await mfa.verifyForLogin(user.id, data.code);
 				if (!validCode) {
-					throw new errs.PermissionError(ERROR_MESSAGE_INVALID_CODE, ERROR_MESSAGE_INVALID_CODE_I18N);
+					throw new errs.PermissionError("Invalid verification code", "error.invalid-code");
 				}
 			} else {
 				// Return challenge token instead of full token
@@ -91,7 +82,7 @@ export default {
 			user_id: user.id,
 			method: "password",
 			...client,
-			expires_on: toDateTime(signed.expires),
+			expires_on: signed.expires.slice(0, 19).replace("T", " "),
 		});
 
 		if (data.expires_in) {
@@ -124,7 +115,7 @@ export default {
 		const user = await userModel.query().where("email", data.identity).andWhere("is_disabled", 0).first();
 
 		if (!user) {
-			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH);
+			throw new errs.PermissionError("Invalid email or password");
 		}
 
 		// Check if MFA is enabled
@@ -157,7 +148,7 @@ export default {
 			user_id: user.id,
 			method: "oidc",
 			...client,
-			expires_on: toDateTime(signed.expires),
+			expires_on: signed.expires.slice(0, 19).replace("T", " "),
 		});
 
 		return {
@@ -194,7 +185,7 @@ export default {
 						...access.client,
 						jti: decodeJwt(signed.token).jti,
 						prev_jti: access.token.getJti(),
-						expires_on: toDateTime(signed.expires),
+						expires_on: signed.expires.slice(0, 19).replace("T", " "),
 					}))
 			) {
 				throw new errs.PermissionError("Token has been revoked");
@@ -231,24 +222,24 @@ export default {
 		try {
 			tokenData = await Token.load(challengeToken);
 		} catch (err) {
-			throw new errs.AuthError(ERROR_MESSAGE_INVALID_CHALLENGE, ERROR_MESSAGE_INVALID_CHALLENGE_I18N, {
+			throw new errs.AuthError("Invalid or expired challenge token", "error.invalid-challenge", {
 				cause: err,
 			});
 		}
 
 		// Check scope
 		if (tokenData.scope !== "mfa-challenge") {
-			throw new errs.AuthError(ERROR_MESSAGE_INVALID_CHALLENGE, ERROR_MESSAGE_INVALID_CHALLENGE_I18N);
+			throw new errs.AuthError("Invalid or expired challenge token", "error.invalid-challenge");
 		}
 
 		const userId = tokenData.uid;
 		if (!userId) {
-			throw new errs.AuthError(ERROR_MESSAGE_INVALID_CHALLENGE, ERROR_MESSAGE_INVALID_CHALLENGE_I18N);
+			throw new errs.AuthError("Invalid or expired challenge token", "error.invalid-challenge");
 		}
 
 		const user = await userModel.query().where("id", userId).andWhere("is_disabled", 0).first();
 		if (!user || tokenData.iat <= user.npmplus_token_valid_after || tokenData.iat <= startTime) {
-			throw new errs.AuthError(ERROR_MESSAGE_INVALID_CHALLENGE, ERROR_MESSAGE_INVALID_CHALLENGE_I18N);
+			throw new errs.AuthError("Invalid or expired challenge token", "error.invalid-challenge");
 		}
 
 		const now = Math.floor(Date.now() / 1000);
@@ -256,14 +247,14 @@ export default {
 
 		// Claim the challenge token before the code is checked, so no parallel or repeated request can consume a code
 		if (consumedChallenges.has(tokenData.jti)) {
-			throw new errs.AuthError(ERROR_MESSAGE_INVALID_CHALLENGE, ERROR_MESSAGE_INVALID_CHALLENGE_I18N);
+			throw new errs.AuthError("Invalid or expired challenge token", "error.invalid-challenge");
 		}
 		consumedChallenges.set(tokenData.jti, tokenData.exp);
 
 		// Verify TOTP code
 		if (!(await mfa.verifyForLogin(userId, code))) {
 			consumedChallenges.delete(tokenData.jti);
-			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_CODE, ERROR_MESSAGE_INVALID_CODE_I18N);
+			throw new errs.PermissionError("Invalid verification code", "error.invalid-code");
 		}
 
 		const signed = await Token.create({
@@ -278,7 +269,7 @@ export default {
 			user_id: userId,
 			method: tokenData.method,
 			...client,
-			expires_on: toDateTime(signed.expires),
+			expires_on: signed.expires.slice(0, 19).replace("T", " "),
 		});
 
 		return {

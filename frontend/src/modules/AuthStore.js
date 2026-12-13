@@ -1,15 +1,13 @@
-const TOKEN_KEY = "auth";
-
 export default {
 	hasActiveToken() {
-		return Date.parse(localStorage.getItem(TOKEN_KEY)) - 60000 > Date.now();
+		return Date.parse(localStorage.getItem("auth")) - 60000 > Date.now();
 	},
 
 	set({ expires }) {
-		localStorage.setItem(TOKEN_KEY, expires);
+		localStorage.setItem("auth", expires);
 	},
 
 	clear() {
-		localStorage.removeItem(TOKEN_KEY);
+		localStorage.removeItem("auth");
 	},
 };

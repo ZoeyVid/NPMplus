@@ -10,11 +10,6 @@ import proxyHostModel from "../models/proxy_host.js";
 import internalAuditLog from "./audit-log.js";
 import internalNginx from "./nginx.js";
 
-const hasNoRules = (items = [], clients = []) =>
-	items.length === 0 && clients.every(({ address = "" }) => ["", "all"].includes(address.trim().toLowerCase()));
-
-const hasDuplicateUsernames = (items = []) => new Set(items.map(({ username }) => username)).size !== items.length;
-
 const hasMisplacedAllRule = (clients = []) =>
 	clients
 		.filter(({ address }) => address)
@@ -34,10 +29,13 @@ const internalAccessList = {
 		if (data.items?.some((item) => item.password && bcrypt.truncates(item.password))) {
 			throw new errs.ValidationError("Access list passwords can not be longer than 72 bytes");
 		}
-		if (hasDuplicateUsernames(data.items)) {
+		if (new Set(data.items?.map(({ username }) => username)).size !== (data.items?.length ?? 0)) {
 			throw new errs.ValidationError("Access list usernames need to be unique");
 		}
-		if (hasNoRules(data.items, data.clients)) {
+		if (
+			(data.items ?? []).length === 0 &&
+			(data.clients ?? []).every(({ address = "" }) => ["", "all"].includes(address.trim().toLowerCase()))
+		) {
 			throw new errs.ValidationError("Access list needs at least one user or one rule that is not all");
 		}
 		if (hasMisplacedAllRule(data.clients)) {
@@ -111,10 +109,15 @@ const internalAccessList = {
 		if (data.items?.some((item) => item.password && bcrypt.truncates(item.password))) {
 			throw new errs.ValidationError("Access list passwords can not be longer than 72 bytes");
 		}
-		if (hasDuplicateUsernames(data.items)) {
+		if (new Set(data.items?.map(({ username }) => username)).size !== (data.items?.length ?? 0)) {
 			throw new errs.ValidationError("Access list usernames need to be unique");
 		}
-		if (hasNoRules(data.items ?? row.items, data.clients ?? row.clients)) {
+		if (
+			(data.items ?? row.items).length === 0 &&
+			(data.clients ?? row.clients ?? []).every(({ address = "" }) =>
+				["", "all"].includes(address.trim().toLowerCase()),
+			)
+		) {
 			throw new errs.ValidationError("Access list needs at least one user or one rule that is not all");
 		}
 		if (hasMisplacedAllRule(data.clients)) {

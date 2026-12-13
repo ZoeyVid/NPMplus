@@ -6,15 +6,10 @@ import { camelizeKeys, decamelizeKeys } from "./caseConvert";
 export const queryClient = new QueryClient({
 	defaultOptions: { queries: { retry: (failureCount, error) => !error.payload?.error && failureCount < 3 } },
 });
-const contentTypeHeader = "Content-Type";
 
 function buildUrl({ url, params = {} }) {
 	const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== undefined)).toString();
 	return `/api${url}${query ? `?${query}` : ""}`;
-}
-
-function buildBody(data) {
-	return JSON.stringify(decamelizeKeys(data));
 }
 
 async function processWrite(url, response) {
@@ -56,11 +51,10 @@ async function processResponse(response, reload = true) {
 
 export async function get({ url, params, reload }, abortController) {
 	const apiUrl = buildUrl({ url, params });
-	const method = "GET";
 	const signal = abortController?.signal;
 	let response;
 	try {
-		response = await fetch(apiUrl, { method, signal });
+		response = await fetch(apiUrl, { method: "GET", signal });
 	} catch (err) {
 		throw new Error(intl.formatMessage({ id: "error.network" }), { cause: err });
 	}
@@ -86,7 +80,6 @@ export async function download({ url, params }, filename) {
 
 export async function post({ url, params, data }, abortController) {
 	const apiUrl = buildUrl({ url, params });
-	const method = "POST";
 
 	let headers = {};
 
@@ -99,15 +92,15 @@ export async function post({ url, params, data }, abortController) {
 	} else {
 		// If data is JSON, set the Content-Type header to 'application/json'
 		headers = {
-			[contentTypeHeader]: "application/json",
+			"Content-Type": "application/json",
 		};
-		body = buildBody(data);
+		body = JSON.stringify(decamelizeKeys(data));
 	}
 
 	const signal = abortController?.signal;
 	let response;
 	try {
-		response = await fetch(apiUrl, { method, headers, body, signal });
+		response = await fetch(apiUrl, { method: "POST", headers, body, signal });
 	} catch (err) {
 		throw new Error(intl.formatMessage({ id: "error.network" }), { cause: err });
 	}
@@ -116,15 +109,14 @@ export async function post({ url, params, data }, abortController) {
 
 export async function put({ url, params, data }, abortController) {
 	const apiUrl = buildUrl({ url, params });
-	const method = "PUT";
 	const headers = {
-		[contentTypeHeader]: "application/json",
+		"Content-Type": "application/json",
 	};
 	const signal = abortController?.signal;
-	const body = buildBody(data);
+	const body = JSON.stringify(decamelizeKeys(data));
 	let response;
 	try {
-		response = await fetch(apiUrl, { method, headers, body, signal });
+		response = await fetch(apiUrl, { method: "PUT", headers, body, signal });
 	} catch (err) {
 		throw new Error(intl.formatMessage({ id: "error.network" }), { cause: err });
 	}
@@ -133,11 +125,10 @@ export async function put({ url, params, data }, abortController) {
 
 export async function del({ url, params }, abortController) {
 	const apiUrl = buildUrl({ url, params });
-	const method = "DELETE";
 	const signal = abortController?.signal;
 	let response;
 	try {
-		response = await fetch(apiUrl, { method, signal });
+		response = await fetch(apiUrl, { method: "DELETE", signal });
 	} catch (err) {
 		throw new Error(intl.formatMessage({ id: "error.network" }), { cause: err });
 	}

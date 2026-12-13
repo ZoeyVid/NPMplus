@@ -9,7 +9,6 @@ import { getSecretKey } from "../lib/config.js";
 import errs from "../lib/error.js";
 import { global as logger } from "../logger.js";
 
-const ALGO = "HS512";
 let secretKey;
 
 export default () => {
@@ -29,7 +28,7 @@ export default () => {
 			secretKey ??= crypto.createSecretKey(getSecretKey(), "base64url");
 
 			const token = await new SignJWT(payload)
-				.setProtectedHeader({ alg: ALGO })
+				.setProtectedHeader({ alg: "HS512" })
 				.setIssuedAt()
 				.setExpirationTime(expiresIn)
 				.sign(secretKey);
@@ -49,7 +48,7 @@ export default () => {
 
 			try {
 				({ payload: tokenData } = await jwtVerify(token, secretKey, {
-					algorithms: [ALGO],
+					algorithms: ["HS512"],
 					requiredClaims: ["uid", "scope", "jti", "iat", "exp"],
 				}));
 			} catch (err) {

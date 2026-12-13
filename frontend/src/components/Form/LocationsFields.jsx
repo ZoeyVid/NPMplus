@@ -20,8 +20,6 @@ import { intl, T } from "src/locale";
 import { forwardSummary } from "src/modules/Forward";
 import { isAdminTarget, validateAdminTarget, validateNumber, validateUpstreamUrl } from "src/modules/Validations";
 
-const authProvider = (authRequest) => authRequest?.replace("-send-basic-auth", "");
-
 let nextUiKey = 0;
 
 export const createUiLocation = (item) => ({
@@ -66,24 +64,22 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 	const upstreams = {};
 	for (const location of values) {
 		if (location.enabled) {
-			const provider = authProvider(location.npmplusAuthRequest);
+			const provider = location.npmplusAuthRequest?.replace("-send-basic-auth", "");
 			upstreams[provider] ??= new Set();
 			upstreams[provider].add(location.npmplusAuthRequestUpstream);
 		}
 	}
 
 	const authRequestUpstreamErrors = values.map((item) => {
-		const provider = authProvider(item.npmplusAuthRequest);
+		const provider = item.npmplusAuthRequest?.replace("-send-basic-auth", "");
 		if (!item.enabled) return "";
-		if (authProvider(hostValues.npmplusAuthRequest) === provider) {
+		if (hostValues.npmplusAuthRequest?.replace("-send-basic-auth", "") === provider) {
 			if (!item.npmplusAuthRequestUpstream) return "";
 		} else if (upstreams[provider].size < 2) {
 			return "";
 		}
 		return intl.formatMessage({ id: "proxy-host.location-auth-request-upstream-error" });
 	});
-
-	const toggle = (key, list, set) => set(list.includes(key) ? list.filter((i) => i !== key) : [...list, key]);
 
 	const handleAdd = (push) => {
 		const item = createUiLocation();
@@ -119,13 +115,6 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 			void setFieldValue(`${name}.${idx}.npmplusFancyindex`, false);
 		}
 	};
-
-	const isOpen = (item) => expanded.includes(item.uiKey);
-
-	const locationLabel = (item) => `${item.locationType}${item.path}`;
-
-	const matchesFilter = (item) =>
-		`${locationLabel(item)} ${forwardSummary(item)}`.toLowerCase().includes(filter.trim().toLowerCase());
 
 	return (
 		<FieldArray name={name} validateOnChange={false}>
@@ -171,7 +160,11 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 				return (
 					<>
 						{header}
-						{!values.some(matchesFilter) && (
+						{!values.some((item) =>
+							`${item.locationType}${item.path} ${forwardSummary(item)}`
+								.toLowerCase()
+								.includes(filter.trim().toLowerCase()),
+						) && (
 							<div className="text-secondary text-center my-3">
 								<T id="empty-search" />
 							</div>
@@ -187,22 +180,34 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 								}}
 								className={cn(
 									"card card-active border-light-subtle mb-2",
-									!matchesFilter(item) && "d-none",
+									!`${item.locationType}${item.path} ${forwardSummary(item)}`
+										.toLowerCase()
+										.includes(filter.trim().toLowerCase()) && "d-none",
 								)}
 							>
 								<div
 									className={cn(
 										"card-header p-2 border-light-subtle",
-										!isOpen(item) && "border-bottom-0",
+										!expanded.includes(item.uiKey) && "border-bottom-0",
 									)}
 								>
 									<button
 										type="button"
 										className="d-flex flex-fill align-self-stretch align-items-center overflow-hidden p-0 text-start text-body bg-transparent border-0"
-										onClick={() => toggle(item.uiKey, expanded, setExpanded)}
+										onClick={() =>
+											setExpanded(
+												expanded.includes(item.uiKey)
+													? expanded.filter((i) => i !== item.uiKey)
+													: [...expanded, item.uiKey],
+											)
+										}
 									>
-										{isOpen(item) ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
-										<span className="ms-2 fw-medium text-truncate">{locationLabel(item)}</span>
+										{expanded.includes(item.uiKey) ? (
+											<IconChevronDown size={16} />
+										) : (
+											<IconChevronRight size={16} />
+										)}
+										<span className="ms-2 fw-medium text-truncate">{`${item.locationType}${item.path}`}</span>
 										<span className="ms-2 text-secondary text-truncate">
 											{forwardSummary(item)}
 										</span>
@@ -248,7 +253,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 									</button>
 								</div>
 								<fieldset
-									className={cn("card-body", !isOpen(item) && "d-none")}
+									className={cn("card-body", !expanded.includes(item.uiKey) && "d-none")}
 									disabled={disabled}
 									onInvalid={() =>
 										flushSync(() => {
@@ -337,7 +342,13 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 												type="button"
 												className="btn p-0"
 												title={intl.formatMessage({ id: "nginx-config.location.label" })}
-												onClick={() => toggle(item.uiKey, advVisible, setAdvVisible)}
+												onClick={() =>
+													setAdvVisible(
+														advVisible.includes(item.uiKey)
+															? advVisible.filter((i) => i !== item.uiKey)
+															: [...advVisible, item.uiKey],
+													)
+												}
 											>
 												<IconSettings size={20} />
 												{item?.npmplusLocationConfig?.trim() ? "*" : ""}
