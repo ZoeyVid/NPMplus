@@ -7,8 +7,6 @@ import userModel from "../models/user.js";
 import internalAuditLog from "./audit-log.js";
 import internalUser from "./user.js";
 
-const APP_NAME = "NPMplus";
-
 const usedSteps = new Map();
 const startStep = Math.floor(Date.now() / 30000);
 
@@ -41,7 +39,7 @@ const internalTotp = {
 
 		const secret = generateSecret();
 		const otpauth_url = generateURI({
-			issuer: APP_NAME,
+			issuer: "NPMplus",
 			label: user.email,
 			secret,
 		});

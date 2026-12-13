@@ -3,8 +3,6 @@ import bcrypt from "bcryptjs";
 import { hash, verify } from "../lib/argon2.js";
 import authModel from "../models/auth.js";
 
-const codesOf = (userId, trx) => authModel.query(trx).where("user_id", userId).andWhere("type", "backup_code");
-
 /**
  * Generate backup codes
  *
@@ -31,7 +29,8 @@ const internalBackupCodes = {
 	 * @param   {number} userId
 	 * @returns {Promise<number>}
 	 */
-	count: async (userId, trx) => await codesOf(userId, trx).resultSize(),
+	count: async (userId, trx) =>
+		await authModel.query(trx).where("user_id", userId).andWhere("type", "backup_code").resultSize(),
 
 	/**
 	 * Replace all backup codes of a user with a freshly generated set
@@ -43,7 +42,7 @@ const internalBackupCodes = {
 		const { plain, hashed } = await generate();
 
 		await authModel.transaction(async (trx) => {
-			await codesOf(userId, trx).delete();
+			await authModel.query(trx).where("user_id", userId).andWhere("type", "backup_code").delete();
 			for (const secret of hashed) {
 				await authModel.query(trx).insert({ user_id: userId, type: "backup_code", secret });
 			}
@@ -59,7 +58,7 @@ const internalBackupCodes = {
 	 * @returns {Promise<void>}
 	 */
 	delete: async (userId, trx) => {
-		await codesOf(userId, trx).delete();
+		await authModel.query(trx).where("user_id", userId).andWhere("type", "backup_code").delete();
 	},
 
 	/**
@@ -72,7 +71,7 @@ const internalBackupCodes = {
 	verify: async (userId, code) => {
 		const normalizedCode = code.toUpperCase().replaceAll("O", "0").replace(/[IL]/gu, "1");
 
-		for (const row of await codesOf(userId)) {
+		for (const row of await authModel.query().where("user_id", userId).andWhere("type", "backup_code")) {
 			const match = row.secret.startsWith("$2")
 				? await bcrypt.compare(normalizedCode, row.secret)
 				: await verify(normalizedCode, row.secret);

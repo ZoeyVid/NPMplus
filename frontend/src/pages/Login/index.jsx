@@ -9,13 +9,9 @@ import { intl, T } from "src/locale";
 import { getCookie } from "src/modules/Cookies";
 import { validateEmail, validateString } from "src/modules/Validations";
 
-const redirectToOIDC = () => {
-	window.location.href = "/api/oidc";
-};
-
 function TotpForm({ formErr, setFormErr }) {
 	const [showCode, setShowCode] = useState(false);
-	const { submitTotp, cancelTotp } = useAuthState();
+	const { submitTotp, setTotpChallenge } = useAuthState();
 
 	const onSubmit = async (values, { resetForm }) => {
 		setFormErr("");
@@ -24,7 +20,7 @@ function TotpForm({ formErr, setFormErr }) {
 		} catch (err) {
 			setFormErr(err.message);
 			resetForm();
-			if (err.message === "error.invalid-challenge") cancelTotp();
+			if (err.message === "error.invalid-challenge") setTotpChallenge(false);
 		}
 	};
 
@@ -88,7 +84,7 @@ function TotpForm({ formErr, setFormErr }) {
 								fullWidth
 								onClick={() => {
 									setFormErr("");
-									cancelTotp();
+									setTotpChallenge(false);
 								}}
 							>
 								<T id="cancel" />
@@ -120,7 +116,7 @@ function PasswordForm({ formErr, setFormErr }) {
 
 	useEffect(() => {
 		if (health.data?.password === false && getCookie("__Host-npmplus_oidc_no_redirect") !== "true") {
-			redirectToOIDC();
+			window.location.href = "/api/oidc";
 		}
 		window.cookieStore.delete("__Host-npmplus_oidc_no_redirect");
 	}, [health.data?.password]);
@@ -219,7 +215,14 @@ function PasswordForm({ formErr, setFormErr }) {
 			)}
 			{health.data?.oidc && (
 				<div className="form-footer my-0">
-					<Button type="button" fullWidth color="azure" onClick={redirectToOIDC}>
+					<Button
+						type="button"
+						fullWidth
+						color="azure"
+						onClick={() => {
+							window.location.href = "/api/oidc";
+						}}
+					>
 						<T id="sign-in-with-oidc" />
 					</Button>
 				</div>

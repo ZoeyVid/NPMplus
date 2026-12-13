@@ -31,10 +31,6 @@ function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 		handleTokenUpdate(response);
 	};
 
-	const cancelTotp = () => {
-		setTotpChallenge(false);
-	};
-
 	const logout = async () => {
 		await deleteToken();
 		AuthStore.clear();
@@ -84,7 +80,7 @@ function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 		totpChallenge,
 		login,
 		submitTotp,
-		cancelTotp,
+		setTotpChallenge,
 		logout,
 		logoutEverywhere,
 	};

@@ -38,8 +38,6 @@ const getNiceName = (domainNames) => {
 	return [...shown, "..."].join(", ");
 };
 
-const getExpiresOn = ({ dates }) => new Date(dates.to * 1000).toISOString().slice(0, 19).replace("T", " ");
-
 const internalCertificate = {
 	allowedSslFiles: ["certificate", "certificate_key"],
 	intervalTimeout: 1000 * 60 * 60 * Number.parseInt(process.env.CERTBOT_RUN_INTERVAL, 10),
@@ -102,7 +100,7 @@ const internalCertificate = {
 						.andWhere("provider", "letsencrypt")
 						.patch({
 							nice_name: getNiceName(certificate.domain_names),
-							expires_on: getExpiresOn(certInfo),
+							expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
 						});
 				} catch (err) {
 					// Don't want to stop the train here, just log the error
@@ -174,7 +172,7 @@ const internalCertificate = {
 					`${internalCertificate.getLiveCertPath(certificate.id)}/fullchain.pem`,
 				);
 				const savedRow = await certificateModel.query().patchAndFetchById(certificate.id, {
-					expires_on: getExpiresOn(certInfo),
+					expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
 				});
 
 				await internalCertificate.addCreatedAuditLog(access, savedRow);
@@ -544,7 +542,7 @@ const internalCertificate = {
 
 		const certificate = await internalCertificate.update(access, {
 			id: data.id,
-			expires_on: getExpiresOn(validations.certificate),
+			expires_on: new Date(validations.certificate.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
 			domain_names: validations.certificate.cn,
 		});
 
@@ -730,7 +728,7 @@ const internalCertificate = {
 
 			const updatedCertificate = await certificateModel.query().patchAndFetchById(certificate.id, {
 				nice_name: getNiceName(certificate.domain_names),
-				expires_on: getExpiresOn(certInfo),
+				expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
 			});
 
 			try {

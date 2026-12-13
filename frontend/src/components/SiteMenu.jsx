@@ -116,8 +116,6 @@ const canView = (item, user) => {
 	return hasPermission(item.permissionSection, item.permission, user?.permissions, user?.npmplusIsAdmin);
 };
 
-const isVisible = (item, user) => canView(item, user) || item.items?.some((subitem) => canView(subitem, user));
-
 const getMenuItem = (item, onClick, pathname, user) => {
 	const items = item.items?.filter((subitem) => canView(subitem, user));
 	if (items?.length) {
@@ -211,7 +209,13 @@ export function SiteMenu() {
 							<div className="col">
 								<ul className="navbar-nav">
 									{menuGroups
-										.map((group) => group.filter((item) => isVisible(item, user)))
+										.map((group) =>
+											group.filter(
+												(item) =>
+													canView(item, user) ||
+													item.items?.some((subitem) => canView(subitem, user)),
+											),
+										)
 										.filter((group) => group.length)
 										.map((group, idx) => (
 											<React.Fragment key={group[0].label}>
