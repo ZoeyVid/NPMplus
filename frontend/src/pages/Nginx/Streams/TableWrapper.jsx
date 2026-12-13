@@ -3,7 +3,7 @@ import { useState } from "react";
 import Alert from "react-bootstrap/Alert";
 import { deleteStream, toggleStream } from "src/api/backend";
 import { Button, HasPermission, LoadingPage } from "src/components";
-import { getDirectory, useStreams } from "src/hooks";
+import { useStreams } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showStreamModal } from "src/modals";
 import { forwardingSummary } from "src/modules/Forward";
@@ -38,7 +38,7 @@ export default function TableWrapper() {
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter((item) => {
-			const directory = getDirectory(item).toLowerCase();
+			const directory = item.npmplusDirectory.toLowerCase();
 			return (
 				`${item.incomingPort}`.includes(search) ||
 				forwardingSummary(item).toLowerCase().includes(search) ||
@@ -49,7 +49,7 @@ export default function TableWrapper() {
 	}
 
 	const displayedStreams = filtered ?? data ?? [];
-	const groupingActive = displayedStreams.some(getDirectory);
+	const groupingActive = displayedStreams.some((item) => item.npmplusDirectory);
 
 	const sharedTableProps = {
 		isFiltered: search,
@@ -115,7 +115,7 @@ export default function TableWrapper() {
 				</div>
 				<Table
 					data={displayedStreams}
-					groupBy={groupingActive ? getDirectory : undefined}
+					groupBy={groupingActive ? (item) => item.npmplusDirectory : undefined}
 					renderGroupLabel={(key) => (key === "" ? <T id="stream.no-directory" /> : key)}
 					{...sharedTableProps}
 				/>
