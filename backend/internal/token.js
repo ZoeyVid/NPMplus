@@ -84,8 +84,10 @@ export default {
 			scope: "user",
 			expiresIn,
 		});
+		const { jti } = decodeJwt(signed.token);
 		await sessionModel.query().insert({
-			id: decodeJwt(signed.token).jti,
+			id: jti,
+			jti,
 			user_id: user.id,
 			method: "password",
 			...client,
@@ -148,8 +150,10 @@ export default {
 			scope: "user",
 			expiresIn: "1h",
 		});
+		const { jti } = decodeJwt(signed.token);
 		await sessionModel.query().insert({
-			id: decodeJwt(signed.token).jti,
+			id: jti,
+			jti,
 			user_id: user.id,
 			method: "oidc",
 			...client,
@@ -171,19 +175,30 @@ export default {
 		const userId = access?.token.getUserId(0);
 
 		if (userId && access.token.hasScope("user")) {
+			if (access.token.getLifetime() !== 3600) {
+				throw new errs.PermissionError("Tokens with a custom expiry can not be renewed");
+			}
+
 			const signed = await Token.create({
 				uid: userId,
 				sid: access.token.getSessionId(),
 				scope: "user",
 				expiresIn: "1h",
 			});
-			const expiresOn = toDateTime(signed.expires);
-			await sessionModel.query().findById(access.token.getSessionId()).patch(access.client);
-			await sessionModel
-				.query()
-				.findById(access.token.getSessionId())
-				.where("expires_on", "<", expiresOn)
-				.patch({ expires_on: expiresOn });
+			if (
+				!(await sessionModel
+					.query()
+					.findById(access.token.getSessionId())
+					.where("jti", access.token.getJti())
+					.patch({
+						...access.client,
+						jti: decodeJwt(signed.token).jti,
+						prev_jti: access.token.getJti(),
+						expires_on: toDateTime(signed.expires),
+					}))
+			) {
+				throw new errs.PermissionError("Token has been revoked");
+			}
 
 			return {
 				token: signed.token,
@@ -256,8 +271,10 @@ export default {
 			scope: "user",
 			expiresIn: "1h",
 		});
+		const { jti } = decodeJwt(signed.token);
 		await sessionModel.query().insert({
-			id: decodeJwt(signed.token).jti,
+			id: jti,
+			jti,
 			user_id: userId,
 			method: tokenData.method,
 			...client,

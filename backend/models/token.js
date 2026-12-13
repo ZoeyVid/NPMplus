@@ -77,5 +77,9 @@ export default () => {
 		getUserId: (defaultValue) => tokenData.uid || defaultValue || 0,
 
 		getSessionId: () => tokenData.sid ?? tokenData.jti,
+
+		getJti: () => tokenData.jti,
+
+		getLifetime: () => tokenData.exp - tokenData.iat,
 	};
 };
