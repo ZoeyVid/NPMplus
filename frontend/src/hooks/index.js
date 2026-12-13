@@ -15,6 +15,7 @@ export * from "./useProxyHost";
 export * from "./useProxyHosts";
 export * from "./useRedirectionHost";
 export * from "./useRedirectionHosts";
+export * from "./useSessions";
 export * from "./useSetting";
 export * from "./useStream";
 export * from "./useStreams";

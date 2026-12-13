@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { updateAuth } from "src/api/backend";
-import { Button } from "src/components";
+import { Button, KeepSessionsField } from "src/components";
 import { intl, T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
 import { validateString } from "src/modules/Validations";
@@ -21,7 +21,7 @@ const SetPasswordModal = EasyModal.create(({ id, visible, remove, close, formRef
 	const onSubmit = async (values) => {
 		setError(null);
 		try {
-			await updateAuth(id, values.new);
+			await updateAuth(id, values.new, undefined, values.keepSessions);
 			showObjectSuccess("user", "updated");
 			remove();
 		} catch (err) {
@@ -35,6 +35,7 @@ const SetPasswordModal = EasyModal.create(({ id, visible, remove, close, formRef
 				innerRef={formRef}
 				initialValues={{
 					new: "",
+					keepSessions: false,
 				}}
 				onSubmit={onSubmit}
 			>
@@ -49,9 +50,7 @@ const SetPasswordModal = EasyModal.create(({ id, visible, remove, close, formRef
 							<Alert variant="danger" show={error} onClose={() => setError(null)} dismissible>
 								{error}
 							</Alert>
-							<Alert variant="warning">
-								<T id="logout-other-devices" />
-							</Alert>
+							<KeepSessionsField />
 							<div className="mb-3">
 								<Field name="new" validate={(value) => validateString(value, 8, 255, false)}>
 									{({ field, meta }) => (

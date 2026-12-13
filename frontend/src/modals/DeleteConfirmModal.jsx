@@ -12,7 +12,7 @@ const showDeleteConfirmModal = (props) => {
 };
 
 const DeleteConfirmModal = EasyModal.create(
-	({ title, tTitle, children, subject, details, onConfirm, visible, remove, close, formRef }) => {
+	({ title, tTitle, children, subject, details, onConfirm, stacked, visible, remove, close, formRef }) => {
 		const [error, setError] = useState(null);
 
 		const onSubmit = async () => {
@@ -26,7 +26,14 @@ const DeleteConfirmModal = EasyModal.create(
 		};
 
 		return (
-			<Modal show={visible} backdrop="static" onHide={close}>
+			<Modal
+				show={visible}
+				backdrop="static"
+				backdropClassName={stacked ? "d-none" : undefined}
+				className={stacked ? "bg-black bg-opacity-25" : undefined}
+				centered={stacked}
+				onHide={close}
+			>
 				<Formik innerRef={formRef} initialValues={{}} onSubmit={onSubmit}>
 					{() => (
 						<Form>

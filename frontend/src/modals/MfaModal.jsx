@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { disableTotp, enableTotp, getMfaStatus, regenerateBackupCodes, startTotpSetup } from "src/api/backend";
-import { Button, CopyButton } from "src/components";
+import { Button, CopyButton, KeepSessionsField } from "src/components";
 import { intl, T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
 import { validateString } from "src/modules/Validations";
@@ -148,9 +148,6 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 		if (step === "setup") {
 			return (
 				<div className="py-2">
-					<Alert variant="warning">
-						<T id="logout-other-devices" />
-					</Alert>
 					<p className="text-secondary mb-3">
 						<T id="totp.setup-instructions" />
 					</p>
@@ -174,9 +171,14 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 							</span>
 						</div>
 					</label>
-					<Formik innerRef={formRef} initialValues={{ code: "" }} onSubmit={handleVerify}>
+					<Formik
+						innerRef={formRef}
+						initialValues={{ code: "", keepSessions: false }}
+						onSubmit={handleVerify}
+					>
 						{() => (
 							<Form>
+								<KeepSessionsField />
 								<Field name="code" validate={(value) => validateString(value, 6, 6)}>
 									{({ field, form }) => (
 										<label className="mb-3 d-block">
@@ -323,15 +325,17 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 		if (step === "verify") {
 			return (
 				<div className="py-2">
-					<Alert variant="warning">
-						<T id="logout-other-devices" />
-					</Alert>
 					<p className="text-secondary mb-3">
 						<T id="mfa.regenerate-instructions" />
 					</p>
-					<Formik innerRef={formRef} initialValues={{ code: "" }} onSubmit={handleRegenerateBackup}>
+					<Formik
+						innerRef={formRef}
+						initialValues={{ code: "", keepSessions: false }}
+						onSubmit={handleRegenerateBackup}
+					>
 						{() => (
 							<Form>
+								<KeepSessionsField />
 								<Field name="code" validate={(value) => validateString(value, 6, 6)}>
 									{({ field, form }) => (
 										<label className="mb-3 d-block">

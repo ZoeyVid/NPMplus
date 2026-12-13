@@ -10,28 +10,32 @@ import { parseArgs } from "node:util";
 import { hash } from "./lib/argon2.js";
 
 function usage() {
-	console.log(`usage: ${process.argv[1]} USER_EMAIL [--disable-mfa]
+	console.log(`usage: ${process.argv[1]} USER_EMAIL [--disable-mfa] [--keep-sessions]
 
 	Set or reset the password and/or disable MFA of a NPMplus user.
 	The new password is read from stdin, leave it empty to keep the current one.
 
 	Arguments:
-	USER_EMAIL      Email address of the user.
+	USER_EMAIL        Email address of the user.
 
 	Options:
-	--disable-mfa   Disable TOTP and delete the backup codes of the user.`);
+	--disable-mfa     Disable TOTP and delete the backup codes of the user.
+	--keep-sessions   Keep the existing sessions of the user when the password is changed.`);
 	process.exit(1);
 }
 
 let parsed;
 try {
-	parsed = parseArgs({ allowPositionals: true, options: { "disable-mfa": { type: "boolean" } } });
+	parsed = parseArgs({
+		allowPositionals: true,
+		options: { "disable-mfa": { type: "boolean" }, "keep-sessions": { type: "boolean" } },
+	});
 } catch (error) {
 	console.error(`ERROR: ${error.message}`);
 	usage();
 }
 const {
-	values: { "disable-mfa": DISABLE_MFA },
+	values: { "disable-mfa": DISABLE_MFA, "keep-sessions": KEEP_SESSIONS },
 	positionals: [email, ...rest],
 } = parsed;
 const EMAIL = email?.toLowerCase().trim();
@@ -95,6 +99,7 @@ try {
 					Math.floor(Date.now() / 1000),
 					user.id,
 				);
+				if (!KEEP_SESSIONS) db.prepare("DELETE FROM npmplus_session WHERE user_id = ?").run(user.id);
 			}
 
 			if (DISABLE_MFA) {

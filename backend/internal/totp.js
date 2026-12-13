@@ -2,6 +2,7 @@ import { createGuardrails, generateSecret, generateURI, verify } from "otplib";
 import errs from "../lib/error.js";
 import authModel from "../models/auth.js";
 import now from "../models/now_helper.js";
+import sessionModel from "../models/session.js";
 import userModel from "../models/user.js";
 import internalAuditLog from "./audit-log.js";
 import internalUser from "./user.js";
@@ -59,9 +60,10 @@ const internalTotp = {
 	 * @param   {Access}  access
 	 * @param   {number}  userId
 	 * @param   {string}  code
+	 * @param   {boolean} [keepSessions]
 	 * @returns {Promise<void>}
 	 */
-	enable: async (access, userId, code) => {
+	enable: async (access, userId, code, keepSessions) => {
 		if (Number(userId) !== access.token.getUserId(0)) {
 			throw new errs.PermissionError("TOTP can only be managed for your own account");
 		}
@@ -107,6 +109,13 @@ const internalTotp = {
 				.query(trx)
 				.where("id", userId)
 				.patch({ npmplus_token_valid_after: Math.floor(Date.now() / 1000) });
+			if (!keepSessions) {
+				await sessionModel
+					.query(trx)
+					.where("user_id", userId)
+					.andWhereNot("id", access.token.getSessionId())
+					.delete();
+			}
 		});
 		usedSteps.set(pending.id, result.timeStep);
 
@@ -116,6 +125,7 @@ const internalTotp = {
 			meta: {
 				name: user.name,
 				totp_enabled: true,
+				sessions_revoked: !keepSessions,
 			},
 		});
 	},

@@ -4,11 +4,12 @@ import { hash } from "../lib/argon2.js";
 import errs from "../lib/error.js";
 import { gravatar as logger } from "../logger.js";
 import authModel from "../models/auth.js";
+import now from "../models/now_helper.js";
+import sessionModel from "../models/session.js";
 import userModel from "../models/user.js";
 import userPermissionModel from "../models/user_permission.js";
 import pjson from "../package.json" with { type: "json" };
 import internalAuditLog from "./audit-log.js";
-import internalToken from "./token.js";
 
 const avatarExts = ["png", "jpg", "gif", "webp"];
 
@@ -198,6 +199,7 @@ const internalUser = {
 		if (data.is_disabled) data.npmplus_token_valid_after = Math.floor(Date.now() / 1000);
 
 		await userModel.query().findById(existingUser.id).patch(data);
+		if (data.is_disabled) await sessionModel.query().where("user_id", existingUser.id).delete();
 		const user = await internalUser.get(access, { id: data.id });
 
 		await internalAuditLog.add(access, {
@@ -273,6 +275,7 @@ const internalUser = {
 		await userModel.transaction(async (trx) => {
 			await authModel.query(trx).where("user_id", user.id).delete();
 			await userPermissionModel.query(trx).where("user_id", user.id).delete();
+			await sessionModel.query(trx).where("user_id", user.id).delete();
 			await userModel.query(trx).deleteById(user.id);
 		});
 		await internalUser.deleteAvatarFiles(user.id);
@@ -306,6 +309,7 @@ const internalUser = {
 	 * @param  {Integer} data.id
 	 * @param  {String}  data.type
 	 * @param  {String}  data.secret
+	 * @param  {Boolean} [data.keep_sessions]
 	 * @return {Promise}
 	 */
 	setPassword: async (access, data) => {
@@ -317,10 +321,9 @@ const internalUser = {
 			// they're setting their own password. Make sure their current password is correct
 			if (!data.current) throw new errs.ValidationError("Current password was not supplied");
 
-			await internalToken.getTokenFromEmail({
-				identity: user.email,
-				secret: data.current,
-			});
+			if (!(await (await authModel.getPasswordAuth(user.id))?.verifyPassword(data.current))) {
+				throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");
+			}
 		}
 
 		const secret = await hash(data.secret);
@@ -346,6 +349,13 @@ const internalUser = {
 				.query(trx)
 				.where("id", user.id)
 				.patch({ npmplus_token_valid_after: Math.floor(Date.now() / 1000) });
+			if (!data.keep_sessions) {
+				await sessionModel
+					.query(trx)
+					.where("user_id", user.id)
+					.andWhereNot("id", access.token.getSessionId())
+					.delete();
+			}
 		});
 
 		await internalAuditLog.add(access, {
@@ -355,6 +365,7 @@ const internalUser = {
 				name: user.name,
 				password_changed: true,
 				auth_type: data.type,
+				sessions_revoked: !data.keep_sessions,
 			},
 		});
 
@@ -424,6 +435,7 @@ const internalUser = {
 			.query()
 			.patchAndFetchById(userId, { npmplus_token_valid_after: Math.floor(Date.now() / 1000) });
 		if (!user) throw new errs.ItemNotFoundError(userId);
+		await sessionModel.query().where("user_id", userId).delete();
 
 		await internalAuditLog.add(access, {
 			action: "updated",
@@ -431,6 +443,51 @@ const internalUser = {
 			meta: {
 				name: user.name,
 				sessions_revoked: true,
+			},
+		});
+
+		return true;
+	},
+
+	/**
+	 * @param  {Access}  access
+	 * @param  {Integer} userId
+	 * @return {Promise}
+	 */
+	getSessions: async (access, userId) => {
+		access.canUser(userId);
+		const sessions = await sessionModel
+			.query()
+			.where("user_id", userId)
+			.andWhere("expires_on", ">", now())
+			.orderBy("modified_on", "DESC");
+		for (const session of sessions) session.current = session.id === access.token.getSessionId();
+		return sessions;
+	},
+
+	/**
+	 * @param  {Access}  access
+	 * @param  {Integer} userId
+	 * @param  {String}  sessionId
+	 * @return {Promise}
+	 */
+	deleteSession: async (access, userId, sessionId) => {
+		access.canUser(userId);
+		if (sessionId === access.token.getSessionId()) {
+			throw new errs.ValidationError("The current session can only be ended by logging out");
+		}
+
+		const user = await internalUser.get(access, { id: userId });
+		if (!(await sessionModel.query().deleteById(sessionId).where("user_id", user.id))) {
+			throw new errs.ItemNotFoundError(sessionId);
+		}
+
+		await internalAuditLog.add(access, {
+			action: "updated",
+			object_type: "user",
+			meta: {
+				name: user.name,
+				session_revoked: sessionId,
 			},
 		});
 

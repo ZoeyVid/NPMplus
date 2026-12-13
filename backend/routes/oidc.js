@@ -170,7 +170,10 @@ router
 
 			logger.info(`Successful authentication for email: ${claims.email.toLowerCase().trim()}`);
 
-			const data = await internalToken.getTokenFromOAuthClaim({ identity: claims.email.toLowerCase().trim() });
+			const data = await internalToken.getTokenFromOAuthClaim(
+				{ identity: claims.email.toLowerCase().trim() },
+				{ ip: req.ip, user_agent: req.get("user-agent") ?? "" },
+			);
 
 			res.clearCookie("__Host-Http-npmplus_oidc_state", {
 				httpOnly: true,

@@ -409,8 +409,16 @@
 			}
 		},
 		"/users/{user_id}/sessions": {
+			"get": {
+				"$ref": "./paths/users/user_id/sessions/get.json"
+			},
 			"delete": {
 				"$ref": "./paths/users/user_id/sessions/delete.json"
+			}
+		},
+		"/users/{user_id}/sessions/{session_id}": {
+			"delete": {
+				"$ref": "./paths/users/user_id/sessions/session_id/delete.json"
 			}
 		},
 		"/users/{user_id}/auth": {
