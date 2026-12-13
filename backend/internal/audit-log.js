@@ -28,6 +28,8 @@ const internalAuditLog = {
 			query
 				.whereILike("object_type", `%${data.query}%`)
 				.orWhereILike("action", `%${data.query}%`)
+				.orWhereILike("npmplus_ip", `%${data.query}%`)
+				.orWhereILike("npmplus_user_agent", `%${data.query}%`)
 				.orWhereILike(raw("lower(??)", castJsonIfNeed("meta")), `%${data.query.toLowerCase()}%`);
 		}
 
