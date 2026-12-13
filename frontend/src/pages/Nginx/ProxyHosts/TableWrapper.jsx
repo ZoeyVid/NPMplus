@@ -7,7 +7,6 @@ import { getDirectory, useProxyHosts } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showProxyHostModal } from "src/modals";
 import { forwardSummary } from "src/modules/Forward";
-import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -107,7 +106,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
+								<HasPermission section="proxyHosts" permission="manage" hideError>
 									{data?.length ? (
 										<Button
 											size="sm"

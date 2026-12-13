@@ -13,7 +13,6 @@ import {
 	showReachabilityModal,
 	showRenewCertificateModal,
 } from "src/modals";
-import { CERTIFICATES, MANAGE } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -86,7 +85,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={CERTIFICATES} permission={MANAGE} hideError>
+								<HasPermission section="certificates" permission="manage" hideError>
 									{data?.length ? (
 										<div className="dropdown">
 											<button

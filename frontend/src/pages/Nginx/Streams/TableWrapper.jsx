@@ -7,7 +7,6 @@ import { getDirectory, useStreams } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showStreamModal } from "src/modals";
 import { forwardingSummary } from "src/modules/Forward";
-import { MANAGE, STREAMS } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -103,7 +102,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={STREAMS} permission={MANAGE} hideError>
+								<HasPermission section="streams" permission="manage" hideError>
 									{data?.length ? (
 										<Button size="sm" className="btn-blue" onClick={() => showStreamModal("new")}>
 											<T id="object.add" tData={{ object: "stream" }} />

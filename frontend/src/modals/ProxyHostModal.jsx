@@ -20,7 +20,7 @@ import {
 import { useDirectorySuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
-import { hasPermission, MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateNumber, validateUpstreamUrl } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
@@ -37,7 +37,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 	const suggestions = useDirectorySuggestions(allProxyHosts);
 	const { mutateAsync: setProxyHost } = useSetProxyHost();
 	const { data: currentUser } = useUser("me");
-	const canManage = hasPermission(PROXY_HOSTS, MANAGE, currentUser?.permissions, currentUser?.npmplusIsAdmin);
+	const canManage = hasPermission("proxyHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
 	const [advVisible, setAdvVisible] = useState(false);
 

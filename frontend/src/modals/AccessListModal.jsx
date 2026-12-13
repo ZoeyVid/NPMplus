@@ -7,7 +7,7 @@ import { AccessClientFields, BasicAuthFields, Button, Loading, toClientRows, toI
 import { useAccessList, useSetAccessList, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
-import { ACCESS_LISTS, hasPermission, MANAGE } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
@@ -19,7 +19,7 @@ const AccessListModal = EasyModal.create(({ id, visible, remove, close, formRef 
 	const { data, isPending, error } = useAccessList(id);
 	const { mutateAsync: setAccessList } = useSetAccessList();
 	const { data: currentUser } = useUser("me");
-	const canManage = hasPermission(ACCESS_LISTS, MANAGE, currentUser?.permissions, currentUser?.npmplusIsAdmin);
+	const canManage = hasPermission("accessLists", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
 
 	const validate = (values) => {

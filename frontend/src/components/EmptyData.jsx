@@ -1,7 +1,6 @@
 import cn from "clsx";
 import { Button, HasPermission } from "src/components";
 import { T } from "src/locale";
-import { MANAGE } from "src/modules/Permissions";
 
 function EmptyData({
 	tableInstance,
@@ -28,7 +27,7 @@ function EmptyData({
 							<h2>
 								<T id="object.empty" tData={{ objects }} />
 							</h2>
-							<HasPermission section={permissionSection} permission={permission || MANAGE} hideError>
+							<HasPermission section={permissionSection} permission={permission || "manage"} hideError>
 								<p className="text-secondary">
 									<T id="empty-subtitle" />
 								</p>

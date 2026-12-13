@@ -14,7 +14,6 @@ import {
 import { EditButton, EmptyData, GravatarFormatter, HasPermission, ValueWithDateFormatter } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
-import { ACCESS_LISTS, MANAGE } from "src/modules/Permissions";
 
 const features = tableFeatures({
 	rowSortingFeature,
@@ -85,8 +84,8 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 			id: "actions",
 			cell: (info) => (
 				<div className="d-flex justify-content-end gap-1">
-					<EditButton section={ACCESS_LISTS} onClick={() => onEdit?.(info.row.original.id)} />
-					<HasPermission section={ACCESS_LISTS} permission={MANAGE} hideError>
+					<EditButton section="accessLists" onClick={() => onEdit?.(info.row.original.id)} />
+					<HasPermission section="accessLists" permission="manage" hideError>
 						<span className="dropdown">
 							<button
 								type="button"
@@ -155,7 +154,7 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 					onNew={onNew}
 					isFiltered={isFiltered}
 					color="cyan"
-					permissionSection={ACCESS_LISTS}
+					permissionSection="accessLists"
 				/>
 			}
 		/>

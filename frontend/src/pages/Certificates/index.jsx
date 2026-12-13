@@ -1,9 +1,8 @@
 import { HasPermission } from "src/components";
-import { CERTIFICATES, VIEW } from "src/modules/Permissions";
 import TableWrapper from "./TableWrapper";
 
 const Certificates = () => (
-	<HasPermission section={CERTIFICATES} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section="certificates" permission="view" pageLoading loadingNoLogo>
 		<TableWrapper />
 	</HasPermission>
 );

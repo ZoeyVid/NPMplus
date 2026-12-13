@@ -5,7 +5,7 @@ import Select, { components } from "react-select";
 import { certificateProviderTranslation } from "src/components";
 import { useCertificates, useUser } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
-import { CERTIFICATES, hasPermission, MANAGE } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 import { selectClassNames } from "src/modules/Select";
 
 const Option = (props) => (
@@ -84,7 +84,7 @@ export function SSLCertificateField({
 		const mtls = certs.mtls?.map(toOption) ?? [];
 
 		// Prepend the Add New option
-		if (allowNew && hasPermission(CERTIFICATES, MANAGE, user?.permissions, user?.npmplusIsAdmin)) {
+		if (allowNew && hasPermission("certificates", "manage", user?.permissions, user?.npmplusIsAdmin)) {
 			server.unshift({
 				value: "new",
 				label: intl.formatMessage({ id: "certificates.request.title" }),

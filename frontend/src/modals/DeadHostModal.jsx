@@ -15,7 +15,7 @@ import {
 import { useDeadHost, useDeadHosts, useDirectorySuggestions, useSetDeadHost, useUser } from "src/hooks";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
-import { DEAD_HOSTS, hasPermission, MANAGE } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
@@ -29,7 +29,7 @@ const DeadHostModal = EasyModal.create(({ id, isClone, visible, remove, close, f
 	const { data: allDeadHosts } = useDeadHosts();
 	const suggestions = useDirectorySuggestions(allDeadHosts);
 	const { data: currentUser } = useUser("me");
-	const canManage = hasPermission(DEAD_HOSTS, MANAGE, currentUser?.permissions, currentUser?.npmplusIsAdmin);
+	const canManage = hasPermission("deadHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
 
 	const onSubmit = async (values, { setFieldValue }) => {

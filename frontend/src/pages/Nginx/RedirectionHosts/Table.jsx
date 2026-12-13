@@ -22,7 +22,6 @@ import {
 } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
-import { MANAGE, REDIRECTION_HOSTS } from "src/modules/Permissions";
 
 const features = tableFeatures({
 	rowSortingFeature,
@@ -141,8 +140,8 @@ export default function Table({
 			id: "actions",
 			cell: (info) => (
 				<div className="d-flex justify-content-end gap-1">
-					<EditButton section={REDIRECTION_HOSTS} onClick={() => onEdit?.(info.row.original.id)} />
-					<HasPermission section={REDIRECTION_HOSTS} permission={MANAGE} hideError>
+					<EditButton section="redirectionHosts" onClick={() => onEdit?.(info.row.original.id)} />
+					<HasPermission section="redirectionHosts" permission="manage" hideError>
 						<span className="dropdown">
 							<button
 								type="button"
@@ -240,7 +239,7 @@ export default function Table({
 					onNew={onNew}
 					isFiltered={isFiltered}
 					color="yellow"
-					permissionSection={REDIRECTION_HOSTS}
+					permissionSection="redirectionHosts"
 				/>
 			}
 		/>

@@ -1,9 +1,8 @@
 import { HasPermission } from "src/components";
-import { DEAD_HOSTS, VIEW } from "src/modules/Permissions";
 import TableWrapper from "./TableWrapper";
 
 const DeadHosts = () => (
-	<HasPermission section={DEAD_HOSTS} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section="deadHosts" permission="view" pageLoading loadingNoLogo>
 		<TableWrapper />
 	</HasPermission>
 );

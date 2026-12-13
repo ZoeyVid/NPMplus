@@ -24,7 +24,6 @@ import {
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
 import { forwardSummary } from "src/modules/Forward";
-import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
 
 const features = tableFeatures({
 	rowSortingFeature,
@@ -166,8 +165,8 @@ export default function Table({
 			id: "actions",
 			cell: (info) => (
 				<div className="d-flex justify-content-end gap-1">
-					<EditButton section={PROXY_HOSTS} onClick={() => onEdit?.(info.row.original.id)} />
-					<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
+					<EditButton section="proxyHosts" onClick={() => onEdit?.(info.row.original.id)} />
+					<HasPermission section="proxyHosts" permission="manage" hideError>
 						<span className="dropdown">
 							<button
 								type="button"
@@ -262,7 +261,7 @@ export default function Table({
 					onNew={onNew}
 					isFiltered={isFiltered}
 					color="lime"
-					permissionSection={PROXY_HOSTS}
+					permissionSection="proxyHosts"
 				/>
 			}
 		/>

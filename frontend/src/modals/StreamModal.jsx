@@ -14,7 +14,7 @@ import {
 import { useDirectorySuggestions, useSetStream, useStream, useStreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
-import { hasPermission, MANAGE, STREAMS } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
@@ -44,7 +44,7 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 	const suggestions = useDirectorySuggestions(allStreams);
 	const { mutateAsync: setStream } = useSetStream();
 	const { data: currentUser } = useUser("me");
-	const canManage = hasPermission(STREAMS, MANAGE, currentUser?.permissions, currentUser?.npmplusIsAdmin);
+	const canManage = hasPermission("streams", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
 
 	const onSubmit = async (values, { setFieldValue }) => {

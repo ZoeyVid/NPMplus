@@ -22,7 +22,7 @@ import {
 } from "src/hooks";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
-import { hasPermission, MANAGE, REDIRECTION_HOSTS } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
@@ -36,7 +36,12 @@ const RedirectionHostModal = EasyModal.create(({ id, isClone, visible, remove, c
 	const { data: allRedirectionHosts } = useRedirectionHosts();
 	const suggestions = useDirectorySuggestions(allRedirectionHosts);
 	const { data: currentUser } = useUser("me");
-	const canManage = hasPermission(REDIRECTION_HOSTS, MANAGE, currentUser?.permissions, currentUser?.npmplusIsAdmin);
+	const canManage = hasPermission(
+		"redirectionHosts",
+		"manage",
+		currentUser?.permissions,
+		currentUser?.npmplusIsAdmin,
+	);
 	const [errorMsg, setErrorMsg] = useState(null);
 
 	const onSubmit = async (values, { setFieldValue }) => {
