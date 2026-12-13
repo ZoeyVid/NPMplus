@@ -56,7 +56,7 @@ export default function (tokenString, client) {
 					throw new errs.PermissionError("Token has been revoked");
 				}
 				if (session.jti === tokenData.jti && session.prev_jti) {
-					await sessionModel.query().findById(session.id).patch({ prev_jti: "" });
+					await sessionModel.query().findById(session.id).where("jti", tokenData.jti).patch({ prev_jti: "" });
 				}
 
 				// make sure user has all scopes of the token
