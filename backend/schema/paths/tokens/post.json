@@ -31,9 +31,9 @@
 							"example": "123456"
 						},
 						"expires_in": {
-							"description": "Lifetime of the new token in hours, capped by the TOKEN_MAX_EXPIRY env. Ignored if MFA is enabled and no code is sent as part of this request.",
+							"description": "Lifetime of the new token in hours, can not be greater than the TOKEN_MAX_EXPIRY env. Ignored if MFA is enabled and no code is sent as part of this request.",
 							"type": "integer",
-							"minimum": 1,
+							"minimum": 2,
 							"default": 1,
 							"example": 720
 						}

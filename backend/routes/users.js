@@ -156,17 +156,10 @@ router
 	 * Update password for a user
 	 */
 	.put(jwtdecode, userIdFromMe, validate, async (_, res) => {
-		if (
-			Number(res.locals.params.user_id) === res.locals.access.token.getUserId(0) &&
-			res.locals.access.token.getLifetime() !== 3600
-		) {
-			throw new errs.PermissionError("Tokens with a custom expiry can not change credentials");
-		}
-		const result = await internalUser.setPassword(res.locals.access, {
-			...res.locals.body,
-			id: Number(res.locals.params.user_id),
-		});
 		if (Number(res.locals.params.user_id) === res.locals.access.token.getUserId(0)) {
+			if (res.locals.access.token.hasCustomExpiry()) {
+				throw new errs.PermissionError("Tokens with a custom expiry can not change credentials");
+			}
 			const data = await internalToken.getFreshToken(res.locals.access);
 			res.cookie("__Host-Http-token", data.token, {
 				signed: true,
@@ -176,6 +169,10 @@ router
 				expires: new Date(data.expires),
 			});
 		}
+		const result = await internalUser.setPassword(res.locals.access, {
+			...res.locals.body,
+			id: Number(res.locals.params.user_id),
+		});
 		res.status(200).send(result);
 	});
 
@@ -260,15 +257,9 @@ router
 	 * Verify code and enable TOTP
 	 */
 	.post(jwtdecode, userIdFromMe, validate, async (_, res) => {
-		if (res.locals.access.token.getLifetime() !== 3600) {
+		if (res.locals.access.token.hasCustomExpiry()) {
 			throw new errs.PermissionError("Tokens with a custom expiry can not change credentials");
 		}
-		const result = await internalMfa.enableTotp(
-			res.locals.access,
-			Number(res.locals.params.user_id),
-			res.locals.body.code,
-			res.locals.body.keep_sessions,
-		);
 		const data = await internalToken.getFreshToken(res.locals.access);
 		res.cookie("__Host-Http-token", data.token, {
 			signed: true,
@@ -277,6 +268,12 @@ router
 			sameSite: "Strict",
 			expires: new Date(data.expires),
 		});
+		const result = await internalMfa.enableTotp(
+			res.locals.access,
+			Number(res.locals.params.user_id),
+			res.locals.body.code,
+			res.locals.body.keep_sessions,
+		);
 		res.status(200).send(result);
 	});
 
@@ -307,15 +304,9 @@ router
 	 * Regenerate backup codes
 	 */
 	.post(jwtdecode, userIdFromMe, validate, async (_, res) => {
-		if (res.locals.access.token.getLifetime() !== 3600) {
+		if (res.locals.access.token.hasCustomExpiry()) {
 			throw new errs.PermissionError("Tokens with a custom expiry can not change credentials");
 		}
-		const result = await internalMfa.regenerateBackupCodes(
-			res.locals.access,
-			Number(res.locals.params.user_id),
-			res.locals.body.code,
-			res.locals.body.keep_sessions,
-		);
 		const data = await internalToken.getFreshToken(res.locals.access);
 		res.cookie("__Host-Http-token", data.token, {
 			signed: true,
@@ -324,6 +315,12 @@ router
 			sameSite: "Strict",
 			expires: new Date(data.expires),
 		});
+		const result = await internalMfa.regenerateBackupCodes(
+			res.locals.access,
+			Number(res.locals.params.user_id),
+			res.locals.body.code,
+			res.locals.body.keep_sessions,
+		);
 		res.status(200).send(result);
 	});
 
