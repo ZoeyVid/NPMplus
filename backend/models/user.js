@@ -33,8 +33,6 @@ class User extends Model {
 
 	static tableName = "user";
 
-	static jsonAttributes = ["npmplus_revoked_sessions"];
-
 	static get relationMappings() {
 		return {
 			permissions: {

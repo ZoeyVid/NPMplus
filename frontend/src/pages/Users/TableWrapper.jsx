@@ -5,7 +5,13 @@ import { adminDisableMfa, deleteUser, revokeSessions, toggleUser } from "src/api
 import { Button, LoadingPage } from "src/components";
 import { useUser, useUsers } from "src/hooks";
 import { intl, T } from "src/locale";
-import { showDeleteConfirmModal, showPermissionsModal, showSetPasswordModal, showUserModal } from "src/modals";
+import {
+	showDeleteConfirmModal,
+	showPermissionsModal,
+	showSessionsModal,
+	showSetPasswordModal,
+	showUserModal,
+} from "src/modals";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -95,6 +101,7 @@ export default function TableWrapper() {
 							},
 						});
 					}}
+					onShowSessions={(id) => showSessionsModal(id)}
 					onRevokeSessions={(id) => {
 						const user = data?.find((item) => item.id === id);
 						showDeleteConfirmModal({

@@ -2,6 +2,7 @@ import { decodeJwt } from "jose";
 import Access from "../lib/access.js";
 import errs from "../lib/error.js";
 import authModel from "../models/auth.js";
+import sessionModel from "../models/session.js";
 import TokenModel from "../models/token.js";
 import userModel from "../models/user.js";
 import internalAuditLog from "./audit-log.js";
@@ -17,6 +18,8 @@ const ERROR_MESSAGE_INVALID_CHALLENGE_I18N = "error.invalid-challenge";
 
 const consumedChallenges = new Map();
 const startTime = Math.floor(Date.now() / 1000);
+
+const toDateTime = (iso) => iso.slice(0, 19).replace("T", " ");
 
 export default {
 	/**
@@ -63,6 +66,7 @@ export default {
 				const challengeToken = await Token.create({
 					uid: user.id,
 					scope: "mfa-challenge",
+					method: "password",
 					expiresIn: "3m",
 				});
 
@@ -79,6 +83,13 @@ export default {
 			uid: user.id,
 			scope: "user",
 			expiresIn,
+		});
+		await sessionModel.query().insert({
+			id: decodeJwt(signed.token).jti,
+			user_id: user.id,
+			method: "password",
+			...client,
+			expires_on: toDateTime(signed.expires),
 		});
 
 		if (data.expires_in) {
@@ -102,9 +113,10 @@ export default {
 	/**
 	 * @param   {Object} data
 	 * @param   {String} data.identity
+	 * @param   {Object} client
 	 * @returns {Promise}
 	 */
-	getTokenFromOAuthClaim: async (data) => {
+	getTokenFromOAuthClaim: async (data, client) => {
 		const Token = TokenModel();
 
 		const user = await userModel.query().where("email", data.identity).andWhere("is_disabled", 0).first();
@@ -120,6 +132,7 @@ export default {
 			const challengeToken = await Token.create({
 				uid: user.id,
 				scope: "mfa-challenge",
+				method: "oidc",
 				expiresIn: "3m",
 			});
 
@@ -135,6 +148,13 @@ export default {
 			scope: "user",
 			expiresIn: "1h",
 		});
+		await sessionModel.query().insert({
+			id: decodeJwt(signed.token).jti,
+			user_id: user.id,
+			method: "oidc",
+			...client,
+			expires_on: toDateTime(signed.expires),
+		});
 
 		return {
 			token: signed.token,
@@ -146,7 +166,7 @@ export default {
 	 * @param {Access} access
 	 * @returns {Promise}
 	 */
-	getFreshToken: async (access, afterRevoke) => {
+	getFreshToken: async (access) => {
 		const Token = TokenModel();
 		const userId = access?.token.getUserId(0);
 
@@ -156,8 +176,14 @@ export default {
 				sid: access.token.getSessionId(),
 				scope: "user",
 				expiresIn: "1h",
-				iat: Math.floor(Date.now() / 1000) + (afterRevoke ? 1 : 0),
 			});
+			const expiresOn = toDateTime(signed.expires);
+			await sessionModel.query().findById(access.token.getSessionId()).patch(access.client);
+			await sessionModel
+				.query()
+				.findById(access.token.getSessionId())
+				.where("expires_on", "<", expiresOn)
+				.patch({ expires_on: expiresOn });
 
 			return {
 				token: signed.token,
@@ -172,22 +198,17 @@ export default {
 	 * @returns {Promise}
 	 */
 	revoke: async (access) => {
-		const user = await userModel.query().findById(access.token.getUserId());
-		if (!user) return;
-
-		await userModel
-			.query()
-			.findById(user.id)
-			.patch({ npmplus_revoked_sessions: [...user.npmplus_revoked_sessions, access.token.getSessionId()] });
+		await sessionModel.query().deleteById(access.token.getSessionId());
 	},
 
 	/**
 	 * Verify TOTP code and return full token
 	 * @param {string} challengeToken
 	 * @param {string} code
+	 * @param {Object} client
 	 * @returns {Promise}
 	 */
-	verifyTotp: async (challengeToken, code) => {
+	verifyTotp: async (challengeToken, code, client) => {
 		const Token = TokenModel();
 
 		// Verify challenge token
@@ -234,6 +255,13 @@ export default {
 			uid: userId,
 			scope: "user",
 			expiresIn: "1h",
+		});
+		await sessionModel.query().insert({
+			id: decodeJwt(signed.token).jti,
+			user_id: userId,
+			method: tokenData.method,
+			...client,
+			expires_on: toDateTime(signed.expires),
 		});
 
 		return {

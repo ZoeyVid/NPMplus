@@ -1,4 +1,5 @@
 import errs from "../lib/error.js";
+import sessionModel from "../models/session.js";
 import userModel from "../models/user.js";
 import internalAuditLog from "./audit-log.js";
 import backupCodes from "./backup-codes.js";
@@ -51,11 +52,15 @@ const internalMfa = {
 	 * @param   {Access}  access
 	 * @param   {number}  userId
 	 * @param   {string}  code
+	 * @param   {boolean} [keepSessions]
 	 * @returns {Promise<{backup_codes: string[] | null}>}
 	 */
-	enableTotp: async (access, userId, code) => {
-		await totp.enable(access, userId, code);
-		return (await internalMfa.ensureBackupCodes(userId)) ?? { backup_codes: null };
+	enableTotp: async (access, userId, code, keepSessions) => {
+		await totp.enable(access, userId, code, keepSessions);
+		return {
+			backup_codes: (await internalMfa.ensureBackupCodes(userId))?.backup_codes ?? null,
+			sessions_revoked: !keepSessions,
+		};
 	},
 
 	/**
@@ -139,9 +144,10 @@ const internalMfa = {
 	 * @param   {Access}  access
 	 * @param   {number}  userId
 	 * @param   {string}  token
+	 * @param   {boolean} [keepSessions]
 	 * @returns {Promise<{backup_codes: string[]}>}
 	 */
-	regenerateBackupCodes: async (access, userId, token) => {
+	regenerateBackupCodes: async (access, userId, token, keepSessions) => {
 		if (Number(userId) !== access.token.getUserId(0)) {
 			throw new errs.PermissionError("MFA can only be managed for your own account");
 		}
@@ -159,6 +165,9 @@ const internalMfa = {
 			.query()
 			.where("id", userId)
 			.patch({ npmplus_token_valid_after: Math.floor(Date.now() / 1000) });
+		if (!keepSessions) {
+			await sessionModel.query().where("user_id", userId).andWhereNot("id", access.token.getSessionId()).delete();
+		}
 		const plain = await backupCodes.create(userId);
 
 		await internalAuditLog.add(access, {
@@ -167,10 +176,11 @@ const internalMfa = {
 			meta: {
 				name: user.name,
 				backup_codes_regenerated: true,
+				sessions_revoked: !keepSessions,
 			},
 		});
 
-		return { backup_codes: plain };
+		return { backup_codes: plain, sessions_revoked: !keepSessions };
 	},
 };
 

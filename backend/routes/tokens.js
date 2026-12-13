@@ -32,7 +32,7 @@ router
 	 * for services like Job board and Worker.
 	 */
 	.get(validate, jwtdecode, async (_, res) => {
-		const data = await internalToken.getFreshToken(res.locals.access, false);
+		const data = await internalToken.getFreshToken(res.locals.access);
 
 		res.cookie("__Host-Http-token", data.token, {
 			signed: true,
@@ -114,6 +114,7 @@ router
 		const result = await internalToken.verifyTotp(
 			req.signedCookies?.["__Host-Http-challenge_token"],
 			res.locals.body.code,
+			{ ip: req.ip, user_agent: req.get("user-agent") ?? "" },
 		);
 		const { token, ...responseBody } = result;
 

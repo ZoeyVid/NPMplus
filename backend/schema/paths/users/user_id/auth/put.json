@@ -52,6 +52,12 @@
 							"minLength": 8,
 							"maxLength": 255,
 							"example": "mySuperN3wP@ssword!"
+						},
+						"keep_sessions": {
+							"type": "boolean",
+							"description": "Keep the existing sessions of the user, otherwise all other sessions get revoked",
+							"default": false,
+							"example": false
 						}
 					}
 				}

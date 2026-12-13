@@ -33,7 +33,7 @@ const removeCertificateFields = (obj) =>
 	Object.fromEntries(Object.entries(obj).filter(([key]) => !certificateFields.includes(key)));
 
 const jsonReplacer = (key, value) => {
-	if (["npmplus_revoked_sessions", "npmplus_token_valid_after"].includes(key)) return;
+	if (key === "npmplus_token_valid_after") return;
 	if (typeof value !== "string") return value;
 	if (key === "password") return "";
 	if (

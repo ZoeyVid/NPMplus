@@ -1,9 +1,9 @@
-import { IconDevicesX, IconLock, IconLogout, IconShieldLock, IconUser } from "@tabler/icons-react";
+import { IconDevices, IconDevicesX, IconLock, IconLogout, IconShieldLock, IconUser } from "@tabler/icons-react";
 import { LocalePicker, NavLink, ThemeSwitcher } from "src/components";
 import { useAuthState } from "src/context";
 import { useUser } from "src/hooks";
 import { intl, T } from "src/locale";
-import { showChangePasswordModal, showMfaModal, showUserModal } from "src/modals";
+import { showChangePasswordModal, showMfaModal, showSessionsModal, showUserModal } from "src/modals";
 import { showError } from "src/notifications";
 
 export function SiteHeader() {
@@ -115,6 +115,17 @@ export function SiteHeader() {
 								>
 									<IconShieldLock width={18} />
 									<T id="user.mfa" />
+								</a>
+								<a
+									href="?"
+									className="dropdown-item"
+									onClick={(e) => {
+										e.preventDefault();
+										showSessionsModal("me");
+									}}
+								>
+									<IconDevices width={18} />
+									<T id="user.sessions" />
 								</a>
 								<div className="dropdown-divider" />
 								<a

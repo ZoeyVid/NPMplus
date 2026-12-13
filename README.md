@@ -31,7 +31,7 @@ If you don't need the web GUI of NPMplus, you may also have a look at caddy: htt
 - opt-in logging
 - zstd and brotli compression in addition to gzip
 - Goaccess log analytics (/goaccess) and a Swagger UI (/swagger) for the api, both in the web UI
-- password/mfa reset (only sqlite): `docker exec -it npmplus password-reset.js USER_EMAIL [--disable-mfa]`, the new password is read from stdin
+- password/mfa reset (only sqlite): `docker exec -it npmplus password-reset.js USER_EMAIL [--disable-mfa] [--keep-sessions]`, the new password is read from stdin
 - alpine based, much smaller image
 - punycode domain support
 - option to replace custom certs

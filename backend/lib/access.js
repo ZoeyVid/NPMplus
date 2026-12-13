@@ -4,6 +4,8 @@
  * be "user" or "admin".
  */
 
+import now from "../models/now_helper.js";
+import sessionModel from "../models/session.js";
 import TokenModel from "../models/token.js";
 import userModel from "../models/user.js";
 import errs from "./error.js";
@@ -46,8 +48,11 @@ export default function (tokenString, client) {
 
 			if (user) {
 				if (
-					tokenData.iat <= user.npmplus_token_valid_after ||
-					user.npmplus_revoked_sessions.includes(Token.getSessionId())
+					!(await sessionModel
+						.query()
+						.findById(Token.getSessionId())
+						.where("user_id", user.id)
+						.andWhere("expires_on", ">", now()))
 				) {
 					throw new errs.PermissionError("Token has been revoked");
 				}

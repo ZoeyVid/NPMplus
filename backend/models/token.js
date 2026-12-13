@@ -30,7 +30,7 @@ export default () => {
 
 			const token = await new SignJWT(payload)
 				.setProtectedHeader({ alg: ALGO })
-				.setIssuedAt(payload.iat)
+				.setIssuedAt()
 				.setExpirationTime(expiresIn)
 				.sign(secretKey);
 			return { token, expires: new Date(decodeJwt(token).exp * 1000).toISOString() };

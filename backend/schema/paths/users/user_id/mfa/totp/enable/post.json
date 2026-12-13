@@ -34,6 +34,12 @@
 							"maxLength": 8,
 							"type": "string",
 							"example": "123456"
+						},
+						"keep_sessions": {
+							"type": "boolean",
+							"description": "Keep the other existing sessions of the user, otherwise they get revoked",
+							"default": false,
+							"example": false
 						}
 					},
 					"required": ["code"],
@@ -61,13 +67,14 @@
 									"A05E644F",
 									"A406D2E8",
 									"0AE3C522"
-								]
+								],
+								"sessions_revoked": true
 							}
 						}
 					},
 					"schema": {
 						"type": "object",
-						"required": ["backup_codes"],
+						"required": ["backup_codes", "sessions_revoked"],
 						"additionalProperties": false,
 						"properties": {
 							"backup_codes": {
@@ -87,6 +94,11 @@
 									"type": "string",
 									"example": "6CD7CB06"
 								}
+							},
+							"sessions_revoked": {
+								"description": "Whether the other sessions of the user were revoked",
+								"type": "boolean",
+								"example": true
 							}
 						}
 					}

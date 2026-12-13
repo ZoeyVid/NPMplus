@@ -2,7 +2,6 @@ import express from "express";
 import { rateLimit } from "express-rate-limit";
 import multer from "multer";
 import internalMfa from "../internal/mfa.js";
-import internalToken from "../internal/token.js";
 import internalTotp from "../internal/totp.js";
 import internalUser from "../internal/user.js";
 import Access from "../lib/access.js";
@@ -160,16 +159,6 @@ router
 			...res.locals.body,
 			id: Number(res.locals.params.user_id),
 		});
-		if (Number(res.locals.params.user_id) === res.locals.access.token.getUserId(0)) {
-			const data = await internalToken.getFreshToken(res.locals.access, true);
-			res.cookie("__Host-Http-token", data.token, {
-				signed: true,
-				httpOnly: true,
-				secure: true,
-				sameSite: "Strict",
-				expires: new Date(data.expires),
-			});
-		}
 		res.status(200).send(result);
 	});
 
@@ -258,15 +247,8 @@ router
 			res.locals.access,
 			Number(res.locals.params.user_id),
 			res.locals.body.code,
+			res.locals.body.keep_sessions,
 		);
-		const data = await internalToken.getFreshToken(res.locals.access, true);
-		res.cookie("__Host-Http-token", data.token, {
-			signed: true,
-			httpOnly: true,
-			secure: true,
-			sameSite: "Strict",
-			expires: new Date(data.expires),
-		});
 		res.status(200).send(result);
 	});
 
@@ -301,20 +283,23 @@ router
 			res.locals.access,
 			Number(res.locals.params.user_id),
 			res.locals.body.code,
+			res.locals.body.keep_sessions,
 		);
-		const data = await internalToken.getFreshToken(res.locals.access, true);
-		res.cookie("__Host-Http-token", data.token, {
-			signed: true,
-			httpOnly: true,
-			secure: true,
-			sameSite: "Strict",
-			expires: new Date(data.expires),
-		});
 		res.status(200).send(result);
 	});
 
 router
 	.route("/:user_id/sessions")
+
+	/**
+	 * GET /api/users/123/sessions
+	 *
+	 * List all active sessions of a user (self or admin)
+	 */
+	.get(jwtdecode, userIdFromMe, validate, async (_, res) => {
+		const sessions = await internalUser.getSessions(res.locals.access, Number(res.locals.params.user_id));
+		res.status(200).send(sessions);
+	})
 
 	/**
 	 * DELETE /api/users/123/sessions
@@ -335,6 +320,23 @@ router
 				maxAge: 60 * 60 * 1000,
 			});
 		}
+		res.status(200).send(true);
+	});
+
+router
+	.route("/:user_id/sessions/:session_id")
+
+	/**
+	 * DELETE /api/users/123/sessions/abc
+	 *
+	 * Revoke a single session of a user (self or admin)
+	 */
+	.delete(jwtdecode, userIdFromMe, validate, async (_, res) => {
+		await internalUser.deleteSession(
+			res.locals.access,
+			Number(res.locals.params.user_id),
+			res.locals.params.session_id,
+		);
 		res.status(200).send(true);
 	});
 
