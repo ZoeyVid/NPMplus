@@ -226,10 +226,7 @@ const internalNginx = {
 			// and access_list -> an object used in the config generation
 			// note the (s) in the former and lack thereof in the latter
 			host.access_list = internalProxyHostAccessList.buildAclFile(host.access_lists);
-		}
-		const hostHtpasswdFileName = internalProxyHostAccessList.getHostFileName(host);
-		if (hostHtpasswdFileName.length > 0) {
-			host.filename = hostHtpasswdFileName;
+			host.filename = `/data/access/host-${host.id}`;
 		}
 
 		host.upstreams = await internalNginx.renderUpstreams(host);
@@ -241,16 +238,13 @@ const internalNginx = {
 				}
 				if (location.npmplus_access_list_type === "global") {
 					location.access_list = host.access_list;
+					location.filename = host.filename;
 				} else if (location.npmplus_access_list_type === "custom") {
 					// note that there is access_lists -> an array in the correct order
 					// and access_list -> an object used in the config generation
 					// note the (s) in the former and lack thereof in the latter
 					location.access_list = internalProxyHostAccessList.buildAclFile(location.access_lists);
-				}
-
-				const htpasswdFileName = internalProxyHostAccessList.getLocationFileName(host, location);
-				if (htpasswdFileName.length > 0) {
-					location.filename = htpasswdFileName;
+					location.filename = `/data/access/host-${host.id}-location-${location.id}`;
 				}
 				if (location.enabled === false) continue;
 				if (location.path === "/.well-known/acme-challenge/" && ["", "^~"].includes(location.location_type)) {

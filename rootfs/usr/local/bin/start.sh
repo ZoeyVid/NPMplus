@@ -357,6 +357,7 @@ fi
 
 if [ "$REGENERATE_ALL" = "true" ]; then
     find /data/nginx -mindepth 2 -name "*.conf" -delete
+    find /data/access -type f -delete
 fi
 
 if [ "$LOGROTATE" = "true" ]; then

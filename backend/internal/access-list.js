@@ -1,7 +1,5 @@
-import { rm, writeFile } from "node:fs/promises";
 import bcrypt from "bcryptjs";
 import errs from "../lib/error.js";
-import { access as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
 import accessListAuthModel from "../models/access_list_auth.js";
 import accessListClientModel from "../models/access_list_client.js";
@@ -76,16 +74,12 @@ const internalAccessList = {
 			expand: ["items", "clients"],
 		});
 
-		try {
-			await internalAccessList.build(freshRow);
-		} finally {
-			// Add to audit log
-			await internalAuditLog.add(access, {
-				action: "created",
-				object_type: "access-list",
-				meta: freshRow,
-			});
-		}
+		// Add to audit log
+		await internalAuditLog.add(access, {
+			action: "created",
+			object_type: "access-list",
+			meta: freshRow,
+		});
 
 		return freshRow;
 	},
@@ -175,7 +169,6 @@ const internalAccessList = {
 		const savedRow = { ...freshRow, proxy_hosts: undefined };
 
 		try {
-			await internalAccessList.build(freshRow);
 			for (const host of freshRow.proxy_hosts) {
 				await internalNginx.configure(proxyHostModel, "proxy_host", host, { skipReload: true });
 			}
@@ -297,9 +290,6 @@ const internalAccessList = {
 			}
 
 			await internalNginx.reload();
-
-			// delete the htpasswd file
-			await rm(`/data/access/${row.id}`, { force: true });
 		} finally {
 			// 4. audit log
 			await internalAuditLog.add(access, {
@@ -367,37 +357,6 @@ const internalAccessList = {
 		}
 
 		return query.resultSize();
-	},
-
-	/**
-	 *
-	 * @param {*} htpasswdFile
-	 * @param {*} items
-	 */
-	writeData: async (htpasswdFile, items) => {
-		const validItems = (items ?? []).filter((item) => item.username?.length > 0 && item.password?.length > 0);
-		for (const item of validItems) logger.info(`Adding: ${item.username}`);
-		await writeFile(htpasswdFile, validItems.map((item) => `${item.username}:${item.password}\n`).join(""), {
-			encoding: "utf8",
-		});
-	},
-
-	/**
-	 * @param   {Object}  list
-	 * @param   {Integer} list.id
-	 * @param   {String}  list.name
-	 * @param   {Array}   list.items
-	 * @returns {Promise}
-	 */
-	build: async (list) => {
-		logger.info(`Building Access file #${list.id} for: ${list.name}`);
-
-		const htpasswdFile = `/data/access/${list.id}`;
-
-		await rm(htpasswdFile, { force: true });
-		await internalAccessList.writeData(htpasswdFile, list.items);
-
-		logger.success(`Built Access file #${list.id} for: ${list.name}`);
 	},
 };
 
