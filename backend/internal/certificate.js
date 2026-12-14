@@ -9,7 +9,7 @@ import { ZipArchive } from "archiver";
 import dnsPlugins from "../certbot/dns-plugins.json" with { type: "json" };
 import { installPlugin } from "../lib/certbot.js";
 import error from "../lib/error.js";
-import { hasDuplicateDomains, pickCertificateFields } from "../lib/helpers.js";
+import { certificateFields, hasDuplicateDomains } from "../lib/helpers.js";
 import utils from "../lib/utils.js";
 import apiValidator from "../lib/validator/api.js";
 import { ssl as logger } from "../logger.js";
@@ -19,7 +19,7 @@ import proxyHostModel from "../models/proxy_host.js";
 import redirectionHostModel from "../models/redirection_host.js";
 import streamModel from "../models/stream.js";
 import pjson from "../package.json" with { type: "json" };
-import { getValidationSchema } from "../schema/index.js";
+import { compiledSchema } from "../schema/index.js";
 import internalAuditLog from "./audit-log.js";
 import internalNginx from "./nginx.js";
 
@@ -125,7 +125,7 @@ const internalCertificate = {
 		access.can("certificates:manage");
 		data.owner_user_id = access.token.getUserId(1);
 
-		if (data.provider !== "letsencrypt" && Object.keys(pickCertificateFields(data)).length > 0) {
+		if (data.provider !== "letsencrypt" && certificateFields.some((key) => key in data)) {
 			throw new error.ValidationError("DNS challenge and reuse key require a Let's Encrypt certificate");
 		}
 
@@ -463,15 +463,17 @@ const internalCertificate = {
 	 * @param   {Array}    data.domain_names
 	 * @returns {Promise}
 	 */
-	createQuickCertificate: (access, data) =>
-		internalCertificate.create(
+	createQuickCertificate: (access, data) => {
+		const certificate = { provider: "letsencrypt", domain_names: data.domain_names };
+		for (const key of certificateFields) if (key in data) certificate[key] = data[key];
+		return internalCertificate.create(
 			access,
-			apiValidator(getValidationSchema("/nginx/certificates", "post"), {
-				provider: "letsencrypt",
-				domain_names: data.domain_names,
-				...pickCertificateFields(data),
-			}),
-		),
+			apiValidator(
+				compiledSchema.paths["/nginx/certificates"].post.requestBody.content["application/json"].schema,
+				certificate,
+			),
+		);
+	},
 
 	/**
 	 * Validates that the certs provided are good.

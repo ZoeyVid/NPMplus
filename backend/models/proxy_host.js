@@ -3,7 +3,7 @@
 
 import { Model } from "objection";
 import db from "../db.js";
-import { convertBoolFieldsToInt, convertIntFieldsToBool, removeCertificateFields } from "../lib/helpers.js";
+import { certificateFields, convertBoolFieldsToInt, convertIntFieldsToBool } from "../lib/helpers.js";
 import AccessList from "./access_list.js";
 import Certificate from "./certificate.js";
 import Location from "./location.js";
@@ -59,10 +59,8 @@ class ProxyHost extends Model {
 	}
 
 	$formatDatabaseJson(json) {
-		const { npmplus_access_list_ids, ...thisJson } = convertBoolFieldsToInt(
-			removeCertificateFields(json),
-			boolFields,
-		);
+		for (const key of certificateFields) delete json[key];
+		const { npmplus_access_list_ids, ...thisJson } = convertBoolFieldsToInt(json, boolFields);
 		return super.$formatDatabaseJson(thisJson);
 	}
 

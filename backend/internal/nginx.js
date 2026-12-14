@@ -116,7 +116,9 @@ const internalNginx = {
 				location.forward_upstream_name = `upstream_${host.id}_location_${idx}`;
 			}
 			if (["~", "~*"].includes(location.location_type)) {
-				location.path = utils.nginxQuote(`${location.location_type}${location.path}`);
+				location.path = JSON.stringify(
+					utils.assertNginxValue(`${location.location_type}${location.path}`, true),
+				);
 			} else if (["@", "=", "~", "~*", "^~", "$"].some((prefix) => location.path.startsWith(prefix))) {
 				throw new errs.ValidationError(`${JSON.stringify(location.path)} can not be used as a location path`);
 			} else {
@@ -215,7 +217,9 @@ const internalNginx = {
 		}
 
 		if (host.domain_names) {
-			host.server_names = host.domain_names.map((domain) => utils.nginxQuote(toAsciiDomain(domain)));
+			host.server_names = host.domain_names.map((domain) =>
+				JSON.stringify(utils.assertNginxValue(toAsciiDomain(domain), true)),
+			);
 		}
 		if (host.npmplus_access_list_type === "custom") {
 			// note that there is access_lists -> an array in the correct order

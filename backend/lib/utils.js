@@ -26,7 +26,6 @@ const execFile = async (cmd, args, silent) => {
 const controlCharPattern = /\p{Cc}/u;
 const tokenBreakPattern = /[\s;{\\]/u;
 const tokenStartPattern = /^[}#"']/u;
-const quoteEscapePattern = /["\\]/gu;
 
 const assertNginxValue = (value, quoted = false) => {
 	if (
@@ -37,8 +36,6 @@ const assertNginxValue = (value, quoted = false) => {
 	}
 	return value;
 };
-
-const nginxQuote = (value) => `"${assertNginxValue(value, true).replaceAll(quoteEscapePattern, "\\$&")}"`;
 
 const quotedPattern = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gu;
 const commentPattern = /(?:^|\s)#.*/u;
@@ -78,4 +75,4 @@ renderEngine.registerFilter("nginxAccessRule", {
 	},
 });
 
-export default { assertNginxValue, execFile, nginxQuote, reindent, renderEngine };
+export default { assertNginxValue, execFile, reindent, renderEngine };

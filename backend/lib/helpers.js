@@ -26,12 +26,6 @@ const certificateFields = [
 	"npmplus_propagation_seconds",
 ];
 
-const pickCertificateFields = (obj) =>
-	Object.fromEntries(Object.entries(obj).filter(([key]) => certificateFields.includes(key)));
-
-const removeCertificateFields = (obj) =>
-	Object.fromEntries(Object.entries(obj).filter(([key]) => !certificateFields.includes(key)));
-
 const jsonReplacer = (key, value) => {
 	if (key === "npmplus_token_valid_after") return;
 	if (typeof value !== "string") return value;
@@ -73,12 +67,11 @@ const hasDuplicateDomains = (domains) =>
 
 export {
 	castJsonIfNeed,
+	certificateFields,
 	convertBoolFieldsToInt,
 	convertIntFieldsToBool,
 	hasDuplicateDomains,
 	jsonReplacer,
-	pickCertificateFields,
 	readSecret,
-	removeCertificateFields,
 	toAsciiDomain,
 };
