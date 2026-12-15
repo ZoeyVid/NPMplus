@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { renewCertificate } from "src/api/backend";
-import { Button, CodeBlock, Loading } from "src/components";
+import { Alert, Button, CodeBlock, Loading } from "src/components";
 import { useCertificate } from "src/hooks";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";

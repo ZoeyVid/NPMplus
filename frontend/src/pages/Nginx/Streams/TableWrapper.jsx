@@ -1,8 +1,7 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import Alert from "react-bootstrap/Alert";
 import { deleteStream, toggleStream } from "src/api/backend";
-import { Button, HasPermission, LoadingPage } from "src/components";
+import { Alert, Button, HasPermission, LoadingPage } from "src/components";
 import { useStreams } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showStreamModal } from "src/modals";

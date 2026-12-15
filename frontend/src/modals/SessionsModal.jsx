@@ -1,8 +1,7 @@
 import { IconTrash } from "@tabler/icons-react";
-import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { deleteSession } from "src/api/backend";
-import { ActionButton, Button, Loading } from "src/components";
+import { ActionButton, Alert, Button, Loading } from "src/components";
 import { useSessions } from "src/hooks";
 import { formatDateTime, T } from "src/locale";
 import { showDeleteConfirmModal } from "src/modals/DeleteConfirmModal";

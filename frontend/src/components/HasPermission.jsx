@@ -1,5 +1,4 @@
-import Alert from "react-bootstrap/Alert";
-import { Loading, LoadingPage } from "src/components";
+import { Alert, Loading, LoadingPage } from "src/components";
 import { useUser } from "src/hooks";
 import { T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";

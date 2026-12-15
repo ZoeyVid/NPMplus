@@ -1,8 +1,7 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import Alert from "react-bootstrap/Alert";
 import { deleteCertificate, downloadCertificate } from "src/api/backend";
-import { HasPermission, LoadingPage, providerTranslations } from "src/components";
+import { Alert, HasPermission, LoadingPage, providerTranslations } from "src/components";
 import { useCertificates } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import {

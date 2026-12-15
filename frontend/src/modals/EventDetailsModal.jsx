@@ -1,7 +1,6 @@
-import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { decamelizeKeys } from "src/api/backend/caseConvert";
-import { Button, CodeBlock, EventFormatter, GravatarFormatter, Loading } from "src/components";
+import { Alert, Button, CodeBlock, EventFormatter, GravatarFormatter, Loading } from "src/components";
 import { useAuditLog } from "src/hooks";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";

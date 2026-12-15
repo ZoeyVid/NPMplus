@@ -1,5 +1,5 @@
 import { Field } from "formik";
-import { Alert } from "react-bootstrap";
+import { Alert } from "src/components";
 import { T } from "src/locale";
 
 export function KeepSessionsField() {
