@@ -1,8 +1,16 @@
 import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
-import Modal from "react-bootstrap/Modal";
-import { AccessClientFields, Alert, BasicAuthFields, Button, Loading, toClientRows, toItemRows } from "src/components";
+import {
+	AccessClientFields,
+	Alert,
+	BasicAuthFields,
+	Button,
+	Loading,
+	Modal,
+	toClientRows,
+	toItemRows,
+} from "src/components";
 import { useAccessList, useSetAccessList, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import EasyModal from "src/modules/easyModal";

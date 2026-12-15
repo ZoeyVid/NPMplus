@@ -1,9 +1,8 @@
 import cn from "clsx";
 import { Field, Form, Formik } from "formik";
 import { useState } from "react";
-import Modal from "react-bootstrap/Modal";
 import { setPermissions } from "src/api/backend";
-import { Alert, Button, Loading } from "src/components";
+import { Alert, Button, Loading, Modal } from "src/components";
 import { useUser } from "src/hooks";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";

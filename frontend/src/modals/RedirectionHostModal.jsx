@@ -1,7 +1,6 @@
 import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
-import Modal from "react-bootstrap/Modal";
 import {
 	Alert,
 	Button,
@@ -9,6 +8,7 @@ import {
 	DirectoryField,
 	DomainNamesField,
 	Loading,
+	Modal,
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,

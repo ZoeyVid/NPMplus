@@ -10,6 +10,7 @@ export * from "./HasPermission";
 export * from "./Loading";
 export * from "./LoadingPage";
 export * from "./LocalePicker";
+export * from "./Modal";
 export * from "./NavLink";
 export * from "./Page";
 export * from "./Popover";

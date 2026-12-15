@@ -1,8 +1,7 @@
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { Form, Formik } from "formik";
 import { useState } from "react";
-import Modal from "react-bootstrap/Modal";
-import { Alert, Button } from "src/components";
+import { Alert, Button, Modal } from "src/components";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
 

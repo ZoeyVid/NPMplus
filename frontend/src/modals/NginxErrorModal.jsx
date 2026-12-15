@@ -1,5 +1,4 @@
-import Modal from "react-bootstrap/Modal";
-import { Button, CodeBlock } from "src/components";
+import { Button, CodeBlock, Modal } from "src/components";
 import { T } from "src/locale";
 import EasyModal from "src/modules/easyModal";
 

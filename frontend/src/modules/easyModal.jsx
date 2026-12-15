@@ -1,7 +1,7 @@
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import { useEffect, useRef } from "react";
-import Modal from "react-bootstrap/Modal";
 import { Button } from "src/components/Button";
+import { Modal } from "src/components/Modal";
 import { T } from "src/locale";
 
 const DiscardChangesModal = NiceModal.create(() => {
@@ -12,14 +12,7 @@ const DiscardChangesModal = NiceModal.create(() => {
 	};
 
 	return (
-		<Modal
-			show={visible}
-			backdrop="static"
-			backdropClassName="d-none"
-			className="bg-black bg-opacity-25"
-			centered
-			onHide={() => close(false)}
-		>
+		<Modal show={visible} backdrop="static" centered onHide={() => close(false)}>
 			<Modal.Header closeButton>
 				<Modal.Title>
 					<T id="unsaved-changes" />

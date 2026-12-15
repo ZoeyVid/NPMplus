@@ -2,7 +2,6 @@ import { IconSettings } from "@tabler/icons-react";
 import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useMemo, useState } from "react";
-import Modal from "react-bootstrap/Modal";
 import {
 	AccessFields,
 	Alert,
@@ -13,6 +12,7 @@ import {
 	DomainNamesField,
 	Loading,
 	LocationsFields,
+	Modal,
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,

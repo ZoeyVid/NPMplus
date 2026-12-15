@@ -1,12 +1,12 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
-import Modal from "react-bootstrap/Modal";
 import {
 	Alert,
 	Button,
 	CodeBlock,
 	DirectoryField,
 	Loading,
+	Modal,
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,
