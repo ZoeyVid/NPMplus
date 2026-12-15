@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@apidevtools/json-schema-ref-parser':
-        specifier: 16.1.1
-        version: 16.1.1(@types/json-schema@7.0.15)
+        specifier: 16.1.3
+        version: 16.1.3(@types/json-schema@7.0.15)
       ajv:
         specifier: 8.20.0
         version: 8.20.0
@@ -211,7 +211,7 @@ importers:
         version: 6.3.1
       knex:
         specifier: 3.3.0
-        version: 3.3.0(mysql2@3.26.6(@types/node@26.6.12))(pg@8.23.1)
+        version: 3.3.0(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)
       liquidjs:
         specifier: 10.31.0
         version: 10.31.0
@@ -219,11 +219,11 @@ importers:
         specifier: 2.5.0
         version: 2.5.0
       mysql2:
-        specifier: 3.26.6
-        version: 3.26.6(@types/node@26.6.12)
+        specifier: 3.27.0
+        version: 3.27.0(@types/node@26.6.12)
       objection:
         specifier: 4.4.6
-        version: 4.4.6(knex@3.3.0(mysql2@3.26.6(@types/node@26.6.12))(pg@8.23.1))
+        version: 4.4.6(knex@3.3.0(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1))
       openid-client:
         specifier: 6.9.1
         version: 6.9.1
@@ -246,8 +246,8 @@ importers:
 
 packages:
 
-  '@apidevtools/json-schema-ref-parser@16.1.1':
-    resolution: {integrity: sha512-RY1qaEozeVToivXj1lBq6X5pdmPz7sRxxXL7QloUPeOUYALWSM18hf/sI6JqzVXGsCLrZPkGGK19oHKP6UPQJw==}
+  '@apidevtools/json-schema-ref-parser@16.1.3':
+    resolution: {integrity: sha512-Assoz4nT2KbRUeZKoeK0NE7bEO8TsuGoHvCAk7pogBvTAMAleg01kNCUuPLrW7W3vpL5rIDDdDAdVPnlMhzZeg==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@types/json-schema': ^7.0.15
@@ -836,8 +836,8 @@ packages:
     resolution: {integrity: sha512-BsqOzYGVq49JcW2IzoSAxeKYRevb+dGGPPWleOR8Lrlk4igwxu1/9pwSXlByhCb7MVZDrNJFC0IBP5/O5nLYRw==}
     engines: {node: '>= 10.16.0'}
 
-  mysql2@3.26.6:
-    resolution: {integrity: sha512-Yspjv8EiJ/L5e7F4I/bOGyMBr46WMRlEwouEBQPmZmGoYVwbAPLcgJC8ebULQ9kmTguLoB9YwKWGCTfJeDPg7g==}
+  mysql2@3.27.0:
+    resolution: {integrity: sha512-KpQtTHxL5zxnAgkxeTGxqD7IJozLIXleWLXw814ic07jY/+1N6r2CFjdvzdwGmN8hmKRbkFzWSPigEhpubliLw==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
@@ -1126,7 +1126,7 @@ packages:
 
 snapshots:
 
-  '@apidevtools/json-schema-ref-parser@16.1.1(@types/json-schema@7.0.15)':
+  '@apidevtools/json-schema-ref-parser@16.1.3(@types/json-schema@7.0.15)':
     dependencies:
       '@types/json-schema': 7.0.15
       js-yaml: 5.6.0
@@ -1137,7 +1137,7 @@ snapshots:
 
   '@apidevtools/swagger-parser@13.1.0(openapi-types@12.1.3)':
     dependencies:
-      '@apidevtools/json-schema-ref-parser': 16.1.1(@types/json-schema@7.0.15)
+      '@apidevtools/json-schema-ref-parser': 16.1.3(@types/json-schema@7.0.15)
       '@apidevtools/openapi-schemas': 2.1.0
       '@apidevtools/swagger-methods': 3.0.2
       '@types/json-schema': 7.0.15
@@ -1581,7 +1581,7 @@ snapshots:
 
   json-schema-traverse@1.0.0: {}
 
-  knex@3.3.0(mysql2@3.26.6(@types/node@26.6.12))(pg@8.23.1):
+  knex@3.3.0(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -1598,7 +1598,7 @@ snapshots:
       tarn: 3.1.2
       tildify: 2.0.0
     optionalDependencies:
-      mysql2: 3.26.6(@types/node@26.6.12)
+      mysql2: 3.27.0(@types/node@26.6.12)
       pg: 8.23.1
     transitivePeerDependencies:
       - supports-color
@@ -1651,7 +1651,7 @@ snapshots:
       busboy: 1.6.0
       type-is: 1.6.18
 
-  mysql2@3.26.6(@types/node@26.6.12):
+  mysql2@3.27.0(@types/node@26.6.12):
     dependencies:
       '@types/node': 26.6.12
       aws-ssl-profiles: 1.1.2
@@ -1671,11 +1671,11 @@ snapshots:
 
   object-inspect@1.14.0: {}
 
-  objection@4.4.6(knex@3.3.0(mysql2@3.26.6(@types/node@26.6.12))(pg@8.23.1)):
+  objection@4.4.6(knex@3.3.0(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)):
     dependencies:
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
-      knex: 3.3.0(mysql2@3.26.6(@types/node@26.6.12))(pg@8.23.1)
+      knex: 3.3.0(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)
 
   on-finished@2.4.2:
     dependencies:
