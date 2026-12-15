@@ -8,23 +8,22 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.29.0"
+			"version": "12.30.1"
 		}
 	},
 	"dependencies": {
 		"@ebay/nice-modal-react": "1.2.13",
-		"@tabler/core": "1.8.2",
-		"@tabler/icons-react": "3.58.0",
-		"@tanstack/react-query": "5.108.7",
+		"@tabler/core": "1.8.4",
+		"@tabler/icons-react": "3.60.0",
+		"@tanstack/react-query": "5.108.9",
 		"@tanstack/react-table": "9.3.1",
 		"clsx": "2.1.1",
 		"formik": "2.4.9",
 		"qrcode.react": "4.2.0",
 		"react": "19.3.1",
-		"react-bootstrap": "2.10.10",
 		"react-dom": "19.3.1",
-		"react-intl": "12.2.3",
-		"react-router": "8.5.4",
+		"react-intl": "12.2.4",
+		"react-router": "8.5.5",
 		"react-select": "5.10.2",
 		"react-toastify": "11.2.0",
 		"swagger-ui-react": "5.36.0"
@@ -32,6 +31,6 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
 		"@vitejs/plugin-react": "6.3.1",
-		"vite": "8.4.3"
+		"vite": "8.4.4"
 	}
 }
