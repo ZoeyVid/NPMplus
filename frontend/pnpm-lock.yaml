@@ -192,8 +192,8 @@ importers:
         specifier: 1.8.2
         version: 1.8.2
       '@tabler/icons-react':
-        specifier: 3.58.0
-        version: 3.58.0(react@19.3.1)
+        specifier: 3.59.0
+        version: 3.59.0(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -748,13 +748,13 @@ packages:
       vanilla-calendar-pro:
         optional: true
 
-  '@tabler/icons-react@3.58.0':
-    resolution: {integrity: sha512-D54BfBKZyOUNEdnJCohjpP9uxjsNiowTqNDc1u67rIzsYITVzjkU/hfW292TAPd3PFpdDq8QurhnWELAvI82KA==}
+  '@tabler/icons-react@3.59.0':
+    resolution: {integrity: sha512-k/S/Zg63ev0F4OjJba7GmwYizExSORBFmE/iMf5ZJeQa8EycCoMOBWNBL8uxVDqBm2jOTY4qniOoRswVN+Cllw==}
     peerDependencies:
       react: '>= 16'
 
-  '@tabler/icons@3.58.0':
-    resolution: {integrity: sha512-EWiT6i4Z5sowYbH843Utt7y3iu0MAwS/KCc0oD5GDh9febJ70BEIEd6SmVrW0GivTT/Zqwa7W2feXy9JDM5FLQ==}
+  '@tabler/icons@3.59.0':
+    resolution: {integrity: sha512-NKtHK6GgS2Q6ZwG7PuWyW4omrB57EgxfU202OM6SH6HYff176egrf9k990Q9Ccz7FODPfEMMaA+iPqN6jNiM+w==}
 
   '@tanstack/query-core@5.108.7':
     resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
@@ -2644,12 +2644,12 @@ snapshots:
     dependencies:
       '@popperjs/core': 2.11.8
 
-  '@tabler/icons-react@3.58.0(react@19.3.1)':
+  '@tabler/icons-react@3.59.0(react@19.3.1)':
     dependencies:
-      '@tabler/icons': 3.58.0
+      '@tabler/icons': 3.59.0
       react: 19.3.1
 
-  '@tabler/icons@3.58.0': {}
+  '@tabler/icons@3.59.0': {}
 
   '@tanstack/query-core@5.108.7': {}
 
