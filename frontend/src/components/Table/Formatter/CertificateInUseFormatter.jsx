@@ -1,6 +1,4 @@
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Popover from "react-bootstrap/Popover";
-import { TrueFalseFormatter } from "src/components";
+import { Popover, TrueFalseFormatter } from "src/components";
 import { T } from "src/locale";
 
 const getSection = (title, items) => {
@@ -50,28 +48,26 @@ export function CertificateInUseFormatter({ proxyHosts, redirectionHosts, deadHo
 	}
 
 	const popover = (
-		<Popover id="popover-basic">
-			<Popover.Body>
-				{isDefault && (
-					<div>
-						<strong>
-							<T id="settings.default-site" />
-						</strong>
-					</div>
-				)}
-				{getSection("proxy-hosts", proxyHosts)}
-				{getSection("redirection-hosts", redirectionHosts)}
-				{getSection("dead-hosts", deadHosts)}
-				{getSectionStream(streams)}
-			</Popover.Body>
-		</Popover>
+		<>
+			{isDefault && (
+				<div>
+					<strong>
+						<T id="settings.default-site" />
+					</strong>
+				</div>
+			)}
+			{getSection("proxy-hosts", proxyHosts)}
+			{getSection("redirection-hosts", redirectionHosts)}
+			{getSection("dead-hosts", deadHosts)}
+			{getSectionStream(streams)}
+		</>
 	);
 
 	return (
-		<OverlayTrigger placement="bottom" overlay={popover}>
+		<Popover placement="bottom" content={popover}>
 			<button type="button" className="p-0 border-0 bg-transparent">
 				<TrueFalseFormatter value trueLabel="certificate.in-use" />
 			</button>
-		</OverlayTrigger>
+		</Popover>
 	);
 }

@@ -1,6 +1,5 @@
 import cn from "clsx";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Popover from "react-bootstrap/Popover";
+import { Popover } from "src/components";
 import { T } from "src/locale";
 import { showNginxErrorModal } from "src/modals";
 
@@ -25,16 +24,7 @@ export function StatusFormatter({ enabled, nginxOnline, nginxErr }) {
 
 	if (enabled && !nginxOnline) {
 		return (
-			<OverlayTrigger
-				placement="top"
-				overlay={
-					<Popover>
-						<Popover.Body>
-							<T id="action.view-details" />
-						</Popover.Body>
-					</Popover>
-				}
-			>
+			<Popover placement="top" content={<T id="action.view-details" />}>
 				<button
 					type="button"
 					className="p-0 border-0 bg-transparent"
@@ -42,7 +32,7 @@ export function StatusFormatter({ enabled, nginxOnline, nginxErr }) {
 				>
 					{status}
 				</button>
-			</OverlayTrigger>
+			</Popover>
 		);
 	}
 

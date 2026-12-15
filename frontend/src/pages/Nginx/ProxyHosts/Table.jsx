@@ -124,7 +124,6 @@ export default function Table({
 				header: intl.formatMessage({ id: "column.access" }),
 				cell: (info) => (
 					<AccessListFormatter
-						proxyHostId={info.row.original.id}
 						locations={info.row.original.locations}
 						access={info.row.original.accessLists}
 						type={info.row.original.npmplusAccessListType}

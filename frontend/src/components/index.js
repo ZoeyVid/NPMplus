@@ -12,6 +12,7 @@ export * from "./LoadingPage";
 export * from "./LocalePicker";
 export * from "./NavLink";
 export * from "./Page";
+export * from "./Popover";
 export * from "./SiteContainer";
 export * from "./SiteFooter";
 export * from "./SiteHeader";

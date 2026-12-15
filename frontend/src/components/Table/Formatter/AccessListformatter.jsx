@@ -1,9 +1,8 @@
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Popover from "react-bootstrap/Popover";
+import { Popover } from "src/components";
 import { intl } from "src/locale";
 import { showAccessListModal } from "src/modals";
 
-export function AccessListFormatter({ proxyHostId, access, type, locations }) {
+export function AccessListFormatter({ access, type, locations }) {
 	const hasLocationAcls = locations.some((loc) => loc.accessLists.length > 0);
 
 	let triggerLabel =
@@ -14,15 +13,7 @@ export function AccessListFormatter({ proxyHostId, access, type, locations }) {
 	if (access.length === 1) {
 		triggerLabel = access[0].name;
 	}
-	const popover = (
-		<Popover id={`access-list-popover-${proxyHostId}`}>
-			<Popover.Body>
-				{access.map((acl) => (
-					<div key={acl.id}>{acl.name}</div>
-				))}
-			</Popover.Body>
-		</Popover>
-	);
+	const popover = access.map((acl) => <div key={acl.id}>{acl.name}</div>);
 
 	const label = hasLocationAcls ? <strong>{triggerLabel}</strong> : triggerLabel;
 
@@ -42,11 +33,11 @@ export function AccessListFormatter({ proxyHostId, access, type, locations }) {
 	}
 	if (access.length > 1) {
 		return (
-			<OverlayTrigger placement="bottom" overlay={popover}>
+			<Popover placement="bottom" content={popover}>
 				<button type="button" className="p-0 border-0 bg-transparent text-reset">
 					{label}
 				</button>
-			</OverlayTrigger>
+			</Popover>
 		);
 	}
 	return label;
