@@ -25,7 +25,6 @@ fi
 
 mkdir -p /tmp/npmhome \
          /tmp/goa \
-         /tmp/crontabs \
          /tmp/certbot-log \
          /tmp/certbot-work \
          /tmp/certbot-credentials

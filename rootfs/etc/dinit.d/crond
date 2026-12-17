@@ -1,5 +1,0 @@
-type = process
-command = crond -f -d 7 -c /tmp/crontabs
-term-signal = TERM
-restart = yes
-options = shares-console
