@@ -1,0 +1,5 @@
+type = process
+command = sh -c "while sleep ${ECH_ROTATION_INTERVAL}h; do cron-ech.sh; done"
+term-signal = TERM
+restart = yes
+options = shares-console
