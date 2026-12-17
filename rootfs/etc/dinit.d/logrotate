@@ -1,0 +1,5 @@
+type = process
+command = sh -c "while sleep 1h; do logrotate --state /data/nginx/logs/logrotate.state /etc/logrotate; done"
+term-signal = TERM
+restart = yes
+options = shares-console
