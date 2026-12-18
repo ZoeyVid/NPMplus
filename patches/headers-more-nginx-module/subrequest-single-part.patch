@@ -1,0 +1,20 @@
+Origin: own patch (NPMplus), adapted from https://github.com/openresty/lua-nginx-module/commit/583f0f44
+Author: Zoey <zoey@z0ey.de>
+
+diff --git a/src/ngx_http_headers_more_headers_in.c b/src/ngx_http_headers_more_headers_in.c
+index 3d799f3..22bb206 100644
+--- a/src/ngx_http_headers_more_headers_in.c
++++ b/src/ngx_http_headers_more_headers_in.c
+@@ -188,6 +188,12 @@ ngx_http_headers_more_exec_input_cmd(ngx_http_request_t *r,
+         return NGX_OK;
+     }
+ 
++    if (r->headers_in.headers.last
++        && r->headers_in.headers.part.next == NULL)
++    {
++        r->headers_in.headers.last = &r->headers_in.headers.part;
++    }
++
+     h = cmd->headers->elts;
+     for (i = 0; i < cmd->headers->nelts; i++) {
+
