@@ -4,6 +4,9 @@ import internalAuditLog from "./audit-log.js";
 import internalCertificate from "./certificate.js";
 import internalHost from "./host.js";
 import internalNginx from "./nginx.js";
+import { internalStreamUpstream } from "./upstream.js";
+
+const upstreamPattern = /^up_\d+$/u;
 
 const cleanStreamData = (data, existingData) => {
 	const combinedData = { ...existingData, ...data };
@@ -30,7 +33,12 @@ const cleanStreamData = (data, existingData) => {
 		combinedData.npmplus_mtls_verify_client_optional = false;
 	}
 
-	if (combinedData.forwarding_host.startsWith("cu_")) combinedData.forwarding_port = "";
+	if (combinedData.forwarding_host.startsWith("up_") && !upstreamPattern.test(combinedData.forwarding_host)) {
+		throw new errs.ValidationError(`${combinedData.forwarding_host} is not a valid upstream`);
+	}
+	if (combinedData.forwarding_host.startsWith("cu_") || combinedData.forwarding_host.startsWith("up_")) {
+		combinedData.forwarding_port = "";
+	}
 
 	return combinedData;
 };
@@ -57,6 +65,7 @@ const internalStream = {
 		access.can("streams:manage");
 		internalHost.checkCustomConfig(access, thisData);
 		internalHost.checkForwardTarget(access, thisData);
+		await internalStreamUpstream.validateReferences(access, [thisData.forwarding_host]);
 
 		thisData.owner_user_id = access.token.getUserId(1);
 
@@ -121,6 +130,11 @@ const internalStream = {
 		access.can("streams:manage");
 		internalHost.checkCustomConfig(access, thisData, existingRow);
 		internalHost.checkForwardTarget(access, thisData, existingRow);
+		await internalStreamUpstream.validateReferences(
+			access,
+			[thisData.forwarding_host],
+			[existingRow.forwarding_host],
+		);
 
 		if (createCertificate) {
 			const cert = await internalCertificate.createQuickCertificate(access, thisData);
