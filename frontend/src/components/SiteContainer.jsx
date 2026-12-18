@@ -15,6 +15,8 @@ const titles = {
 	"/nginx/redirection-hosts": "redirection-hosts",
 	"/nginx/dead-hosts": "dead-hosts",
 	"/nginx/streams": "streams",
+	"/nginx/proxy-upstreams": "proxy-upstreams",
+	"/nginx/stream-upstreams": "stream-upstreams",
 	"/swagger": "API",
 };
 

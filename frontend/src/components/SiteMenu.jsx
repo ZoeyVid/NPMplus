@@ -8,6 +8,7 @@ import {
 	IconExternalLink,
 	IconHistory,
 	IconLock,
+	IconServer2,
 	IconSettings,
 	IconShield,
 	IconUsers,
@@ -29,6 +30,13 @@ const menuGroups = [
 			permissionSection: "proxyHosts",
 			permission: "view",
 			items: [
+				{
+					to: "/nginx/proxy-upstreams",
+					icon: IconServer2,
+					label: "upstreams",
+					permissionSection: "npmplusProxyUpstreams",
+					permission: "view",
+				},
 				{
 					to: "/nginx/access-lists",
 					icon: IconLock,
@@ -58,6 +66,15 @@ const menuGroups = [
 			label: "streams",
 			permissionSection: "streams",
 			permission: "view",
+			items: [
+				{
+					to: "/nginx/stream-upstreams",
+					icon: IconServer2,
+					label: "upstreams",
+					permissionSection: "npmplusStreamUpstreams",
+					permission: "view",
+				},
+			],
 		},
 	],
 	[

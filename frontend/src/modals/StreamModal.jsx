@@ -10,6 +10,7 @@ import {
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,
+	UpstreamHostInput,
 } from "src/components";
 import { useDirectorySuggestions, useSetStream, useStream, useStreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
@@ -213,16 +214,19 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 																	>
 																		<T id="stream.forward-host" />
 																	</label>
-																	<input
+																	<UpstreamHostInput
+																		type="stream"
+																		field={field}
+																		setValue={(value) =>
+																			setFieldValue("forwardingHost", value)
+																		}
 																		id="forwardingHost"
-																		type="text"
 																		className={`form-control ${meta.touched && meta.error ? "is-invalid" : ""}`}
 																		required
 																		pattern="\S+"
 																		placeholder={intl.formatMessage({
 																			id: "stream.forward-host.placeholder",
 																		})}
-																		{...field}
 																	/>
 
 																	<ErrorMessage
@@ -254,9 +258,10 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 																			{ id: "example" },
 																			{ value: "8081" },
 																		)}
-																		disabled={values.forwardingHost.startsWith(
-																			"cu_",
-																		)}
+																		disabled={
+																			values.forwardingHost.startsWith("cu_") ||
+																			values.forwardingHost.startsWith("up_")
+																		}
 																		{...field}
 																	/>
 																</div>

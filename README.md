@@ -24,6 +24,7 @@ If you don't need the web GUI of NPMplus, you may also have a look at caddy: htt
 - mTLS with client certificates per host
 - more ways to serve a host: grpc, proxy protocol, loadbalancing over multiple upstreams, and serving files or php directly with fancyindex support
 - built-in auth_request support for the common auth providers, no advanced config needed
+- load balancing
 - OIDC login for the web UI
 - multiple access lists per host and per location
 - security headers always sent, fingerprinting headers stripped, based on the OWASP secure headers project

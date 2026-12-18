@@ -19,5 +19,7 @@ export * from "./useSessions";
 export * from "./useSetting";
 export * from "./useStream";
 export * from "./useStreams";
+export * from "./useUpstream";
+export * from "./useUpstreams";
 export * from "./useUser";
 export * from "./useUsers";

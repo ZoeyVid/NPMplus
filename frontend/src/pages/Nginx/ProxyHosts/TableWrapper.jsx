@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { deleteProxyHost, toggleProxyHost } from "src/api/backend";
 import { Alert, Button, HasPermission, LoadingPage } from "src/components";
-import { useProxyHosts } from "src/hooks";
+import { useProxyHosts, useUpstreams } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showProxyHostModal } from "src/modals";
 import { forwardSummary } from "src/modules/Forward";
@@ -18,11 +18,12 @@ export default function TableWrapper() {
 		"certificate",
 		"mtls_certificate",
 	]);
+	const { data: upstreams, isPending: upstreamsPending } = useUpstreams("proxy");
 
 	// this can happen if someone deletes the last item while searching
 	if (search !== "" && !data?.length) setSearch("");
 
-	if (isPending) {
+	if (isPending || upstreamsPending) {
 		return <LoadingPage />;
 	}
 
@@ -45,7 +46,7 @@ export default function TableWrapper() {
 			const directory = item.npmplusDirectory.toLowerCase();
 			return (
 				item.domainNames.some((domain) => domain.toLowerCase().includes(search)) ||
-				forwardSummary(item).toLowerCase().includes(search) ||
+				forwardSummary(item, upstreams).toLowerCase().includes(search) ||
 				directory.includes(search)
 			);
 		});
@@ -55,6 +56,7 @@ export default function TableWrapper() {
 	const groupingActive = displayedHosts.some((item) => item.npmplusDirectory);
 
 	const sharedTableProps = {
+		upstreams,
 		isFiltered: search,
 		isFetching,
 		sorting,
