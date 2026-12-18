@@ -67,6 +67,8 @@ const internalUser = {
 				streams: "hidden",
 				access_lists: "hidden",
 				certificates: "hidden",
+				npmplus_proxy_upstreams: "hidden",
+				npmplus_stream_upstreams: "hidden",
 			});
 
 			return insertedUser;
@@ -396,11 +398,19 @@ const internalUser = {
 			streams: "hidden",
 			access_lists: "hidden",
 			certificates: "hidden",
+			npmplus_proxy_upstreams: "hidden",
+			npmplus_stream_upstreams: "hidden",
 			...existing_auth,
 			...permissionData,
 		};
 		if (merged.proxy_hosts !== "hidden" && merged.access_lists === "hidden") {
 			throw new errs.ValidationError("Access lists can not be hidden while proxy hosts are visible");
+		}
+		if (merged.proxy_hosts !== "hidden" && merged.npmplus_proxy_upstreams === "hidden") {
+			throw new errs.ValidationError("Proxy upstreams can not be hidden while proxy hosts are visible");
+		}
+		if (merged.streams !== "hidden" && merged.npmplus_stream_upstreams === "hidden") {
+			throw new errs.ValidationError("Stream upstreams can not be hidden while streams are visible");
 		}
 		if (
 			merged.certificates === "hidden" &&
