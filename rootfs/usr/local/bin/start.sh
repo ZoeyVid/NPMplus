@@ -41,8 +41,10 @@ mkdir -vp /data/npmplus/avatar \
           /data/crowdsec \
           /data/nginx/redirection_host \
           /data/nginx/proxy_host \
+          /data/nginx/proxy_upstream \
           /data/nginx/dead_host \
           /data/nginx/stream \
+          /data/nginx/stream_upstream \
           /data/nginx/logs \
           /data/custom_nginx
 

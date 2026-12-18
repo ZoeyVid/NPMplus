@@ -7,6 +7,9 @@ import internalCertificate from "./certificate.js";
 import internalHost from "./host.js";
 import internalNginx from "./nginx.js";
 import internalProxyHostAccessList from "./proxy-host-access-list.js";
+import { internalProxyUpstream } from "./upstream.js";
+
+const upstreamPattern = /^up_\d+(?:\/|$)/u;
 
 const hasAuthRequestUpstreamConflict = (host) => {
 	const locations = (host.locations ?? []).filter(
@@ -65,7 +68,10 @@ const cleanForwardOptions = (item) => {
 			item.npmplus_upstream_compression = false;
 		} else {
 			item.npmplus_fancyindex = false;
-			if (item.forward_host.startsWith("cu_")) item.forward_port = null;
+			if (item.forward_host.startsWith("up_") && !upstreamPattern.test(item.forward_host)) {
+				throw new errs.ValidationError(`${item.forward_host} is not a valid upstream`);
+			}
+			if (item.forward_host.startsWith("cu_") || item.forward_host.startsWith("up_")) item.forward_port = null;
 		}
 	}
 	if (!item.npmplus_disable_crowdsec_appsec) item.npmplus_disable_proxy_request_buffering = false;
@@ -118,6 +124,15 @@ const internalProxyHost = {
 			throw new errs.ValidationError("Each auth request provider can only have one upstream");
 		}
 		await internalProxyHostAccessList.validateAccessLists(access, thisData);
+		await internalProxyUpstream.validateReferences(
+			access,
+			[thisData, ...(thisData.locations ?? [])].flatMap(
+				({ forward_scheme, forward_host, npmplus_auth_request_upstream }) => [
+					forward_scheme === "path" ? undefined : forward_host,
+					npmplus_auth_request_upstream,
+				],
+			),
+		);
 
 		if (createCertificate) {
 			thisData.certificate_id = (await internalCertificate.createQuickCertificate(access, thisData)).id;
@@ -217,6 +232,19 @@ const internalProxyHost = {
 			throw new errs.ValidationError("Each auth request provider can only have one upstream");
 		}
 		await internalProxyHostAccessList.validateAccessLists(access, thisData, existingRow);
+		await internalProxyUpstream.validateReferences(
+			access,
+			[thisData, ...(thisData.locations ?? [])].flatMap(
+				({ forward_scheme, forward_host, npmplus_auth_request_upstream }) => [
+					forward_scheme === "path" ? undefined : forward_host,
+					npmplus_auth_request_upstream,
+				],
+			),
+			[existingRow, ...existingRow.locations].flatMap(({ forward_host, npmplus_auth_request_upstream }) => [
+				forward_host,
+				npmplus_auth_request_upstream,
+			]),
+		);
 
 		if (createCertificate) {
 			const cert = await internalCertificate.createQuickCertificate(access, {
