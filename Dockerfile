@@ -73,6 +73,7 @@ RUN git-clone-commit.sh https://github.com/nginx/nginx "$NGINX_VER" /src/nginx &
     git-clone-commit.sh https://github.com/aperezdc/ngx-fancyindex "$NF_VER" /src/ngx-fancyindex && \
     git -C /src/ngx-fancyindex apply /src/patches/ngx-fancyindex/close-headerfooter-files.patch && \
     git-clone-commit.sh https://github.com/openresty/headers-more-nginx-module "$HMNM_VER" /src/headers-more-nginx-module && \
+    git -C /src/headers-more-nginx-module apply /src/patches/headers-more-nginx-module/subrequest-single-part.patch && \
     git-clone-commit.sh https://github.com/vision5/ngx_devel_kit "$NDK_VER" /src/ngx_devel_kit && \
     git-clone-commit.sh https://github.com/openresty/lua-nginx-module "$LNM_VER" /src/lua-nginx-module && \
     git -C /src/lua-nginx-module apply /src/patches/lua-nginx-module/aws-lc.patch && \
