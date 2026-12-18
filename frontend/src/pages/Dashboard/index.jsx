@@ -1,4 +1,12 @@
-import { IconArrowsCross, IconBolt, IconBoltOff, IconDisc, IconLock, IconShield } from "@tabler/icons-react";
+import {
+	IconArrowsCross,
+	IconBolt,
+	IconBoltOff,
+	IconDisc,
+	IconLock,
+	IconServer2,
+	IconShield,
+} from "@tabler/icons-react";
 import { useNavigate } from "react-router";
 import { HasPermission } from "src/components";
 import { useHostReport } from "src/hooks";
@@ -115,6 +123,62 @@ const Dashboard = () => {
 											</div>
 											<div className="col">
 												<T id="streams.count" data={{ count: hostReport?.stream }} />
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+						</HasPermission>
+						<HasPermission section="npmplusProxyUpstreams" permission="view" hideError>
+							<div className="col-sm-6 col-lg-4">
+								<a
+									href="/nginx/proxy-upstreams"
+									className="card card-sm card-link card-link-pop"
+									onClick={(e) => {
+										e.preventDefault();
+										void navigate("/nginx/proxy-upstreams");
+									}}
+								>
+									<div className="card-body">
+										<div className="row align-items-center">
+											<div className="col-auto">
+												<span className="bg-lime text-white avatar avatar-square">
+													<IconServer2 />
+												</span>
+											</div>
+											<div className="col">
+												<T
+													id="proxy-upstreams.count"
+													data={{ count: hostReport?.proxyUpstream }}
+												/>
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+						</HasPermission>
+						<HasPermission section="npmplusStreamUpstreams" permission="view" hideError>
+							<div className="col-sm-6 col-lg-4">
+								<a
+									href="/nginx/stream-upstreams"
+									className="card card-sm card-link card-link-pop"
+									onClick={(e) => {
+										e.preventDefault();
+										void navigate("/nginx/stream-upstreams");
+									}}
+								>
+									<div className="card-body">
+										<div className="row align-items-center">
+											<div className="col-auto">
+												<span className="bg-blue text-white avatar avatar-square">
+													<IconServer2 />
+												</span>
+											</div>
+											<div className="col">
+												<T
+													id="stream-upstreams.count"
+													data={{ count: hostReport?.streamUpstream }}
+												/>
 											</div>
 										</div>
 									</div>

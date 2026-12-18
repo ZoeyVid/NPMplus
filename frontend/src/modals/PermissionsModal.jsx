@@ -40,6 +40,12 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 		if (field.name === "proxyHosts" && perm !== "hidden" && form.values.accessLists === "hidden") {
 			form.setFieldValue("accessLists", "view");
 		}
+		if (field.name === "proxyHosts" && perm !== "hidden" && form.values.npmplusProxyUpstreams === "hidden") {
+			form.setFieldValue("npmplusProxyUpstreams", "view");
+		}
+		if (field.name === "streams" && perm !== "hidden" && form.values.npmplusStreamUpstreams === "hidden") {
+			form.setFieldValue("npmplusStreamUpstreams", "view");
+		}
 		// certs are required for proxy and redirection hosts, and streams
 		if (
 			["proxyHosts", "redirectionHosts", "deadHosts", "streams"].includes(field.name) &&
@@ -58,9 +64,10 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 		const isHidden = field.value === "hidden";
 
 		let hiddenDisabled = false;
-		if (field.name === "accessLists") {
+		if (["accessLists", "npmplusProxyUpstreams"].includes(field.name)) {
 			hiddenDisabled = form.values.proxyHosts !== "hidden";
 		}
+		if (field.name === "npmplusStreamUpstreams") hiddenDisabled = form.values.streams !== "hidden";
 		if (field.name === "certificates") {
 			hiddenDisabled =
 				form.values.proxyHosts !== "hidden" ||
@@ -144,6 +151,8 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 						proxyHosts: data.permissions?.proxyHosts ?? "hidden",
 						redirectionHosts: data.permissions?.redirectionHosts ?? "hidden",
 						streams: data.permissions?.streams ?? "hidden",
+						npmplusProxyUpstreams: data.permissions?.npmplusProxyUpstreams ?? "hidden",
+						npmplusStreamUpstreams: data.permissions?.npmplusStreamUpstreams ?? "hidden",
 					}}
 					onSubmit={onSubmit}
 				>
@@ -227,6 +236,22 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 										<T id="streams" />
 									</div>
 									<Field name="streams">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="proxy-upstreams" />
+									</div>
+									<Field name="npmplusProxyUpstreams">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="stream-upstreams" />
+									</div>
+									<Field name="npmplusStreamUpstreams">
 										{({ field, form }) => getPermissionButtons(field, form)}
 									</Field>
 								</div>
