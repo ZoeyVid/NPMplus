@@ -14,8 +14,8 @@ import cn from "clsx";
 import { Field, FieldArray, useFormikContext } from "formik";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { AccessFields, CodeBlock } from "src/components";
-import { useUser } from "src/hooks";
+import { AccessFields, CodeBlock, UpstreamHostInput } from "src/components";
+import { useUpstreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { forwardSummary } from "src/modules/Forward";
 import { isAdminTarget, validateAdminTarget, validateNumber, validateUpstreamUrl } from "src/modules/Validations";
@@ -54,6 +54,7 @@ const requestBufferingTitle = ({ npmplusDisableCrowdsecAppsec, forwardScheme }) 
 
 export function LocationsFields({ name = "locations", disabled, isClone }) {
 	const { data: currentUser } = useUser("me");
+	const { data: proxyUpstreams } = useUpstreams("proxy");
 	const { values: hostValues, initialValues, setFieldValue } = useFormikContext();
 	const values = hostValues[name];
 	const [advVisible, setAdvVisible] = useState([]);
@@ -161,7 +162,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 					<>
 						{header}
 						{!values.some((item) =>
-							`${item.locationType}${item.path} ${forwardSummary(item)}`
+							`${item.locationType}${item.path} ${forwardSummary(item, proxyUpstreams)}`
 								.toLowerCase()
 								.includes(filter.trim().toLowerCase()),
 						) && (
@@ -180,7 +181,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 								}}
 								className={cn(
 									"card card-active border-light-subtle mb-2",
-									!`${item.locationType}${item.path} ${forwardSummary(item)}`
+									!`${item.locationType}${item.path} ${forwardSummary(item, proxyUpstreams)}`
 										.toLowerCase()
 										.includes(filter.trim().toLowerCase()) && "d-none",
 								)}
@@ -209,7 +210,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 										)}
 										<span className="ms-2 fw-medium text-truncate">{`${item.locationType}${item.path}`}</span>
 										<span className="ms-2 text-secondary text-truncate">
-											{forwardSummary(item)}
+											{forwardSummary(item, proxyUpstreams)}
 										</span>
 										{item.npmplusLocationConfig?.trim() && (
 											<span
@@ -415,9 +416,15 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 												>
 													{({ field, meta }) => (
 														<>
-															<input
+															<UpstreamHostInput
+																type="proxy"
+																withPath
+																enabled={item.forwardScheme !== "path"}
+																field={field}
+																setValue={(value) =>
+																	setFieldValue(`${name}.${idx}.forwardHost`, value)
+																}
 																id={`forwardHost-${item.uiKey}`}
-																type="text"
 																className={`form-control ${meta.error ? "is-invalid" : ""}`}
 																required={item.forwardScheme !== "empty"}
 																pattern="(?=\S{0,255}$)[^\s\/]{0,253}(\/\S*)?"
@@ -429,7 +436,6 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 																	!currentUser?.npmplusIsAdmin &&
 																	item.forwardScheme === "path"
 																}
-																{...field}
 															/>
 															{meta.error && (
 																<div className="invalid-feedback">{meta.error}</div>
@@ -462,7 +468,8 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 																)}
 																disabled={
 																	item.forwardScheme === "path" ||
-																	item.forwardHost.startsWith("cu_")
+																	item.forwardHost.startsWith("cu_") ||
+																	item.forwardHost.startsWith("up_")
 																}
 																{...field}
 															/>
@@ -784,7 +791,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 																					id: "host.auth-request-upstream.placeholder",
 																				})}
 																				maxLength={255}
-																				pattern="^https?://(([^\s\/:]+|\[[a-fA-F0-9:]+\]):[0-9]+|cu_[^\s\/:]+)$"
+																				pattern="^https?://(([^\s\/:]+|\[[0-9a-fA-F:]+\]):[0-9]+|cu_[^\s\/:]+|up_[0-9]+)$"
 																				{...field}
 																				ref={(input) =>
 																					input?.setCustomValidity(

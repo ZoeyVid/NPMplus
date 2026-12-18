@@ -38,6 +38,7 @@ const features = tableFeatures({
 });
 
 export default function Table({
+	upstreams,
 	data,
 	isFetching,
 	onEdit,
@@ -83,11 +84,16 @@ export default function Table({
 				);
 			},
 		}),
-		columnHelper.accessor(forwardSummary, {
+		columnHelper.accessor((row) => (row.forwardScheme === "empty" ? "" : forwardSummary(row, upstreams)), {
 			id: "forwardHost",
 			header: intl.formatMessage({ id: "column.destination" }),
 			cell: (info) => {
-				if (info.row.original.forwardScheme === "path" || !info.getValue()) {
+				if (
+					info.row.original.forwardScheme === "path" ||
+					info.row.original.forwardHost.startsWith("cu_") ||
+					info.row.original.forwardHost.startsWith("up_") ||
+					!info.getValue()
+				) {
 					return info.getValue();
 				}
 				return (

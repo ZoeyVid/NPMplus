@@ -16,6 +16,7 @@ import {
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,
+	UpstreamHostInput,
 } from "src/components";
 import { useDirectorySuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
@@ -264,9 +265,15 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 																	<label className="form-label" htmlFor="forwardHost">
 																		<T id="proxy-host.forward-host-path" />
 																	</label>
-																	<input
+																	<UpstreamHostInput
+																		type="proxy"
+																		withPath
+																		enabled={form.values.forwardScheme !== "path"}
+																		field={field}
+																		setValue={(value) =>
+																			form.setFieldValue("forwardHost", value)
+																		}
 																		id="forwardHost"
-																		type="text"
 																		className={`form-control ${meta.touched && meta.error ? "is-invalid" : ""}`}
 																		placeholder="example.com"
 																		required={form.values.forwardScheme !== "empty"}
@@ -275,7 +282,6 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 																			!currentUser?.npmplusIsAdmin &&
 																			form.values.forwardScheme === "path"
 																		}
-																		{...field}
 																	/>
 																	<ErrorMessage
 																		name="forwardHost"
@@ -308,7 +314,8 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 																		)}
 																		disabled={
 																			form.values.forwardScheme === "path" ||
-																			form.values.forwardHost.startsWith("cu_")
+																			form.values.forwardHost.startsWith("cu_") ||
+																			form.values.forwardHost.startsWith("up_")
 																		}
 																		{...field}
 																	/>
@@ -668,7 +675,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 																							},
 																						)}
 																						maxLength={255}
-																						pattern="^https?://(([^\s\/:]+|\[[a-fA-F0-9:]+\]):[0-9]+|cu_[^\s\/:]+)$"
+																						pattern="^https?://(([^\s\/:]+|\[[0-9a-fA-F:]+\]):[0-9]+|cu_[^\s\/:]+|up_[0-9]+)$"
 																						{...field}
 																					/>
 

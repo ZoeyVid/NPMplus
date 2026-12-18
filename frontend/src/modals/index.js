@@ -16,4 +16,5 @@ export * from "./RenewCertificateModal";
 export * from "./SessionsModal";
 export * from "./SetPasswordModal";
 export * from "./StreamModal";
+export * from "./UpstreamModal";
 export * from "./UserModal";

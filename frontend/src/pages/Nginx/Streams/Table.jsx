@@ -37,6 +37,7 @@ const features = tableFeatures({
 });
 
 export default function Table({
+	upstreams,
 	data,
 	isFetching,
 	isFiltered,
@@ -84,7 +85,7 @@ export default function Table({
 				return value || <span className="text-secondary">—</span>;
 			},
 		}),
-		columnHelper.accessor(forwardingSummary, {
+		columnHelper.accessor((row) => forwardingSummary(row, upstreams), {
 			id: "destination",
 			header: intl.formatMessage({ id: "column.destination" }),
 			cell: (info) => info.getValue(),
