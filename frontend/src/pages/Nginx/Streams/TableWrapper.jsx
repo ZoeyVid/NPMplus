@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { deleteStream, toggleStream } from "src/api/backend";
 import { Alert, Button, HasPermission, LoadingPage } from "src/components";
-import { useStreams } from "src/hooks";
+import { useStreams, useUpstreams } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showStreamModal } from "src/modals";
 import { forwardingSummary } from "src/modules/Forward";
@@ -13,11 +13,12 @@ export default function TableWrapper() {
 	const [search, setSearch] = useState("");
 	const [sorting, setSorting] = useState([{ id: "enabled", desc: false }]);
 	const { isFetching, isPending, isError, error, data } = useStreams(["owner", "certificate", "mtls_certificate"]);
+	const { data: upstreams, isPending: upstreamsPending } = useUpstreams("stream");
 
 	// this can happen if someone deletes the last item while searching
 	if (search !== "" && !data?.length) setSearch("");
 
-	if (isPending) {
+	if (isPending || upstreamsPending) {
 		return <LoadingPage />;
 	}
 
@@ -40,7 +41,7 @@ export default function TableWrapper() {
 			const directory = item.npmplusDirectory.toLowerCase();
 			return (
 				`${item.incomingPort}`.includes(search) ||
-				forwardingSummary(item).toLowerCase().includes(search) ||
+				forwardingSummary(item, upstreams).toLowerCase().includes(search) ||
 				item.npmplusDescription?.toLowerCase().includes(search) ||
 				directory.includes(search)
 			);
@@ -51,6 +52,7 @@ export default function TableWrapper() {
 	const groupingActive = displayedStreams.some((item) => item.npmplusDirectory);
 
 	const sharedTableProps = {
+		upstreams,
 		isFiltered: search,
 		isFetching,
 		sorting,
@@ -66,7 +68,7 @@ export default function TableWrapper() {
 					showObjectSuccess("stream", "deleted");
 				},
 				children: <T id="object.delete.content" tData={{ object: "stream" }} />,
-				subject: stream ? `${stream.incomingPort} → ${forwardingSummary(stream)}` : null,
+				subject: stream ? `${stream.incomingPort} → ${forwardingSummary(stream, upstreams)}` : null,
 				details: stream?.npmplusDescription,
 			});
 		},

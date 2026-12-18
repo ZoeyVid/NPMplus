@@ -21,6 +21,7 @@ const ProxyHosts = lazy(() => import("src/pages/Nginx/ProxyHosts"));
 const RedirectionHosts = lazy(() => import("src/pages/Nginx/RedirectionHosts"));
 const DeadHosts = lazy(() => import("src/pages/Nginx/DeadHosts"));
 const Streams = lazy(() => import("src/pages/Nginx/Streams"));
+const Upstreams = lazy(() => import("src/pages/Nginx/Upstreams"));
 const Access = lazy(() => import("src/pages/Access"));
 const Certificates = lazy(() => import("src/pages/Certificates"));
 const Settings = lazy(() => import("src/pages/Settings"));
@@ -78,6 +79,8 @@ function Router() {
 							<Route path="/nginx/redirection-hosts" element={<RedirectionHosts />} />
 							<Route path="/nginx/dead-hosts" element={<DeadHosts />} />
 							<Route path="/nginx/streams" element={<Streams />} />
+							<Route path="/nginx/proxy-upstreams" element={<Upstreams key="proxy" type="proxy" />} />
+							<Route path="/nginx/stream-upstreams" element={<Upstreams key="stream" type="stream" />} />
 							<Route path="/nginx/access-lists" element={<Access />} />
 							<Route path="/nginx/certificates" element={<Certificates />} />
 							<Route path="/admin/settings/:tab?" element={<Settings />} />
