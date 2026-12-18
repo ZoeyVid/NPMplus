@@ -110,7 +110,7 @@ const internalNginx = {
 				location.forward_path = `/${split.join("/")}`;
 			}
 
-			if (location.forward_host?.startsWith("cu_")) {
+			if (location.forward_host?.startsWith("cu_") || location.forward_host?.startsWith("up_")) {
 				location.forward_upstream_name = location.forward_host;
 			} else {
 				location.forward_upstream_name = `upstream_${host.id}_location_${idx}`;
@@ -149,7 +149,7 @@ const internalNginx = {
 				host.forward_path = `/${split.join("/")}`;
 			}
 
-			if (host.forward_host?.startsWith("cu_")) {
+			if (host.forward_host?.startsWith("cu_") || host.forward_host?.startsWith("up_")) {
 				host.forward_upstream_name = host.forward_host;
 			} else {
 				host.forward_upstream_name = `upstream_${host.id}`;
@@ -176,7 +176,7 @@ const internalNginx = {
 				location.forward_path = `/${split.join("/")}`;
 			}
 
-			if (location.forward_host?.startsWith("cu_")) {
+			if (location.forward_host?.startsWith("cu_") || location.forward_host?.startsWith("up_")) {
 				location.forward_upstream_name = location.forward_host;
 			} else {
 				location.forward_upstream_name = `upstream_${host.id}_location_${idx}`;
