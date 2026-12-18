@@ -1409,6 +1409,293 @@
 					"$ref": "#/properties/mtls_update_rules"
 				}
 			]
+		},
+		"upstream_create_rules": {
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"method": {
+								"const": "hash"
+							}
+						},
+						"required": [
+							"method"
+						]
+					},
+					"then": {
+						"required": [
+							"hash_key"
+						],
+						"properties": {
+							"hash_key": {
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"sticky_cookie": {
+								"type": "boolean",
+								"const": true
+							}
+						},
+						"required": [
+							"sticky_cookie"
+						]
+					},
+					"then": {
+						"required": [
+							"sticky_cookie_name"
+						],
+						"properties": {
+							"sticky_cookie_name": {
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					},
+					"else": {
+						"properties": {
+							"servers": {
+								"items": {
+									"properties": {
+										"drain": {
+											"type": "boolean",
+											"const": false
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"method": {
+								"enum": [
+									"ip_hash",
+									"hash",
+									"random"
+								]
+							}
+						},
+						"required": [
+							"method"
+						]
+					},
+					"then": {
+						"properties": {
+							"servers": {
+								"items": {
+									"properties": {
+										"backup": {
+											"type": "boolean",
+											"const": false
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			]
+		},
+		"upstream_update_rules": {
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"method": {
+								"const": "hash"
+							}
+						},
+						"required": [
+							"method"
+						]
+					},
+					"then": {
+						"properties": {
+							"hash_key": {
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"sticky_cookie": {
+								"type": "boolean",
+								"const": true
+							}
+						},
+						"required": [
+							"sticky_cookie"
+						]
+					},
+					"then": {
+						"properties": {
+							"sticky_cookie_name": {
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"sticky_cookie": {
+								"type": "boolean",
+								"const": false
+							}
+						},
+						"required": [
+							"sticky_cookie"
+						]
+					},
+					"then": {
+						"properties": {
+							"servers": {
+								"items": {
+									"properties": {
+										"drain": {
+											"type": "boolean",
+											"const": false
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"method": {
+								"enum": [
+									"ip_hash",
+									"hash",
+									"random"
+								]
+							}
+						},
+						"required": [
+							"method"
+						]
+					},
+					"then": {
+						"properties": {
+							"servers": {
+								"items": {
+									"properties": {
+										"backup": {
+											"type": "boolean",
+											"const": false
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			]
+		},
+		"upstream_server_rules": {
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"drain": {
+								"type": "boolean",
+								"const": true
+							}
+						},
+						"required": [
+							"drain"
+						]
+					},
+					"then": {
+						"properties": {
+							"down": {
+								"type": "boolean",
+								"const": false
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"service": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						"required": [
+							"service"
+						]
+					},
+					"then": {
+						"properties": {
+							"host": {
+								"not": {
+									"pattern": "^(?:unix:|\\d{1,3}(?:\\.\\d{1,3}){3}$|\\[.+\\]$)"
+								}
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"anyOf": [
+							{
+								"properties": {
+									"service": {
+										"type": "string",
+										"minLength": 1
+									}
+								},
+								"required": [
+									"service"
+								]
+							},
+							{
+								"properties": {
+									"host": {
+										"pattern": "^unix:"
+									}
+								}
+							}
+						]
+					},
+					"then": {
+						"properties": {
+							"port": {
+								"const": null
+							}
+						}
+					},
+					"else": {
+						"required": [
+							"port"
+						],
+						"properties": {
+							"port": {
+								"not": {
+									"const": null
+								}
+							}
+						}
+					}
+				}
+			]
 		}
 	}
 }

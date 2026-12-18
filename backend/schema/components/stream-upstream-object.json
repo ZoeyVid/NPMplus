@@ -1,0 +1,184 @@
+{
+	"type": "object",
+	"description": "Stream Upstream object",
+	"required": [
+		"id",
+		"created_on",
+		"modified_on",
+		"owner_user_id",
+		"name",
+		"method",
+		"hash_key",
+		"hash_consistent",
+		"least_time_mode",
+		"least_time_inflight",
+		"random_two",
+		"nginx_online",
+		"nginx_err",
+		"npmplus_directory",
+		"stream_count",
+		"servers"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"id": {
+			"$ref": "../common.json#/properties/id"
+		},
+		"created_on": {
+			"$ref": "../common.json#/properties/created_on"
+		},
+		"modified_on": {
+			"$ref": "../common.json#/properties/modified_on"
+		},
+		"owner_user_id": {
+			"$ref": "../common.json#/properties/user_id"
+		},
+		"name": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 255,
+			"example": "My Upstream"
+		},
+		"method": {
+			"type": "string",
+			"enum": [
+				"round_robin",
+				"least_conn",
+				"hash",
+				"least_time",
+				"random"
+			],
+			"default": "round_robin",
+			"example": "least_conn"
+		},
+		"hash_key": {
+			"type": "string",
+			"maxLength": 255,
+			"default": "",
+			"example": "$remote_addr"
+		},
+		"hash_consistent": {
+			"type": "boolean",
+			"default": false,
+			"example": false
+		},
+		"least_time_mode": {
+			"type": "string",
+			"enum": [
+				"connect",
+				"first_byte",
+				"last_byte"
+			],
+			"default": "connect",
+			"example": "connect"
+		},
+		"least_time_inflight": {
+			"type": "boolean",
+			"default": false,
+			"example": false
+		},
+		"random_two": {
+			"type": "boolean",
+			"default": false,
+			"example": false
+		},
+		"nginx_online": {
+			"type": "boolean",
+			"default": false,
+			"example": true
+		},
+		"nginx_err": {
+			"type": "string",
+			"example": ""
+		},
+		"npmplus_directory": {
+			"$ref": "../common.json#/properties/npmplus_directory"
+		},
+		"stream_count": {
+			"type": "integer",
+			"minimum": 0,
+			"example": 1
+		},
+		"servers": {
+			"type": "array",
+			"minItems": 1,
+			"contains": {
+				"properties": {
+					"backup": {
+						"type": "boolean",
+						"const": false
+					}
+				}
+			},
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"host"
+				],
+				"allOf": [
+					{
+						"$ref": "../common.json#/properties/upstream_server_rules"
+					}
+				],
+				"properties": {
+					"host": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 255,
+						"pattern": "^(unix:/[^\\s;{}$\"'\\\\]+|\\[[0-9a-fA-F:.]+\\]|[^\\s/:\\[\\];{}$\"'\\\\#]+)$",
+						"example": "127.0.0.1"
+					},
+					"port": {
+						"type": ["integer", "null"],
+						"minimum": 1,
+						"maximum": 65535,
+						"default": null,
+						"example": 8080
+					},
+					"service": {
+						"type": "string",
+						"maxLength": 255,
+						"pattern": "^[A-Za-z0-9._-]*$",
+						"default": "",
+						"example": ""
+					},
+					"weight": {
+						"type": ["integer", "null"],
+						"minimum": 1,
+						"maximum": 2147483647,
+						"default": null,
+						"example": null
+					},
+					"max_fails": {
+						"type": ["integer", "null"],
+						"minimum": 0,
+						"maximum": 2147483647,
+						"default": null,
+						"example": null
+					},
+					"fail_timeout": {
+						"type": ["integer", "null"],
+						"minimum": 0,
+						"maximum": 2147483647,
+						"default": null,
+						"example": null
+					},
+					"backup": {
+						"type": "boolean",
+						"default": false,
+						"example": false
+					},
+					"down": {
+						"type": "boolean",
+						"default": false,
+						"example": false
+					}
+				}
+			}
+		},
+		"owner": {
+			"$ref": "./user-object.json"
+		}
+	}
+}

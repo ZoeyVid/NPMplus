@@ -20,6 +20,8 @@
 								"proxy": 20,
 								"redirection": 1,
 								"stream": 0,
+								"proxy_upstream": 2,
+								"stream_upstream": 1,
 								"dead": 1,
 								"access_list": 2,
 								"certificate": 15
@@ -44,6 +46,16 @@
 								"type": "integer",
 								"description": "Streams Count",
 								"example": 0
+							},
+							"proxy_upstream": {
+								"type": "integer",
+								"description": "Proxy Upstreams Count",
+								"example": 2
+							},
+							"stream_upstream": {
+								"type": "integer",
+								"description": "Stream Upstreams Count",
+								"example": 1
 							},
 							"dead": {
 								"type": "integer",
