@@ -1,0 +1,7 @@
+{
+	"type": "array",
+	"description": "Stream Upstreams list",
+	"items": {
+		"$ref": "./stream-upstream-object.json"
+	}
+}

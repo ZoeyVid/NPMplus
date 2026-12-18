@@ -51,12 +51,20 @@
 			"description": "Endpoints related to Proxy Hosts"
 		},
 		{
+			"name": "proxy-upstreams",
+			"description": "Endpoints related to Proxy Upstreams"
+		},
+		{
 			"name": "redirection-hosts",
 			"description": "Endpoints related to Redirection Hosts"
 		},
 		{
 			"name": "streams",
 			"description": "Endpoints related to Streams"
+		},
+		{
+			"name": "stream-upstreams",
+			"description": "Endpoints related to Stream Upstreams"
 		},
 		{
 			"name": "reports",
@@ -217,6 +225,25 @@
 				"$ref": "./paths/nginx/proxy-hosts/host_id/disable/post.json"
 			}
 		},
+		"/nginx/proxy-upstreams": {
+			"get": {
+				"$ref": "./paths/nginx/proxy-upstreams/get.json"
+			},
+			"post": {
+				"$ref": "./paths/nginx/proxy-upstreams/post.json"
+			}
+		},
+		"/nginx/proxy-upstreams/{upstream_id}": {
+			"get": {
+				"$ref": "./paths/nginx/proxy-upstreams/upstream_id/get.json"
+			},
+			"put": {
+				"$ref": "./paths/nginx/proxy-upstreams/upstream_id/put.json"
+			},
+			"delete": {
+				"$ref": "./paths/nginx/proxy-upstreams/upstream_id/delete.json"
+			}
+		},
 		"/nginx/redirection-hosts": {
 			"get": {
 				"$ref": "./paths/nginx/redirection-hosts/get.json"
@@ -302,6 +329,25 @@
 		"/nginx/streams/{stream_id}/disable": {
 			"post": {
 				"$ref": "./paths/nginx/streams/stream_id/disable/post.json"
+			}
+		},
+		"/nginx/stream-upstreams": {
+			"get": {
+				"$ref": "./paths/nginx/stream-upstreams/get.json"
+			},
+			"post": {
+				"$ref": "./paths/nginx/stream-upstreams/post.json"
+			}
+		},
+		"/nginx/stream-upstreams/{upstream_id}": {
+			"get": {
+				"$ref": "./paths/nginx/stream-upstreams/upstream_id/get.json"
+			},
+			"put": {
+				"$ref": "./paths/nginx/stream-upstreams/upstream_id/put.json"
+			},
+			"delete": {
+				"$ref": "./paths/nginx/stream-upstreams/upstream_id/delete.json"
 			}
 		},
 		"/reports/hosts": {

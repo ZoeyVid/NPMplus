@@ -1,0 +1,7 @@
+{
+	"type": "array",
+	"description": "Proxy Upstreams list",
+	"items": {
+		"$ref": "./proxy-upstream-object.json"
+	}
+}
