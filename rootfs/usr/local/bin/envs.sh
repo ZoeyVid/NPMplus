@@ -631,10 +631,7 @@ if ! echo "$ECH_ROTATION_INTERVAL" | grep -q "^[0-9]\+$" || [ "$ECH_ROTATION_INT
     sleep inf
 fi
 
-if [ -z "$COOKIE_SECRET$COOKIE_SECRET_FILE" ]; then
-    COOKIE_SECRET="$(openssl rand -hex 32)"
-    export COOKIE_SECRET
-elif [ "$(printf '%s' "${COOKIE_SECRET:-$(cat "$COOKIE_SECRET_FILE")}" | wc -c)" -lt 64 ]; then
+if [ -n "$COOKIE_SECRET$COOKIE_SECRET_FILE" ] && [ "$(printf '%s' "${COOKIE_SECRET:-$(cat "$COOKIE_SECRET_FILE")}" | wc -c)" -lt 64 ]; then
     echo "COOKIE_SECRET/COOKIE_SECRET_FILE is shorter than 64 characters and might be weak, generate one with: openssl rand -hex 32"
 fi
 
