@@ -24,6 +24,7 @@ export function Popover({ placement, content, children }) {
 								modifiers: [
 									{ name: "offset", options: { offset: [0, 8] } },
 									{ name: "arrow", options: { element: ".popover-arrow" } },
+									{ name: "preventOverflow", options: { boundary: document.body, padding: 5 } },
 								],
 							});
 							return () => instance.destroy();

@@ -682,7 +682,7 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 																					<ErrorMessage
 																						name="npmplusAuthRequestUpstream"
 																						component="div"
-																						className="invalid-feedback"
+																						className="invalid-feedback w-0 min-w-100"
 																					/>
 																				</>
 																			)}

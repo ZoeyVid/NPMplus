@@ -22,7 +22,7 @@ function Modal({ show, onHide, backdrop, size, scrollable, centered, children })
 	return (
 		<dialog
 			ref={ref}
-			className={cn("modal p-0 m-0 border-0 bg-transparent mw-100 mh-100 text-reset", open && "d-block")}
+			className={cn("modal p-0 m-0 border-0 bg-transparent mw-100 mh-100 text-reset", show && "d-block")}
 			tabIndex={-1}
 			onKeyDown={(e) => {
 				if (e.key !== "Escape" || e.defaultPrevented) return;
