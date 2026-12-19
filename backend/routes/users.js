@@ -32,7 +32,13 @@ const limiter = rateLimit({
 	skipSuccessfulRequests: true,
 });
 
-router.use(limiter);
+const noCustomExpiry = (_, res, next) => {
+	if (res.locals.access.token.hasCustomExpiry()) {
+		throw new errs.PermissionError("Tokens with a custom expiry can not change users");
+	}
+	next();
+};
+
 router.param("user_id", idParam);
 
 /**
@@ -56,7 +62,7 @@ router
 	 *
 	 * Create a new User
 	 */
-	.post(jwtdecode, validate, async (_, res) => {
+	.post(limiter, jwtdecode, noCustomExpiry, validate, async (_, res) => {
 		const user = await internalUser.create(res.locals.access, res.locals.body);
 		res.status(201).send(user);
 	});
@@ -122,7 +128,7 @@ router
 	 *
 	 * Update and existing user
 	 */
-	.put(jwtdecode, userIdFromMe, validate, async (_, res) => {
+	.put(limiter, jwtdecode, noCustomExpiry, userIdFromMe, validate, async (_, res) => {
 		const result = await internalUser.update(res.locals.access, {
 			...res.locals.body,
 			id: Number(res.locals.params.user_id),
@@ -155,11 +161,8 @@ router
 	 *
 	 * Update password for a user
 	 */
-	.put(jwtdecode, userIdFromMe, validate, async (_, res) => {
+	.put(limiter, jwtdecode, noCustomExpiry, userIdFromMe, validate, async (_, res) => {
 		if (Number(res.locals.params.user_id) === res.locals.access.token.getUserId(0)) {
-			if (res.locals.access.token.hasCustomExpiry()) {
-				throw new errs.PermissionError("Tokens with a custom expiry can not change credentials");
-			}
 			const data = await internalToken.getFreshToken(res.locals.access);
 			res.cookie("__Host-Http-token", data.token, {
 				signed: true,
@@ -189,7 +192,7 @@ router
 	 *
 	 * Set some or all permissions for a user
 	 */
-	.put(jwtdecode, userIdFromMe, validate, async (_, res) => {
+	.put(limiter, jwtdecode, noCustomExpiry, userIdFromMe, validate, async (_, res) => {
 		const result = await internalUser.setPermissions(res.locals.access, {
 			...res.locals.body,
 			id: Number(res.locals.params.user_id),
@@ -238,7 +241,7 @@ router
 	 *
 	 * Start TOTP setup, returns QR code URL
 	 */
-	.post(jwtdecode, userIdFromMe, validate, async (_, res) => {
+	.post(limiter, jwtdecode, noCustomExpiry, userIdFromMe, validate, async (_, res) => {
 		const result = await internalTotp.startSetup(res.locals.access, Number(res.locals.params.user_id));
 		res.status(200).send(result);
 	});
@@ -256,10 +259,7 @@ router
 	 *
 	 * Verify code and enable TOTP
 	 */
-	.post(jwtdecode, userIdFromMe, validate, async (_, res) => {
-		if (res.locals.access.token.hasCustomExpiry()) {
-			throw new errs.PermissionError("Tokens with a custom expiry can not change credentials");
-		}
+	.post(limiter, jwtdecode, noCustomExpiry, userIdFromMe, validate, async (_, res) => {
 		const data = await internalToken.getFreshToken(res.locals.access);
 		res.cookie("__Host-Http-token", data.token, {
 			signed: true,
@@ -285,7 +285,7 @@ router
 	 *
 	 * Disable TOTP for a user
 	 */
-	.post(jwtdecode, userIdFromMe, validate, async (_, res) => {
+	.post(limiter, jwtdecode, noCustomExpiry, userIdFromMe, validate, async (_, res) => {
 		await internalMfa.disableTotp(res.locals.access, Number(res.locals.params.user_id), res.locals.body.code);
 		res.status(200).send(true);
 	});
@@ -303,10 +303,7 @@ router
 	 *
 	 * Regenerate backup codes
 	 */
-	.post(jwtdecode, userIdFromMe, validate, async (_, res) => {
-		if (res.locals.access.token.hasCustomExpiry()) {
-			throw new errs.PermissionError("Tokens with a custom expiry can not change credentials");
-		}
+	.post(limiter, jwtdecode, noCustomExpiry, userIdFromMe, validate, async (_, res) => {
 		const data = await internalToken.getFreshToken(res.locals.access);
 		res.cookie("__Host-Http-token", data.token, {
 			signed: true,
@@ -390,7 +387,9 @@ router
 	 * Upload a custom avatar
 	 */
 	.post(
+		limiter,
 		jwtdecode,
+		noCustomExpiry,
 		userIdFromMe,
 		validate,
 		multer({ storage: multer.memoryStorage(), limits: { fileSize: 1024 * 1024 } }).single("avatar"),
