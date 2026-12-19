@@ -375,7 +375,8 @@ if [ "$LOGROTATE" = "true" ]; then
 
     touch /data/nginx/logs/access.log \
           /data/nginx/logs/stream.log \
-          /data/nginx/logs/error.log
+          /data/nginx/logs/error.log \
+          /data/nginx/logs/failed-logins.log
 
     if [ ! -L /data/nginx/access.log ]; then rm -f /data/nginx/access.log; ln -rs /data/nginx/logs/access.log /data/nginx/access.log; fi
     if [ ! -L /data/nginx/stream.log ]; then rm -f /data/nginx/stream.log; ln -rs /data/nginx/logs/stream.log /data/nginx/stream.log; fi

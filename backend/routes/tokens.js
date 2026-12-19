@@ -1,15 +1,30 @@
+import { appendFile } from "node:fs/promises";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import internalToken from "../internal/token.js";
 import errs from "../lib/error.js";
 import jwtdecode from "../lib/express/jwt-decode.js";
 import validate from "../lib/express/validate.js";
+import { access as logger } from "../logger.js";
 
 const router = express.Router({
 	caseSensitive: true,
 	strict: true,
 	mergeParams: true,
 });
+
+const logFailedLogin = async (req) => {
+	if (process.env.LOGROTATE === "true") {
+		try {
+			await appendFile(
+				"/data/nginx/logs/failed-logins.log",
+				`${JSON.stringify({ time: new Date().toISOString(), ip: req.ip })}\n`,
+			);
+		} catch (err) {
+			logger.error(`Failed to write failed-logins.log: ${err}`);
+		}
+	}
+};
 
 const limiter = rateLimit({
 	windowMs: 5 * 60 * 1000,
@@ -19,6 +34,10 @@ const limiter = rateLimit({
 	legacyHeaders: false,
 	ipv6Subnet: 48,
 	skipSuccessfulRequests: true,
+	handler: async (req, res, _, options) => {
+		await logFailedLogin(req);
+		res.status(options.statusCode).send(options.message);
+	},
 });
 
 router
@@ -133,5 +152,12 @@ router
 
 		res.status(200).send(responseBody);
 	});
+
+router.use(async (err, req, _, next) => {
+	if (req.method === "POST" && (err instanceof errs.PermissionError || err instanceof errs.AuthError)) {
+		await logFailedLogin(req);
+	}
+	next(err);
+});
 
 export default router;
