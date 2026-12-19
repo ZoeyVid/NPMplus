@@ -1,4 +1,5 @@
 import { execFile as nodeExecFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { Liquid } from "liquidjs";
 import { global as logger } from "../logger.js";
@@ -35,6 +36,21 @@ const assertNginxValue = (value, quoted = false) => {
 		throw new errs.ValidationError(`${JSON.stringify(value)} can not be used in the nginx config`);
 	}
 	return value;
+};
+
+const kernelPageSizePattern = /^KernelPageSize:\s+(?<size>\d+) kB$/mu;
+const ipPattern = /^(?:(?:[0-9]{1,3}\.){3}[0-9]{1,3}|\[[0-9a-fA-F:]+\])$/u;
+
+let pageSize;
+
+const getZoneSize = async (servers) => {
+	pageSize ??= Number(kernelPageSizePattern.exec(await readFile("/proc/self/smaps", "utf8")).groups.size) * 1024;
+	const bytes = servers.reduce((sum, server) => {
+		if (server.service) return sum + 1048576;
+		if (!server.host.startsWith("unix:") && !ipPattern.test(server.host)) return sum + 131072;
+		return sum + 1024;
+	}, 7 * pageSize);
+	return 2 ** Math.ceil(Math.log2(Math.max(8 * pageSize, bytes))) / 1024;
 };
 
 const quotedPattern = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gu;
@@ -75,4 +91,4 @@ renderEngine.registerFilter("nginxAccessRule", {
 	},
 });
 
-export default { assertNginxValue, execFile, reindent, renderEngine };
+export default { assertNginxValue, execFile, getZoneSize, reindent, renderEngine };

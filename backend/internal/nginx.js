@@ -153,6 +153,7 @@ const internalNginx = {
 				host.forward_upstream_name = host.forward_host;
 			} else {
 				host.forward_upstream_name = `upstream_${host.id}`;
+				host.zone_size = await utils.getZoneSize([{ host: host.forward_host }]);
 				renderedUpstreams += await utils.renderEngine.renderFile("_upstream.conf", host);
 			}
 		}
@@ -180,6 +181,7 @@ const internalNginx = {
 				location.forward_upstream_name = location.forward_host;
 			} else {
 				location.forward_upstream_name = `upstream_${host.id}_location_${idx}`;
+				location.zone_size = await utils.getZoneSize([{ host: location.forward_host }]);
 				renderedUpstreams += await utils.renderEngine.renderFile("_upstream.conf", location);
 			}
 		}
@@ -229,7 +231,8 @@ const internalNginx = {
 			host.filename = `/data/access/host-${host.id}`;
 		}
 
-		host.upstreams = await internalNginx.renderUpstreams(host);
+		if (host_type === "proxy_host") host.upstreams = await internalNginx.renderUpstreams(host);
+		if (host.forwarding_host) host.zone_size = await utils.getZoneSize([{ host: host.forwarding_host }]);
 
 		if (host.locations) {
 			for (const location of host.locations) {
@@ -284,6 +287,13 @@ const internalNginx = {
 				}
 
 				host[`auth_request_${provider}_upstream_resolved`] = effectiveUpstream;
+
+				const upstream = effectiveUpstream || process.env[`AUTH_REQUEST_${provider.toUpperCase()}_UPSTREAM`];
+				if (upstream) {
+					host[`auth_request_${provider}_zone_size`] = await utils.getZoneSize([
+						{ host: new URL(upstream).hostname },
+					]);
+				}
 			}
 		}
 

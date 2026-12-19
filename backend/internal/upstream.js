@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import db from "../db.js";
 import errs from "../lib/error.js";
 import utils from "../lib/utils.js";
@@ -15,9 +15,6 @@ import internalNginx from "./nginx.js";
 const referencePattern = /^(?:https?:\/\/)?up_(?<id>\d+)(?:\/|$)/u;
 const ipPattern = /^(?:(?:[0-9]{1,3}\.){3}[0-9]{1,3}|\[[0-9a-fA-F:]+\])$/u;
 const authRequestEnvPattern = /^AUTH_REQUEST_\w+_UPSTREAM$/u;
-const kernelPageSizePattern = /^KernelPageSize:\s+(?<size>\d+) kB$/mu;
-
-let pageSize;
 
 const checkUpstreamData = (access, data, existingData = {}) => {
 	const combinedData = { method: "round_robin", ...existingData, ...data };
@@ -346,21 +343,13 @@ const createInternalUpstream = ({
 		configure: async (row, { skipReload = false, trx } = {}) => {
 			let status = {};
 
-			pageSize ??=
-				Number(kernelPageSizePattern.exec(await readFile("/proc/self/smaps", "utf8")).groups.size) * 1024;
-			const bytes = row.servers.reduce((sum, server) => {
-				if (server.service) return sum + 1048576;
-				if (!server.host.startsWith("unix:") && !ipPattern.test(server.host)) return sum + 131072;
-				return sum + 1024;
-			}, 7 * pageSize);
-
 			await internalNginx.deleteConfig(`${type}_upstream`, row);
 
 			try {
 				const config = await utils.renderEngine.renderFile("upstream.conf", {
 					...row,
 					type,
-					zone_size: 2 ** Math.ceil(Math.log2(Math.max(8 * pageSize, bytes))) / 1024,
+					zone_size: await utils.getZoneSize(row.servers),
 					hash_key: JSON.stringify(utils.assertNginxValue(row.hash_key, true)),
 					servers: row.servers.map((server) => ({
 						...server,
