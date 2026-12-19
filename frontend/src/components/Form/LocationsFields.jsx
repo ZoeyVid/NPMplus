@@ -800,7 +800,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 																				}
 																			/>
 																			{meta.touched && meta.error && (
-																				<div className="invalid-feedback">
+																				<div className="invalid-feedback w-0 min-w-100">
 																					{meta.error}
 																				</div>
 																			)}
@@ -808,7 +808,7 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 																	)}
 																</Field>
 																{authRequestUpstreamErrors[idx] && (
-																	<div className="invalid-feedback d-block">
+																	<div className="invalid-feedback d-block w-0 min-w-100">
 																		{authRequestUpstreamErrors[idx]}
 																	</div>
 																)}
