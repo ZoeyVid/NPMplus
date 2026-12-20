@@ -16,11 +16,11 @@ import {
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,
+	showModal,
 	UpstreamHostInput,
 } from "src/components";
 import { useDirectorySuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateNumber, validateUpstreamUrl } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
@@ -32,7 +32,7 @@ const requestBufferingTitle = ({ npmplusDisableCrowdsecAppsec, forwardScheme }) 
 	return null;
 };
 
-const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, formRef }) => {
+const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useProxyHost(id);
 	const { data: allProxyHosts } = useProxyHosts();
 	const suggestions = useDirectorySuggestions(allProxyHosts);
@@ -129,11 +129,9 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 	};
 
 	return (
-		<Modal show={visible} backdrop={canManage ? "static" : true} onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object: "proxy-host" }} />
-				</Modal.Title>
+		<Modal backdrop={canManage && "static"}>
+			<Modal.Header>
+				<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object: "proxy-host" }} />
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -145,10 +143,12 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 				<Formik innerRef={formRef} initialValues={initialValues} onSubmit={onSubmit}>
 					{({ values }) => (
 						<Form onInvalid={showTabOfInvalid}>
-							<Modal.Body className="p-0">
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body p-0">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 								<div className="card m-0 border-0">
 									<div className="card-header">
 										<ul className="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
@@ -755,8 +755,8 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 										</div>
 									</div>
 								</div>
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id={canManage ? "cancel" : "action.close"} />
 								</Button>
@@ -765,17 +765,17 @@ const ProxyHostModal = EasyModal.create(({ id, isClone, visible, remove, close, 
 										<T id="save" />
 									</Button>
 								)}
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 const showProxyHostModal = (id, isClone) => {
-	EasyModal.show(ProxyHostModal, { id, isClone });
+	showModal(ProxyHostModal, { id, isClone });
 };
 
 export { showProxyHostModal };

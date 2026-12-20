@@ -3,17 +3,16 @@ import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
 import { createCertificate, deleteCertificate, uploadCertificate, validateCertificate } from "src/api/backend";
-import { Alert, Button, Modal } from "src/components";
+import { Alert, Button, Modal, showModal } from "src/components";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 const showCustomCertificateModal = (cert, provider) => {
-	EasyModal.show(CustomCertificateModal, { cert, provider });
+	showModal(CustomCertificateModal, { cert, provider });
 };
 
-const CustomCertificateModal = EasyModal.create(({ visible, remove, close, formRef, cert, provider = "other" }) => {
+const CustomCertificateModal = ({ remove, close, formRef, cert, provider = "other" }) => {
 	const [errorMsg, setErrorMsg] = useState(null);
 	const isEdit = Boolean(cert);
 	const isMtls = (cert?.provider ?? provider) === "mtls";
@@ -61,7 +60,7 @@ const CustomCertificateModal = EasyModal.create(({ visible, remove, close, formR
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={close}>
+		<Modal backdrop="static">
 			<Formik
 				innerRef={formRef}
 				initialValues={{
@@ -74,18 +73,15 @@ const CustomCertificateModal = EasyModal.create(({ visible, remove, close, formR
 			>
 				{() => (
 					<Form>
-						<Modal.Header closeButton>
-							<Modal.Title>
-								<T
-									id={isEdit ? "object.edit" : "object.add"}
-									tData={{ object: "certificates.custom" }}
-								/>
-							</Modal.Title>
+						<Modal.Header>
+							<T id={isEdit ? "object.edit" : "object.add"} tData={{ object: "certificates.custom" }} />
 						</Modal.Header>
-						<Modal.Body className="p-0">
-							<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-								{errorMsg}
-							</Alert>
+						<div className="modal-body p-0">
+							{errorMsg && (
+								<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+									{errorMsg}
+								</Alert>
+							)}
 							<div className="card m-0 border-0">
 								<div className="card-body">
 									<p className="text-warning">
@@ -167,20 +163,20 @@ const CustomCertificateModal = EasyModal.create(({ visible, remove, close, formR
 									)}
 								</div>
 							</div>
-						</Modal.Body>
-						<Modal.Footer>
+						</div>
+						<div className="modal-footer">
 							<Button onClick={close}>
 								<T id="cancel" />
 							</Button>
 							<Button type="submit" color="pink" className="ms-auto">
 								<T id="save" />
 							</Button>
-						</Modal.Footer>
+						</div>
 					</Form>
 				)}
 			</Formik>
 		</Modal>
 	);
-});
+};
 
 export { showCustomCertificateModal };

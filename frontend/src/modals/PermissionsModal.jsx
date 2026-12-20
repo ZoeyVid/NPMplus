@@ -2,17 +2,16 @@ import cn from "clsx";
 import { Field, Form, Formik } from "formik";
 import { useState } from "react";
 import { setPermissions } from "src/api/backend";
-import { Alert, Button, Loading, Modal } from "src/components";
+import { Alert, Button, Loading, Modal, showModal } from "src/components";
 import { useUser } from "src/hooks";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { showObjectSuccess } from "src/notifications";
 
 const showPermissionsModal = (id, name) => {
-	EasyModal.show(PermissionsModal, { id, name });
+	showModal(PermissionsModal, { id, name });
 };
 
-const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, formRef }) => {
+const PermissionsModal = ({ id, name, remove, close, formRef }) => {
 	const [errorMsg, setErrorMsg] = useState(null);
 	const { data, isPending, error } = useUser(id);
 
@@ -128,11 +127,9 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id="user.set-permissions" data={{ name }} />
-				</Modal.Title>
+		<Modal backdrop="static">
+			<Modal.Header>
+				<T id="user.set-permissions" data={{ name }} />
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -158,10 +155,12 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 				>
 					{() => (
 						<Form>
-							<Modal.Body>
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 								<div className="mb-3">
 									<div className="form-label">
 										<T id="permissions.visibility.title" />
@@ -271,21 +270,21 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 										{({ field, form }) => getPermissionButtons(field, form)}
 									</Field>
 								</div>
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id="cancel" />
 								</Button>
 								<Button type="submit" className="ms-auto btn-orange">
 									<T id="save" />
 								</Button>
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showPermissionsModal };

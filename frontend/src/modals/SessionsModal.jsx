@@ -1,27 +1,24 @@
 import { IconTrash } from "@tabler/icons-react";
 import { deleteSession } from "src/api/backend";
-import { ActionButton, Alert, Button, Loading, Modal } from "src/components";
+import { ActionButton, Alert, Button, Loading, Modal, showModal } from "src/components";
 import { useSessions } from "src/hooks";
 import { formatDateTime, T } from "src/locale";
 import { showDeleteConfirmModal } from "src/modals/DeleteConfirmModal";
-import EasyModal from "src/modules/easyModal";
 import { showObjectSuccess } from "src/notifications";
 
 const showSessionsModal = (id) => {
-	EasyModal.show(SessionsModal, { id });
+	showModal(SessionsModal, { id });
 };
 
-const SessionsModal = EasyModal.create(({ id, visible, remove }) => {
+const SessionsModal = ({ id, close }) => {
 	const { data, isPending, error } = useSessions(id);
 
 	return (
-		<Modal show={visible} onHide={remove} size="lg" scrollable>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id="user.sessions" />
-				</Modal.Title>
+		<Modal size="lg" scrollable>
+			<Modal.Header>
+				<T id="user.sessions" />
 			</Modal.Header>
-			<Modal.Body>
+			<div className="modal-body">
 				{error && <Alert variant="danger">{error.message}</Alert>}
 				{isPending && <Loading noLogo />}
 				{data?.length === 0 && (
@@ -65,7 +62,7 @@ const SessionsModal = EasyModal.create(({ id, visible, remove }) => {
 												label="session.revoke"
 												onClick={() => {
 													showDeleteConfirmModal({
-														stacked: true,
+														centered: true,
 														tTitle: "session.revoke",
 														children: <T id="session.revoke.content" />,
 														subject: session.userAgent,
@@ -96,14 +93,14 @@ const SessionsModal = EasyModal.create(({ id, visible, remove }) => {
 						))}
 					</div>
 				)}
-			</Modal.Body>
-			<Modal.Footer>
-				<Button onClick={remove}>
+			</div>
+			<div className="modal-footer">
+				<Button onClick={close}>
 					<T id="action.close" />
 				</Button>
-			</Modal.Footer>
+			</div>
 		</Modal>
 	);
-});
+};
 
 export { showSessionsModal };

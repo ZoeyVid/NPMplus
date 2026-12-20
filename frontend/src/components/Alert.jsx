@@ -1,11 +1,10 @@
 import cn from "clsx";
 
-export function Alert({ variant, show = true, dismissible, onClose, className, children }) {
-	if (!show) return null;
+export function Alert({ variant, onClose, className, children }) {
 	return (
-		<div className={cn("alert", `alert-${variant}`, dismissible && "alert-dismissible", className)}>
+		<div className={cn("alert", `alert-${variant}`, onClose && "alert-dismissible", className)}>
 			{children}
-			{dismissible && <button type="button" className="btn-close" onClick={onClose} />}
+			{onClose && <button type="button" className="btn-close" onClick={onClose} />}
 		</div>
 	);
 }

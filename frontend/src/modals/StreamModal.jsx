@@ -10,17 +10,17 @@ import {
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,
+	showModal,
 	UpstreamHostInput,
 } from "src/components";
 import { useDirectorySuggestions, useSetStream, useStream, useStreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 const showStreamModal = (id, isClone) => {
-	EasyModal.show(StreamModal, { id, isClone });
+	showModal(StreamModal, { id, isClone });
 };
 
 const udpOnlyValues = ({
@@ -39,7 +39,7 @@ const udpOnlyValues = ({
 	npmplusMtlsVerifyClientOptional: false,
 });
 
-const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, formRef }) => {
+const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useStream(id);
 	const { data: allStreams } = useStreams();
 	const suggestions = useDirectorySuggestions(allStreams);
@@ -74,11 +74,9 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 	};
 
 	return (
-		<Modal show={visible} backdrop={canManage ? "static" : true} onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object: "stream" }} />
-				</Modal.Title>
+		<Modal backdrop={canManage && "static"}>
+			<Modal.Header>
+				<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object: "stream" }} />
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -109,10 +107,12 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 				>
 					{({ values, setFieldValue, setValues }) => (
 						<Form onInvalid={showTabOfInvalid}>
-							<Modal.Body className="p-0">
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body p-0">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 
 								<div className="card m-0 border-0">
 									<div className="card-header">
@@ -452,8 +452,8 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 										</fieldset>
 									</div>
 								</div>
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id={canManage ? "cancel" : "action.close"} />
 								</Button>
@@ -462,13 +462,13 @@ const StreamModal = EasyModal.create(({ id, isClone, visible, remove, close, for
 										<T id="save" />
 									</Button>
 								)}
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showStreamModal };

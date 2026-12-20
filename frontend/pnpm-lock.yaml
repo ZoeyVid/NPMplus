@@ -185,9 +185,6 @@ importers:
 
   .:
     dependencies:
-      '@ebay/nice-modal-react':
-        specifier: 1.2.13
-        version: 1.2.13(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tabler/core':
         specifier: 1.8.4
         version: 1.8.4
@@ -360,12 +357,6 @@ packages:
     engines: {node: '>=14.21.3'}
     cpu: [x64]
     os: [win32]
-
-  '@ebay/nice-modal-react@1.2.13':
-    resolution: {integrity: sha512-jx8xIWe/Up4tpNuM02M+rbnLoxdngTGk3Y8LjJsLGXXcSoKd/+eZStZcAlIO/jwxyz/bhPZnpqPJZWAmhOofuA==}
-    peerDependencies:
-      react: '>16.8.0'
-      react-dom: '>16.8.0'
 
   '@emotion/babel-plugin@11.13.5':
     resolution: {integrity: sha512-pxHCpT2ex+0q+HH91/zsdHkw/lXd468DIN2zvfvLtPKLLMo6gQj7oLObq8PhkrxOZb/gGCq03S3Z7PDhS8pduQ==}
@@ -1810,11 +1801,6 @@ snapshots:
 
   '@biomejs/cli-win32-x64@2.6.11':
     optional: true
-
-  '@ebay/nice-modal-react@1.2.13(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   '@emotion/babel-plugin@11.13.5':
     dependencies:

@@ -2,17 +2,16 @@ import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
 import { updateAuth } from "src/api/backend";
-import { Alert, Button, KeepSessionsField, Modal } from "src/components";
+import { Alert, Button, KeepSessionsField, Modal, showModal } from "src/components";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 const showSetPasswordModal = (id) => {
-	EasyModal.show(SetPasswordModal, { id });
+	showModal(SetPasswordModal, { id });
 };
 
-const SetPasswordModal = EasyModal.create(({ id, visible, remove, close, formRef }) => {
+const SetPasswordModal = ({ id, remove, close, formRef }) => {
 	const [error, setError] = useState(null);
 	const [showPassword, setShowPassword] = useState(false);
 
@@ -28,7 +27,7 @@ const SetPasswordModal = EasyModal.create(({ id, visible, remove, close, formRef
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={close}>
+		<Modal backdrop="static">
 			<Formik
 				innerRef={formRef}
 				initialValues={{
@@ -39,15 +38,15 @@ const SetPasswordModal = EasyModal.create(({ id, visible, remove, close, formRef
 			>
 				{() => (
 					<Form>
-						<Modal.Header closeButton>
-							<Modal.Title>
-								<T id="user.set-password" />
-							</Modal.Title>
+						<Modal.Header>
+							<T id="user.set-password" />
 						</Modal.Header>
-						<Modal.Body>
-							<Alert variant="danger" show={error} onClose={() => setError(null)} dismissible>
-								{error}
-							</Alert>
+						<div className="modal-body">
+							{error && (
+								<Alert variant="danger" onClose={() => setError(null)}>
+									{error}
+								</Alert>
+							)}
 							<KeepSessionsField />
 							<div className="mb-3">
 								<Field name="new" validate={(value) => validateString(value, 8, 255, false)}>
@@ -88,20 +87,20 @@ const SetPasswordModal = EasyModal.create(({ id, visible, remove, close, formRef
 								</Field>
 								<ErrorMessage name="new" component="div" className="invalid-feedback d-block" />
 							</div>
-						</Modal.Body>
-						<Modal.Footer>
+						</div>
+						<div className="modal-footer">
 							<Button onClick={close}>
 								<T id="cancel" />
 							</Button>
 							<Button type="submit" actionType="primary" className="ms-auto">
 								<T id="save" />
 							</Button>
-						</Modal.Footer>
+						</div>
 					</Form>
 				)}
 			</Formik>
 		</Modal>
 	);
-});
+};
 
 export { showSetPasswordModal };

@@ -34,9 +34,7 @@ export default function DefaultSite() {
 		return (
 			<div className="card-body">
 				<div className="mb-3">
-					<Alert variant="danger" show>
-						{error.message}
-					</Alert>
+					<Alert variant="danger">{error.message}</Alert>
 				</div>
 			</div>
 		);
@@ -65,9 +63,11 @@ export default function DefaultSite() {
 			{({ values }) => (
 				<Form>
 					<div className="card-body">
-						<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-							{errorMsg}
-						</Alert>
+						{errorMsg && (
+							<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+								{errorMsg}
+							</Alert>
+						)}
 						<Field name="value">
 							{({ field, form }) => (
 								<div className="mb-3">

@@ -2,10 +2,9 @@ import { IconArrowDown, IconArrowUp, IconX } from "@tabler/icons-react";
 import cn from "clsx";
 import { ErrorMessage, Field, FieldArray, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert, Button, CodeBlock, DirectoryField, Loading, Modal } from "src/components";
+import { Alert, Button, CodeBlock, DirectoryField, Loading, Modal, showModal } from "src/components";
 import { useDirectorySuggestions, useSetUpstream, useUpstream, useUpstreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
@@ -23,10 +22,10 @@ const blankServer = {
 };
 
 const showUpstreamModal = (type, id, isClone) => {
-	EasyModal.show(UpstreamModal, { type, id, isClone });
+	showModal(UpstreamModal, { type, id, isClone });
 };
 
-const UpstreamModal = EasyModal.create(({ type, id, isClone, visible, remove, close, formRef }) => {
+const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useUpstream(type, id);
 	const { data: allUpstreams } = useUpstreams(type);
 	const suggestions = useDirectorySuggestions(allUpstreams);
@@ -76,11 +75,9 @@ const UpstreamModal = EasyModal.create(({ type, id, isClone, visible, remove, cl
 	};
 
 	return (
-		<Modal show={visible} size="lg" backdrop={canManage ? "static" : true} onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object }} />
-				</Modal.Title>
+		<Modal size="lg" backdrop={canManage && "static"}>
+			<Modal.Header>
+				<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object }} />
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -132,10 +129,12 @@ const UpstreamModal = EasyModal.create(({ type, id, isClone, visible, remove, cl
 				>
 					{({ values }) => (
 						<Form onInvalid={showTabOfInvalid}>
-							<Modal.Body className="p-0">
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body p-0">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 
 								<div className="card m-0 border-0">
 									<div className="card-header">
@@ -850,8 +849,8 @@ const UpstreamModal = EasyModal.create(({ type, id, isClone, visible, remove, cl
 										</fieldset>
 									</div>
 								</div>
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id={canManage ? "cancel" : "action.close"} />
 								</Button>
@@ -860,13 +859,13 @@ const UpstreamModal = EasyModal.create(({ type, id, isClone, visible, remove, cl
 										<T id="save" />
 									</Button>
 								)}
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showUpstreamModal };

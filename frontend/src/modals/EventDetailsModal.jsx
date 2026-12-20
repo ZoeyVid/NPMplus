@@ -1,24 +1,21 @@
 import { decamelizeKeys } from "src/api/backend/caseConvert";
-import { Alert, Button, CodeBlock, EventFormatter, GravatarFormatter, Loading, Modal } from "src/components";
+import { Alert, Button, CodeBlock, EventFormatter, GravatarFormatter, Loading, Modal, showModal } from "src/components";
 import { useAuditLog } from "src/hooks";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 
 const showEventDetailsModal = (id) => {
-	EasyModal.show(EventDetailsModal, { id });
+	showModal(EventDetailsModal, { id });
 };
 
-const EventDetailsModal = EasyModal.create(({ id, visible, remove }) => {
+const EventDetailsModal = ({ id, close }) => {
 	const { data, isPending, error } = useAuditLog(id);
 
 	return (
-		<Modal show={visible} onHide={remove}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id="action.view-details" />
-				</Modal.Title>
+		<Modal>
+			<Modal.Header>
+				<T id="action.view-details" />
 			</Modal.Header>
-			<Modal.Body>
+			<div className="modal-body">
 				{error && <Alert variant="danger">{error?.message}</Alert>}
 				{isPending && <Loading noLogo />}
 				{data && (
@@ -45,14 +42,14 @@ const EventDetailsModal = EasyModal.create(({ id, visible, remove }) => {
 						<CodeBlock code={JSON.stringify(decamelizeKeys(data.meta), null, 2)} />
 					</div>
 				)}
-			</Modal.Body>
-			<Modal.Footer>
-				<Button onClick={remove}>
+			</div>
+			<div className="modal-footer">
+				<Button onClick={close}>
 					<T id="action.close" />
 				</Button>
-			</Modal.Footer>
+			</div>
 		</Modal>
 	);
-});
+};
 
 export { showEventDetailsModal };

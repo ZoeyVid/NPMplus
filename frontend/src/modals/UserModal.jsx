@@ -1,18 +1,17 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useRef, useState } from "react";
 import { deleteAvatar, uploadAvatar } from "src/api/backend";
-import { Alert, Button, Loading, Modal } from "src/components";
+import { Alert, Button, Loading, Modal, showModal } from "src/components";
 import { useSetUser, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { validateEmail, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 const showUserModal = (id) => {
-	EasyModal.show(UserModal, { id });
+	showModal(UserModal, { id });
 };
 
-const UserModal = EasyModal.create(({ id, visible, remove, close, formRef }) => {
+const UserModal = ({ id, remove, close, formRef }) => {
 	const { data, isPending, error } = useUser(id);
 	const { data: currentUser, isPending: currentIsPending } = useUser("me");
 	const { mutateAsync: setUser } = useSetUser();
@@ -52,11 +51,9 @@ const UserModal = EasyModal.create(({ id, visible, remove, close, formRef }) => 
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id={id !== "new" ? "object.edit" : "object.add"} tData={{ object: "user" }} />
-				</Modal.Title>
+		<Modal backdrop="static">
+			<Modal.Header>
+				<T id={id !== "new" ? "object.edit" : "object.add"} tData={{ object: "user" }} />
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -77,10 +74,12 @@ const UserModal = EasyModal.create(({ id, visible, remove, close, formRef }) => 
 				>
 					{() => (
 						<Form>
-							<Modal.Body>
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 								{id !== "new" && (
 									<div className="d-flex align-items-center mb-3">
 										<span
@@ -222,21 +221,21 @@ const UserModal = EasyModal.create(({ id, visible, remove, close, formRef }) => 
 										</div>
 									</div>
 								) : null}
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id="cancel" />
 								</Button>
 								<Button type="submit" className="ms-auto btn-orange">
 									<T id="save" />
 								</Button>
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showUserModal };

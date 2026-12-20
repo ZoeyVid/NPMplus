@@ -2,16 +2,15 @@ import cn from "clsx";
 import { Field, Form, Formik } from "formik";
 import { useState } from "react";
 import { createCertificate } from "src/api/backend";
-import { Alert, Button, CodeBlock, DNSProviderFields, DomainNamesField, Modal } from "src/components";
+import { Alert, Button, CodeBlock, DNSProviderFields, DomainNamesField, Modal, showModal } from "src/components";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { showObjectSuccess } from "src/notifications";
 
 const showDNSCertificateModal = () => {
-	EasyModal.show(DNSCertificateModal);
+	showModal(DNSCertificateModal);
 };
 
-const DNSCertificateModal = EasyModal.create(({ visible, remove, close, formRef }) => {
+const DNSCertificateModal = ({ remove, close, formRef }) => {
 	const [errorMsg, setErrorMsg] = useState(null);
 
 	const onSubmit = async (values) => {
@@ -31,7 +30,7 @@ const DNSCertificateModal = EasyModal.create(({ visible, remove, close, formRef 
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={close}>
+		<Modal backdrop="static">
 			<Formik
 				innerRef={formRef}
 				initialValues={{
@@ -43,15 +42,15 @@ const DNSCertificateModal = EasyModal.create(({ visible, remove, close, formRef 
 			>
 				{() => (
 					<Form>
-						<Modal.Header closeButton>
-							<Modal.Title>
-								<T id="object.add" tData={{ object: "lets-encrypt-via-dns" }} />
-							</Modal.Title>
+						<Modal.Header>
+							<T id="object.add" tData={{ object: "lets-encrypt-via-dns" }} />
 						</Modal.Header>
-						<Modal.Body className="p-0">
-							<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-								{errorMsg}
-							</Alert>
+						<div className="modal-body p-0">
+							{errorMsg && (
+								<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+									{errorMsg}
+								</Alert>
+							)}
 							<div className="card m-0 border-0">
 								<div className="card-body">
 									<DomainNamesField isWildcardPermitted dnsProviderWildcardSupported forCertificate />
@@ -79,20 +78,20 @@ const DNSCertificateModal = EasyModal.create(({ visible, remove, close, formRef 
 									</div>
 								</div>
 							</div>
-						</Modal.Body>
-						<Modal.Footer>
+						</div>
+						<div className="modal-footer">
 							<Button onClick={close}>
 								<T id="cancel" />
 							</Button>
 							<Button type="submit" color="pink" className="ms-auto">
 								<T id="save" />
 							</Button>
-						</Modal.Footer>
+						</div>
 					</Form>
 				)}
 			</Formik>
 		</Modal>
 	);
-});
+};
 
 export { showDNSCertificateModal };

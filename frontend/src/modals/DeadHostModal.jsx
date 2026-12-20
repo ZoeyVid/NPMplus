@@ -11,19 +11,19 @@ import {
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,
+	showModal,
 } from "src/components";
 import { useDeadHost, useDeadHosts, useDirectorySuggestions, useSetDeadHost, useUser } from "src/hooks";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 const showDeadHostModal = (id, isClone) => {
-	EasyModal.show(DeadHostModal, { id, isClone });
+	showModal(DeadHostModal, { id, isClone });
 };
 
-const DeadHostModal = EasyModal.create(({ id, isClone, visible, remove, close, formRef }) => {
+const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useDeadHost(id);
 	const { mutateAsync: setDeadHost } = useSetDeadHost();
 	const { data: allDeadHosts } = useDeadHosts();
@@ -57,11 +57,9 @@ const DeadHostModal = EasyModal.create(({ id, isClone, visible, remove, close, f
 	};
 
 	return (
-		<Modal show={visible} backdrop={canManage ? "static" : true} onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object: "dead-host" }} />
-				</Modal.Title>
+		<Modal backdrop={canManage && "static"}>
+			<Modal.Header>
+				<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object: "dead-host" }} />
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -88,10 +86,12 @@ const DeadHostModal = EasyModal.create(({ id, isClone, visible, remove, close, f
 				>
 					{({ values }) => (
 						<Form onInvalid={showTabOfInvalid}>
-							<Modal.Body className="p-0">
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body p-0">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 								<div className="card m-0 border-0">
 									<div className="card-header">
 										<ul className="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
@@ -150,8 +150,8 @@ const DeadHostModal = EasyModal.create(({ id, isClone, visible, remove, close, f
 										</fieldset>
 									</div>
 								</div>
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id={canManage ? "cancel" : "action.close"} />
 								</Button>
@@ -160,13 +160,13 @@ const DeadHostModal = EasyModal.create(({ id, isClone, visible, remove, close, f
 										<T id="save" />
 									</Button>
 								)}
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showDeadHostModal };

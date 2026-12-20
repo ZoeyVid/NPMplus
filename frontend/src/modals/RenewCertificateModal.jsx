@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { renewCertificate } from "src/api/backend";
-import { Alert, Button, CodeBlock, Loading, Modal } from "src/components";
+import { Alert, Button, CodeBlock, Loading, Modal, showModal } from "src/components";
 import { useCertificate } from "src/hooks";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { showObjectSuccess } from "src/notifications";
 
 const showRenewCertificateModal = (id) => {
-	EasyModal.show(RenewCertificateModal, { id });
+	showModal(RenewCertificateModal, { id });
 };
 
-const RenewCertificateModal = EasyModal.create(({ id, visible, remove }) => {
+const RenewCertificateModal = ({ id, close, remove }) => {
 	const { data, isPending, error } = useCertificate(id);
 	const [errorMsg, setErrorMsg] = useState(null);
 	const [isFresh, setIsFresh] = useState(true);
@@ -39,16 +38,12 @@ const RenewCertificateModal = EasyModal.create(({ id, visible, remove }) => {
 	}, [id, data, isFresh, remove]);
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={isSubmitting ? undefined : remove}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id="certificate.renew" />
-				</Modal.Title>
+		<Modal backdrop="static" locked={isSubmitting}>
+			<Modal.Header>
+				<T id="certificate.renew" />
 			</Modal.Header>
-			<Modal.Body>
-				<Alert variant="danger" show={errorMsg}>
-					{errorMsg}
-				</Alert>
+			<div className="modal-body">
+				{errorMsg && <Alert variant="danger">{errorMsg}</Alert>}
 				{isPending && <Loading noLogo />}
 				{error && (
 					<Alert variant="danger" className="m-3">
@@ -60,14 +55,14 @@ const RenewCertificateModal = EasyModal.create(({ id, visible, remove }) => {
 						<T id="please-wait" />
 					</p>
 				)}
-			</Modal.Body>
-			<Modal.Footer>
-				<Button onClick={remove} disabled={isSubmitting}>
+			</div>
+			<div className="modal-footer">
+				<Button onClick={close} disabled={isSubmitting}>
 					<T id="action.close" />
 				</Button>
-			</Modal.Footer>
+			</div>
 		</Modal>
 	);
-});
+};
 
 export { showRenewCertificateModal };

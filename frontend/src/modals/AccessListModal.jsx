@@ -8,21 +8,21 @@ import {
 	Button,
 	Loading,
 	Modal,
+	showModal,
 	toClientRows,
 	toItemRows,
 } from "src/components";
 import { useAccessList, useSetAccessList, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 const showAccessListModal = (id) => {
-	EasyModal.show(AccessListModal, { id });
+	showModal(AccessListModal, { id });
 };
 
-const AccessListModal = EasyModal.create(({ id, visible, remove, close, formRef }) => {
+const AccessListModal = ({ id, remove, close, formRef }) => {
 	const { data, isPending, error } = useAccessList(id);
 	const { mutateAsync: setAccessList } = useSetAccessList();
 	const { data: currentUser } = useUser("me");
@@ -84,11 +84,9 @@ const AccessListModal = EasyModal.create(({ id, visible, remove, close, formRef 
 	};
 
 	return (
-		<Modal show={visible} backdrop={canManage ? "static" : true} onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id={id !== "new" ? "object.edit" : "object.add"} tData={{ object: "access-list" }} />
-				</Modal.Title>
+		<Modal backdrop={canManage && "static"}>
+			<Modal.Header>
+				<T id={id !== "new" ? "object.edit" : "object.add"} tData={{ object: "access-list" }} />
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -110,10 +108,12 @@ const AccessListModal = EasyModal.create(({ id, visible, remove, close, formRef 
 				>
 					{() => (
 						<Form onInvalid={showTabOfInvalid}>
-							<Modal.Body className="p-0">
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body p-0">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 								<div className="card m-0 border-0">
 									<div className="card-header">
 										<ul className="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
@@ -223,8 +223,8 @@ const AccessListModal = EasyModal.create(({ id, visible, remove, close, formRef 
 										</fieldset>
 									</div>
 								</div>
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id={canManage ? "cancel" : "action.close"} />
 								</Button>
@@ -233,13 +233,13 @@ const AccessListModal = EasyModal.create(({ id, visible, remove, close, formRef 
 										<T id="save" />
 									</Button>
 								)}
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showAccessListModal };

@@ -3,16 +3,15 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
 import { QRCodeSVG } from "qrcode.react";
 import { useCallback, useEffect, useState } from "react";
 import { disableTotp, enableTotp, getMfaStatus, regenerateBackupCodes, startTotpSetup } from "src/api/backend";
-import { Alert, Button, CopyButton, KeepSessionsField, Modal } from "src/components";
+import { Alert, Button, CopyButton, KeepSessionsField, Modal, showModal } from "src/components";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { validateString } from "src/modules/Validations";
 
 const showMfaModal = (id) => {
-	EasyModal.show(MfaModal, { id });
+	showModal(MfaModal, { id });
 };
 
-const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
+const MfaModal = ({ id, close, formRef }) => {
 	const [error, setError] = useState(null);
 	const [step, setStep] = useState("loading");
 	const [isEnabled, setIsEnabled] = useState(false);
@@ -393,27 +392,27 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={step === "backup" ? undefined : close}>
-			<Modal.Header closeButton={step !== "backup"}>
-				<Modal.Title>
-					<T id="mfa.title" />
-				</Modal.Title>
+		<Modal backdrop="static" locked={step === "backup"}>
+			<Modal.Header>
+				<T id="mfa.title" />
 			</Modal.Header>
-			<Modal.Body>
-				<Alert variant="danger" show={error} onClose={() => setError(null)} dismissible>
-					{error}
-				</Alert>
+			<div className="modal-body">
+				{error && (
+					<Alert variant="danger" onClose={() => setError(null)}>
+						{error}
+					</Alert>
+				)}
 				{renderContent()}
-			</Modal.Body>
+			</div>
 			{["loading", "error", "status"].includes(step) && (
-				<Modal.Footer>
+				<div className="modal-footer">
 					<Button onClick={close} autoFocus>
 						<T id="action.close" />
 					</Button>
-				</Modal.Footer>
+				</div>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showMfaModal };

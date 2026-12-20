@@ -58,9 +58,11 @@ export default function Setup() {
 					</div>
 				</div>
 				<div className="card card-md">
-					<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-						{errorMsg}
-					</Alert>
+					{errorMsg && (
+						<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+							{errorMsg}
+						</Alert>
+					)}
 					<Formik
 						initialValues={{
 							name: "",

@@ -2,17 +2,16 @@ import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
 import { updateAuth } from "src/api/backend";
-import { Alert, Button, KeepSessionsField, Modal } from "src/components";
+import { Alert, Button, KeepSessionsField, Modal, showModal } from "src/components";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 const showChangePasswordModal = (id) => {
-	EasyModal.show(ChangePasswordModal, { id });
+	showModal(ChangePasswordModal, { id });
 };
 
-const ChangePasswordModal = EasyModal.create(({ id, visible, remove, close, formRef }) => {
+const ChangePasswordModal = ({ id, remove, close, formRef }) => {
 	const [error, setError] = useState(null);
 	const [showCurrent, setShowCurrent] = useState(false);
 	const [showNew, setShowNew] = useState(false);
@@ -30,7 +29,7 @@ const ChangePasswordModal = EasyModal.create(({ id, visible, remove, close, form
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={close}>
+		<Modal backdrop="static">
 			<Formik
 				innerRef={formRef}
 				initialValues={{
@@ -48,15 +47,15 @@ const ChangePasswordModal = EasyModal.create(({ id, visible, remove, close, form
 			>
 				{() => (
 					<Form>
-						<Modal.Header closeButton>
-							<Modal.Title>
-								<T id="user.change-password" />
-							</Modal.Title>
+						<Modal.Header>
+							<T id="user.change-password" />
 						</Modal.Header>
-						<Modal.Body>
-							<Alert variant="danger" show={error} onClose={() => setError(null)} dismissible>
-								{error}
-							</Alert>
+						<div className="modal-body">
+							{error && (
+								<Alert variant="danger" onClose={() => setError(null)}>
+									{error}
+								</Alert>
+							)}
 							<KeepSessionsField />
 							<div className="mb-3">
 								<Field name="current" validate={(value) => validateString(value, 1, 255, false)}>
@@ -175,20 +174,20 @@ const ChangePasswordModal = EasyModal.create(({ id, visible, remove, close, form
 								</Field>
 								<ErrorMessage name="confirm" component="div" className="invalid-feedback d-block" />
 							</div>
-						</Modal.Body>
-						<Modal.Footer>
+						</div>
+						<div className="modal-footer">
 							<Button onClick={close}>
 								<T id="cancel" />
 							</Button>
 							<Button type="submit" actionType="primary" className="ms-auto">
 								<T id="save" />
 							</Button>
-						</Modal.Footer>
+						</div>
 					</Form>
 				)}
 			</Formik>
 		</Modal>
 	);
-});
+};
 
 export { showChangePasswordModal };
