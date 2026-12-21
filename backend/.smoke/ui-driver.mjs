@@ -1391,7 +1391,7 @@ check("account recovery reports HTTP status", await page.getByText("HTTP 503", {
 await page.screenshot({ path: "backend/.smoke/ui-account-recovery-320.png", fullPage: true });
 accountFailure = false;
 await page.getByRole("button", { name: "Retry", exact: true }).click();
-await page.locator('#navbar-menu a[href="/settings"]').waitFor({ state: "attached" });
+await page.locator('#navbar-menu a[href="/admin/settings"]').waitFor({ state: "attached" });
 check("retry restores admin navigation", (await page.locator('#navbar-menu a[href="/crowdsec"]').count()) === 1);
 const expiredPage = await browser.newPage({ ignoreHTTPSErrors: true });
 await expiredPage.addInitScript(
