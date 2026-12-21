@@ -1,19 +1,19 @@
 // HTTP-level characterization tests: boot the real express app against a real
 // (temporary) sqlite database and pin the auth, permission and CRUD contract.
 // The nginx binary is mocked; everything else is the genuine article.
+
 import "./helpers/environment.js";
-import process from "node:process";
-
-process.env.COOKIE_SECRET ||= "api-test-cookie-secret";
-
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import net from "node:net";
+import process from "node:process";
 import { after, test as it } from "node:test";
 import { generate } from "otplib";
 import internalAuditLog from "../internal/audit-log.js";
 import crsControl from "../internal/crs-control.js";
+
+process.env.COOKIE_SECRET ||= "api-test-cookie-secret";
 
 // the container image creates these before the app boots; the nginx config
 // generation and access-list handling expect them to exist
@@ -157,6 +157,16 @@ let peonCookie = null;
 let adminId = null;
 let peonId = null;
 
+// the server already started listening at module load, so there is no
+// listening event left to await here; closeAllConnections is required because
+// undici keeps keep-alive sockets open and server.close would wait forever,
+// and the knex pool must be torn down or the process never exits
+after(async () => {
+	server.closeAllConnections();
+	await new Promise((resolve) => server.close(resolve));
+	await getInstance().destroy();
+});
+
 it("encoded JSON and form bodies are rejected before decompression and routing", async () => {
 	for (const contentType of ["application/json", "application/x-www-form-urlencoded"]) {
 		for (const encoding of ["gzip", "deflate", "br"]) {
@@ -168,16 +178,6 @@ it("encoded JSON and form bodies are rejected before decompression and routing",
 		}
 	}
 	assert.equal((await api("GET", "/api")).status, 200);
-});
-
-// the server already started listening at module load, so there is no
-// listening event left to await here; closeAllConnections is required because
-// undici keeps keep-alive sockets open and server.close would wait forever,
-// and the knex pool must be torn down or the process never exits
-after(async () => {
-	server.closeAllConnections();
-	await new Promise((resolve) => server.close(resolve));
-	await getInstance().destroy();
 });
 
 // a missing token yields an anonymous access object whose permission check

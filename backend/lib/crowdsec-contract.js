@@ -8,8 +8,8 @@ const optionalFiniteNumber = (value) => {
 };
 
 // manual ban input: an ip or a cidr range, the same targets crowdsec accepts
-const PREFIX_RE = /^(0|[1-9]\d{0,2})$/u;
-const DURATION_RE = /^([1-9][0-9]{0,18})(ns|us|µs|ms|s|m|h|d)$/u;
+const PREFIX_RE = /^(?<number>0|[1-9]\d{0,2})$/u;
+const DURATION_RE = /^(?<amount>[1-9][0-9]{0,18})(?<unit>ns|us|µs|ms|s|m|h|d)$/u;
 const DURATION_NANOSECONDS = {
 	ns: 1n,
 	us: 1000n,
@@ -23,10 +23,11 @@ const DURATION_NANOSECONDS = {
 const BAN_TYPES = new Set(["ban", "captcha"]);
 const REASONS_RE = /^[\w .,:;#@-]{1,64}$/u;
 const PROMETHEUS_LINE_SPLIT_RE = /\r?\n/u;
-const PROMETHEUS_SAMPLE_RE = /^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{(.*)\})?\s+([^\s]+)(?:\s+\d+)?$/u;
+const PROMETHEUS_SAMPLE_RE =
+	/^(?<metric>[a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{(?<labels>.*)\})?\s+(?<value>[^\s]+)(?:\s+\d+)?$/u;
 const LOCAL_DECISION_ORIGINS = new Set(["crowdsec", "cscli", "cscli-import"]);
 const COMMUNITY_DECISION_ORIGINS = new Set(["capi", "lists"]);
-const ALERT_FIELD_TOKEN_RE = /^(scenario|country|ip|target|asn|machine):(.*)$/u;
+const ALERT_FIELD_TOKEN_RE = /^(?<field>scenario|country|ip|target|asn|machine):(?<rest>.*)$/u;
 const WHITESPACE_RE = /\s+/u;
 const QUOTE_RE = /^["']|["']$/gu;
 
@@ -89,7 +90,8 @@ const URI_SUFFIX_RE = /[?#]/u;
 // Normalise at this boundary so every reader gets a parseable value. Go appends
 // the zone name, which is not always "UTC" (a LAPI left on local time prints
 // "CEST" and friends), so accept either shape rather than only "UTC".
-const GO_TIME_RE = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}(?:\.\d+)?) ([+-]\d{2})(\d{2})(?: [A-Za-z]+)?$/u;
+const GO_TIME_RE =
+	/^(?<date>\d{4}-\d{2}-\d{2}) (?<time>\d{2}:\d{2}:\d{2}(?:\.\d+)?) (?<tzHours>[+-]\d{2})(?<tzMinutes>\d{2})(?: [A-Za-z]+)?$/u;
 const rfc3339Timestamp = (value) => {
 	const parts = GO_TIME_RE.exec(value);
 	return parts ? `${parts[1]}T${parts[2]}${parts[3]}:${parts[4]}` : value;
@@ -254,7 +256,7 @@ const filterCrowdsecAlerts = (alerts, { search = "", scenario = "", country = ""
 
 const parsePrometheusLabels = (raw = "") => {
 	const labels = {};
-	for (const match of raw.matchAll(/([a-zA-Z_][a-zA-Z0-9_]*)="((?:\\.|[^"\\])*)"/gu)) {
+	for (const match of raw.matchAll(/(?<key>[a-zA-Z_][a-zA-Z0-9_]*)="(?<value>(?:\\.|[^"\\])*)"/gu)) {
 		labels[match[1]] = match[2].replace(/\\n/gu, "\n").replace(/\\"/gu, '"').replace(/\\\\/gu, "\\");
 	}
 	return labels;

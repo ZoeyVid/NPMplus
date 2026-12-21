@@ -16,7 +16,7 @@ try {
 		console.error(error.stack);
 	});
 	page.on("console", (message) => {
-		if (message.type() === "error" && !/status of (400|401|403|503)/u.test(message.text()))
+		if (message.type() === "error" && !/status of (?<status>400|401|403|503)/u.test(message.text()))
 			errors.push(message.text());
 	});
 	await page.goto(`${base}/login`, { waitUntil: "load" });
@@ -27,7 +27,7 @@ try {
 	const dialog = page.getByRole("dialog");
 	const cancel = async (name) => {
 		await dialog
-			.getByRole("button", { name: /^(Cancel|Close)$/u })
+			.getByRole("button", { name: /^(?<action>Cancel|Close)$/u })
 			.last()
 			.click();
 		try {

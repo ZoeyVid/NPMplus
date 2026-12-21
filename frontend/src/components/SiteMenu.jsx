@@ -92,7 +92,7 @@ const menuGroups = [
 			to: "/crowdsec",
 			icon: IconGavel,
 			label: "crowdsec",
-			permissionSection: ADMIN,
+			permissionSection: "admin",
 		},
 		{
 			icon: IconSettings,

@@ -197,6 +197,7 @@ const CrowdsecDashboard = () => {
 		if (nextIndex === undefined) return;
 		event.preventDefault();
 		setTab(tabs[nextIndex].id);
+		// biome-ignore lint/style/useDomQuerySelector: focus management after keyboard tab navigation; target is the tab button rendered with this id
 		document.getElementById(`crowdsec-tab-${tabs[nextIndex].id}`)?.focus();
 	};
 

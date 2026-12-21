@@ -3,6 +3,7 @@ import _ from "lodash";
 import errs from "../lib/error.js";
 import { access as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
+import internalAccessList from "./access-list.js";
 
 const omissions = () => ["is_deleted", "owner.is_deleted", "certificate.is_deleted"];
 

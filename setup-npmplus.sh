@@ -252,7 +252,7 @@ normalize_firewall_bouncer_config() {
 	# after the installer replaces the main file. This config is installer-owned
 	# whenever the marker exists, so remove the stale package overlay explicitly.
 	rm -f -- "${config}.local"
-	if command -v ip >/dev/null && ip -6 address show scope global | grep -q 'inet6 '; then
+	if command -v ip >/dev/null && grep -q 'inet6 ' <<< "$(ip -6 address show scope global)"; then
 		disable_ipv6=false
 	fi
 	tmp=$(mktemp "${config}.tmp.XXXXXX")
@@ -823,7 +823,7 @@ run_crowdsec_doctor() (
 		doctor_note "then rejects every key the container's cscli ever registered"
 		doctor_note "fix: sudo apt remove crowdsec; docker compose -f $COMPOSE_FILE up -d crowdsec"
 		fail=1
-	elif command -v ss >/dev/null && ss -ltnp 2>/dev/null | grep ':8080' | grep -qv docker-proxy; then
+	elif command -v ss >/dev/null && grep -qv docker-proxy <<< "$(ss -ltnp 2>/dev/null | grep ':8080')"; then
 		doctor_bad "port 8080 is owned by something other than docker:"
 		ss -ltnp 2>/dev/null | grep ':8080' | sed 's/^/        /'
 		fail=1
@@ -855,7 +855,7 @@ run_crowdsec_doctor() (
 	fi
 
 	doctor_header "5. registration known to crowdsec"
-	if docker exec crowdsec cscli bouncers list 2>/dev/null | grep -qi "npmplus-ui"; then
+	if grep -qi "npmplus-ui" <<< "$(docker exec crowdsec cscli bouncers list 2>/dev/null)"; then
 		doctor_ok "npmplus-ui bouncer exists"
 		docker exec crowdsec cscli bouncers list 2>/dev/null | grep -iE "name|npmplus" | head -3 | sed 's/^/        /'
 	else
@@ -1242,16 +1242,16 @@ register_bouncer() { # $1 = name -> key on stdout (empty on failure)
 # verify = ask the lapi, so a heal only fires on a key it actually rejects.
 bouncer_key_works() { # $1 = bouncer key -> 0 when the lapi accepts it
 	[[ -n "$1" ]] || return 1
-	printf 'header = "X-Api-Key: %s"\n' "$1" | \
+	grep -q '^200' <<< "$(printf 'header = "X-Api-Key: %s"\n' "$1" | \
 		curl -sS -m 5 -o /dev/null -w '%{http_code}' --config - \
-		"http://127.0.0.1:8080/v1/decisions?limit=1" 2>/dev/null | grep -q '^200'
+		"http://127.0.0.1:8080/v1/decisions?limit=1" 2>/dev/null)"
 }
 
 machine_key_works() { # $1 = machine id, $2 = password -> 0 on a working login
 	[[ -n "$2" ]] || return 1
-	printf '{"machine_id":"%s","password":"%s"}' "$1" "$2" | \
+	grep -q '^200' <<< "$(printf '{"machine_id":"%s","password":"%s"}' "$1" "$2" | \
 		curl -sS -m 5 -o /dev/null -w '%{http_code}' -H "Content-Type: application/json" \
-		--data-binary @- "http://127.0.0.1:8080/v1/watchers/login" 2>/dev/null | grep -q '^200'
+		--data-binary @- "http://127.0.0.1:8080/v1/watchers/login" 2>/dev/null)"
 }
 
 register_machine() { # $1 = name -> machine password on stdout (empty on failure)
@@ -3821,16 +3821,16 @@ docker ps --format '{{.Names}}' 2>/dev/null | grep -qx crowdsec || { log "crowds
 
 bouncer_key_works() { # $1 = bouncer key -> 0 when the lapi accepts it
 	[[ -n "$1" ]] || return 1
-	printf 'header = "X-Api-Key: %s"\n' "$1" | \
+	grep -q '^200' <<< "$(printf 'header = "X-Api-Key: %s"\n' "$1" | \
 		curl -sS -m 5 -o /dev/null -w '%{http_code}' --config - \
-		"http://127.0.0.1:8080/v1/decisions?limit=1" 2>/dev/null | grep -q '^200'
+		"http://127.0.0.1:8080/v1/decisions?limit=1" 2>/dev/null)"
 }
 
 machine_key_works() { # $1 = machine id, $2 = password -> 0 on a working login
 	[[ -n "$2" ]] || return 1
-	printf '{"machine_id":"%s","password":"%s"}' "$1" "$2" | \
+	grep -q '^200' <<< "$(printf '{"machine_id":"%s","password":"%s"}' "$1" "$2" | \
 		curl -sS -m 5 -o /dev/null -w '%{http_code}' -H "Content-Type: application/json" \
-		--data-binary @- "http://127.0.0.1:8080/v1/watchers/login" 2>/dev/null | grep -q '^200'
+		--data-binary @- "http://127.0.0.1:8080/v1/watchers/login" 2>/dev/null)"
 }
 
 register_bouncer() { # $1 = name -> key on stdout (empty on failure)
@@ -4587,7 +4587,7 @@ ENV_TZ="      - $(yaml_quote "TZ=$TZ")"
 # Disable IPv6 only when the host has no global IPv6 address.
 ENV_DISABLE_IPV6=""
 FW_IPV6_ENABLED="false"
-if command -v ip >/dev/null && ip -6 address show scope global | grep -q 'inet6 '; then
+if command -v ip >/dev/null && grep -q 'inet6 ' <<< "$(ip -6 address show scope global)"; then
 	FW_IPV6_ENABLED="true"
 else
 	ENV_DISABLE_IPV6="      - \"DISABLE_IPV6=true\""

@@ -14,7 +14,11 @@ const getEnvironmentHash = async () => {
 	}
 	// code-unit order (the previous default sort) keeps the digest stable across locales
 	const entries = [...names]
-		.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+		.sort((a, b) => {
+			if (a < b) return -1;
+			if (a > b) return 1;
+			return 0;
+		})
 		.map((name) => [name, process.env[name] || ""]);
 	const serialized = JSON.stringify(["npmplus-env-v2", process.env.TV || "", entries]);
 	return `v2:${createHash("sha512").update(serialized).digest("hex")}`;

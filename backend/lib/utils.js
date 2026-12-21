@@ -106,7 +106,7 @@ renderEngine.registerFilter("nginxAccessRule", {
 // allow/deny address or an auth-request upstream: both render into
 // generated nginx configs
 const accessRuleSyntaxPattern = /[\s;{}$#"'\\]/u;
-const authRequestUpstreamPattern = /^https?:\/\/([^/:]+|\[[a-fA-F0-9:]+\]):[0-9]+$/u;
+const authRequestUpstreamPattern = /^https?:\/\/(?<host>[^/:]+|\[[a-fA-F0-9:]+\]):[0-9]+$/u;
 
 /**
  * Auth-request upstreams must be a bare scheme://host:port - the same shape

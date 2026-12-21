@@ -168,11 +168,7 @@ const MfaModal = ({ id, close, formRef }) => {
 							</span>
 						</div>
 					</label>
-					<Formik
-						innerRef={formRef}
-						initialValues={{ code: "" }}
-						onSubmit={handleVerify}
-					>
+					<Formik innerRef={formRef} initialValues={{ code: "" }} onSubmit={handleVerify}>
 						{() => (
 							<Form>
 								<Field name="code" validate={(value) => validateString(value, 6, 6)}>
@@ -324,11 +320,7 @@ const MfaModal = ({ id, close, formRef }) => {
 					<p className="text-secondary mb-3">
 						<T id="mfa.regenerate-instructions" />
 					</p>
-					<Formik
-						innerRef={formRef}
-						initialValues={{ code: "" }}
-						onSubmit={handleRegenerateBackup}
-					>
+					<Formik innerRef={formRef} initialValues={{ code: "" }} onSubmit={handleRegenerateBackup}>
 						{() => (
 							<Form>
 								<Field name="code" validate={(value) => validateString(value, 6, 6)}>

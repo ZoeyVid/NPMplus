@@ -12,7 +12,7 @@ export default defineConfig({
 					groups: [
 						{
 							name: "react-vendor",
-							test: /node_modules[\\/](react|react-dom|react-router|@tanstack)[\\/]/u,
+							test: /node_modules[\\/](?<pkg>react|react-dom|react-router|@tanstack)[\\/]/u,
 							priority: 30,
 						},
 						{
@@ -20,7 +20,7 @@ export default defineConfig({
 							// tabler.rtl must stay out of this group: the group emits one
 							// css asset, and merging the RTL sheet into it would apply
 							// RTL rules to LTR pages.
-							test: /node_modules[\\/](@tabler|react-bootstrap|react-select)[\\/](?!.*tabler\.rtl\.min\.css)/u,
+							test: /node_modules[\\/](?<pkg>@tabler|react-bootstrap|react-select)[\\/](?!.*tabler\.rtl\.min\.css)/u,
 							priority: 20,
 						},
 					],

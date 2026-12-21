@@ -106,6 +106,7 @@ export async function post({ url, params, data, headers: extraHeaders }, abortSo
 }
 export async function put({ url, params, data }, abortSource) {
 	const apiUrl = buildUrl({ url, params });
+	const method = "PUT";
 	const headers = {
 		"Content-Type": "application/json",
 	};

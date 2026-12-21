@@ -12,7 +12,8 @@ try {
 	const errors = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	page.on("console", (message) => {
-		if (message.type() === "error" && !/status of (400|401|403)/u.test(message.text())) errors.push(message.text());
+		if (message.type() === "error" && !/status of (?<status>400|401|403)/u.test(message.text()))
+			errors.push(message.text());
 	});
 	await page.goto(`${base}/login`, { waitUntil: "load" });
 	await page.getByLabel(/email/iu).fill(process.env.SMOKE_ADMIN_EMAIL);

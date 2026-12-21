@@ -723,7 +723,7 @@ const dashboardButtonLabels = await page
 	.evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label") || button.textContent?.trim()));
 check(
 	"browser alert control communicates its current state",
-	(await page.getByRole("button", { name: /Browser alerts (off|unavailable|blocked)/u }).count()) === 1,
+	(await page.getByRole("button", { name: /Browser alerts (?<state>off|unavailable|blocked)/u }).count()) === 1,
 	JSON.stringify(dashboardButtonLabels),
 );
 check(

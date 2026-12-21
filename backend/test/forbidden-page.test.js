@@ -7,13 +7,13 @@ import utils from "../lib/utils.js";
 it("forbidden page CSP permits exactly its stylesheet and denies scripts and framing", async () => {
 	const html = readFileSync(new URL("../../rootfs/usr/local/nginx/html/forbidden.html", import.meta.url), "utf8");
 	const template = readFileSync(new URL("../templates/default.conf", import.meta.url), "utf8");
-	const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/gu)];
+	const styles = [...html.matchAll(/<style>(?<css>[\s\S]*?)<\/style>/gu)];
 	assert.equal(styles.length, 1);
 	const hash = createHash("sha256").update(styles[0][1].replace(/\r\n/gu, "\n")).digest("base64");
 	const engine = utils.getRenderEngine();
 	const render = (value) => engine.parseAndRender(template, { value, meta: {}, env: {} });
 	const config = await render("forbidden");
-	const location = config.match(/location = \/forbidden\.html \{([\s\S]*?)\}/u)?.[1];
+	const location = config.match(/location = \/forbidden\.html \{(?<body>[\s\S]*?)\}/u)?.[1];
 	assert.ok(location);
 	assert.match(config, /content_by_lua_block \{\s*return ngx\.exit\(ngx\.HTTP_FORBIDDEN\)/u);
 	assert.ok(location.includes(`style-src 'sha256-${hash}'`), "CSP style hash must match the bundled page");
