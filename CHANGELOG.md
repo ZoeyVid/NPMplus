@@ -6,6 +6,12 @@ All notable changes to the NPMplus Security Fork are documented here. The fork u
 
 - Moved the lua-cs-bouncer pin to main 26314ef (upstream WAF header handling and the AppSec failure-action fix from PR 159) and dropped the carried deny-branch patch the pin now subsumes: the instrumentation script's drift guard failed the build loudly when the pinned deny branch changed, which is the behavior it exists for; the telemetry observation insertion is unchanged and its anchor was re-verified against the new pin.
 
+- Rebuilt the patched Anubis security image for upstream v1.29.1: the container-security resolve guard had been failing since the upstream release (latest stable v1.29.1 versus the built v1.28.2). The pin moves to the v1.29.1 commit and base-image digest, the builder stage moves to golang 1.27.5-alpine3.24 to satisfy the upstream go directive, the geoip fixture patch was re-verified to apply cleanly, and the stale README version references were corrected. The candidate scan flagged CVE-2026-97044 (HIGH) and CVE-2026-97047 (MEDIUM) in the embedded binary, so the x/net floor moves to 0.64.0 above upstream v0.62.0; x/net 0.64.0 requires x/text 0.44.0, which lifts that floor above upstream v0.43.0 as well. The grpc and cel-go floors are unchanged and still match upstream.
+
+- Rebuilt the patched CrowdSec security image after the candidate scan flagged CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049 and CVE-2026-97053 in the Go 1.26.11 standard library, the two x/net advisories in v0.62.0, and CVE-2026-116591 in klauspost/compress v1.19.1. The builder moves to golang 1.26.12-alpine3.24, the x/net floor moves to v0.64.0 which lifts x/text to v0.44.0 and x/crypto to v0.60.0 as its module graph requires, and compress gets a v1.20.2 floor. The yq rebuild picks up the same x/net and x/text floors; CrowdSec stays at v1.8.1 with the unchanged PostgreSQL driver patch.
+
+- Bumped frontend vite to 8.3.7 and dompurify to 3.5.1 plus backend minimatch and semver, closing eight open Dependabot advisories; the two frontend minimatch advisories remain open pending a pinned-override decision.
+
 ## v2.17.1-mangyan1.rc.1 - 2026-11-28
 
 First public release candidate of the 2.17.1 line of the security-focused fork.
