@@ -32,12 +32,24 @@ const internalAccessList = {
 		}
 		if (
 			(data.items ?? []).length === 0 &&
-			(data.clients ?? []).every(({ address = "" }) => ["", "all"].includes(address.trim().toLowerCase()))
+			(data.clients ?? []).every(({ address = "" }) => ["", "all"].includes(address.trim().toLowerCase())) &&
+			data.npmplus_geo_mode !== "allow" &&
+			!data.npmplus_geo_countries?.length
 		) {
-			throw new errs.ValidationError("Access list needs at least one user or one rule that is not all");
+			throw new errs.ValidationError(
+				"Access list needs at least one user, one rule that is not all or geoblocking",
+			);
 		}
 		if (hasMisplacedAllRule(data.clients)) {
 			throw new errs.ValidationError("Access list rules need to end with exactly one all rule");
+		}
+		if (
+			(data.npmplus_geo_mode === "allow" || data.npmplus_geo_countries?.length > 0) &&
+			process.env.GEOIP_COUNTRY !== "true"
+		) {
+			throw new errs.ValidationError(
+				"Geoblocking requires /data/geoip/GeoLite2-Country.mmdb, place it there and restart NPMplus",
+			);
 		}
 
 		const items = [];
@@ -50,6 +62,9 @@ const internalAccessList = {
 				name: data.name,
 				satisfy_any: data.satisfy_any,
 				pass_auth: data.pass_auth,
+				npmplus_geo_mode: data.npmplus_geo_mode,
+				npmplus_geo_countries: data.npmplus_geo_countries,
+				npmplus_geo_status: data.npmplus_geo_status,
 				owner_user_id: access.token.getUserId(1),
 			});
 
@@ -110,12 +125,25 @@ const internalAccessList = {
 			(data.items ?? row.items).length === 0 &&
 			(data.clients ?? row.clients ?? []).every(({ address = "" }) =>
 				["", "all"].includes(address.trim().toLowerCase()),
-			)
+			) &&
+			(data.npmplus_geo_mode ?? row.npmplus_geo_mode) === "deny" &&
+			(data.npmplus_geo_countries ?? row.npmplus_geo_countries).length === 0
 		) {
-			throw new errs.ValidationError("Access list needs at least one user or one rule that is not all");
+			throw new errs.ValidationError(
+				"Access list needs at least one user, one rule that is not all or geoblocking",
+			);
 		}
 		if (hasMisplacedAllRule(data.clients)) {
 			throw new errs.ValidationError("Access list rules need to end with exactly one all rule");
+		}
+		if (
+			((data.npmplus_geo_mode ?? row.npmplus_geo_mode) === "allow" ||
+				(data.npmplus_geo_countries ?? row.npmplus_geo_countries).length > 0) &&
+			process.env.GEOIP_COUNTRY !== "true"
+		) {
+			throw new errs.ValidationError(
+				"Geoblocking requires /data/geoip/GeoLite2-Country.mmdb, place it there and restart NPMplus",
+			);
 		}
 
 		const items = [];
@@ -129,14 +157,15 @@ const internalAccessList = {
 		}
 
 		await accessListModel.transaction(async (trx) => {
-			// patch name if specified
-			if (data.name !== undefined || data.satisfy_any !== undefined || data.pass_auth !== undefined) {
-				await accessListModel.query(trx).where({ id: data.id }).patch({
-					name: data.name,
-					satisfy_any: data.satisfy_any,
-					pass_auth: data.pass_auth,
-				});
-			}
+			// patch fields if specified
+			await accessListModel.query(trx).where({ id: data.id }).patch({
+				name: data.name,
+				satisfy_any: data.satisfy_any,
+				pass_auth: data.pass_auth,
+				npmplus_geo_mode: data.npmplus_geo_mode,
+				npmplus_geo_countries: data.npmplus_geo_countries,
+				npmplus_geo_status: data.npmplus_geo_status,
+			});
 
 			// Check for items and add/update/remove them
 			if (data.items) {
