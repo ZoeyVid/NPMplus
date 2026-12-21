@@ -229,8 +229,8 @@
 		},
 		"address": {
 			"type": "string",
-			"maxLength": 255,
-			"pattern": "^\\S*$",
+			"format": "ip-range",
+			"pattern": "^[0-9a-fA-F.:]+(/[0-9]{1,3})?$",
 			"example": "192.168.0.11"
 		},
 		"access_items": {
@@ -277,7 +277,14 @@
 				],
 				"properties": {
 					"address": {
-						"$ref": "#/properties/address"
+						"anyOf": [
+							{
+								"$ref": "#/properties/address"
+							},
+							{
+								"enum": ["all", "unix:"]
+							}
+						]
 					},
 					"directive": {
 						"$ref": "#/properties/directive"
