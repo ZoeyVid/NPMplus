@@ -36,6 +36,7 @@ mkdir -vp /data/npmplus/avatar \
           /data/tls/mtls \
           /data/tls/ech \
           /data/html \
+          /data/geoip \
           /data/access \
           /data/anubis \
           /data/crowdsec \
@@ -68,6 +69,12 @@ if [ -n "$(ls -A /data/etc 2> /dev/null)" ]; then
     fi
 fi
 rm -vrf /data/etc
+
+#tmp
+if [ -n "$(ls -A /data/goaccess/data 2> /dev/null)"  ]; then
+    cp -van /data/goaccess/data/* /data/goaccess
+fi
+rm -vrf /data/goaccess/data /data/goaccess/geoip
 
 #tmp
 if [ -n "$(ls -A /data/npm 2> /dev/null)" ]; then
@@ -310,7 +317,13 @@ if [ "$ENABLE_MPTCP" = "false" ]; then
 fi
 
 if [ "$GOA" = "true" ]; then
-    mkdir -vp /data/goaccess/data /data/goaccess/geoip
+    mkdir -vp /data/goaccess
+fi
+
+if [ "$GEOIP_COUNTRY" = "true" ]; then
+    sed -i "s|#\?geoip_country |geoip_country |g" /usr/local/nginx/conf/nginx.conf
+else
+    sed -i "s|#\?geoip_country |#geoip_country |g" /usr/local/nginx/conf/nginx.conf
 fi
 
 if [ "$LISTEN_PROXY_PROTOCOL_HTTP" = "true" ] || [ "$LISTEN_PROXY_PROTOCOL_HTTPS" = "true" ]; then
