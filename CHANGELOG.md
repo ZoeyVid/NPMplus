@@ -4,6 +4,8 @@ All notable changes to the NPMplus Security Fork are documented here. The fork u
 
 ## Unreleased
 
+- Moved the lua-cs-bouncer pin to main 26314ef (upstream WAF header handling and the AppSec failure-action fix from PR 159) and dropped the carried deny-branch patch the pin now subsumes: the instrumentation script's drift guard failed the build loudly when the pinned deny branch changed, which is the behavior it exists for; the telemetry observation insertion is unchanged and its anchor was re-verified against the new pin.
+
 ## v2.17.1-mangyan1.rc.1 - 2026-11-28
 
 First public release candidate of the 2.17.1 line of the security-focused fork.
