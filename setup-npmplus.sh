@@ -1579,7 +1579,7 @@ PYTHON
 
 	# crowdsec state: only when the backup carries it and this install runs it
 	if [[ "$has_crowdsec" == 1 && -d "$extract/opt/crowdsec" ]]; then
-		if docker compose -f "$COMPOSE_FILE" config --services | grep -qx crowdsec; then
+		if grep -qx crowdsec <<< "$(docker compose -f "$COMPOSE_FILE" config --services)"; then
 			rm -rf "$CROWDSEC_DIR"
 			cp -a "$extract/opt/crowdsec" "$CROWDSEC_DIR"
 			# New archives carry a consistent online copy, never live SQLite/WAL files.
@@ -1611,7 +1611,7 @@ PYTHON
 
 	# a restored crowdsec sqlite can have lost key registrations (the classic
 	# rollback case) - re-register anything the LAPI rejects, like --update does
-	if docker compose -f "$COMPOSE_FILE" config --services | grep -qx crowdsec; then
+	if grep -qx crowdsec <<< "$(docker compose -f "$COMPOSE_FILE" config --services)"; then
 		for _ in $(seq 1 60); do
 			docker exec crowdsec cscli lapi status >/dev/null 2>&1 && break
 			sleep 2
@@ -1653,7 +1653,7 @@ PYTHON
 	for _ in $(seq 1 60); do
 		if [[ -n "$published" ]]; then
 			if timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/443' && \
-				curl -fkSs --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api | grep -qE '"status"[[:space:]]*:[[:space:]]*"OK"'; then
+				grep -qE '"status"[[:space:]]*:[[:space:]]*"OK"' <<< "$(curl -fkSs --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api)"; then
 				restore_complete=true
 				say "restore complete"
 				echo "  restored from: $supplied_source"
@@ -1663,7 +1663,7 @@ PYTHON
 			fi
 		else
 			state=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' npmplus 2>/dev/null || true)
-			if [[ "$state" == "healthy" ]] && docker exec npmplus curl -fkSs --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api | grep -qE '"status"[[:space:]]*:[[:space:]]*"OK"'; then
+			if [[ "$state" == "healthy" ]] && grep -qE '"status"[[:space:]]*:[[:space:]]*"OK"' <<< "$(docker exec npmplus curl -fkSs --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api)"; then
 				restore_complete=true
 				say "restore complete (no published 443 in this compose - container verified)"
 				echo "  restored from: $supplied_source"
@@ -2089,8 +2089,7 @@ erase_bootstrap_admin_secret() {
 }
 
 npmplus_uses_bootstrap_secret_mount() {
-	docker inspect --format '{{range .Mounts}}{{println .Source}}{{end}}' npmplus 2>/dev/null |
-		grep -Fxq "$ADMIN_SECRET_FILE"
+	grep -Fxq "$ADMIN_SECRET_FILE" <<< "$(	docker inspect --format '{{range .Mounts}}{{println .Source}}{{end}}' npmplus 2>/dev/null)"
 }
 
 wait_for_npmplus_healthy() {
@@ -3140,7 +3139,7 @@ EOF
 	/usr/local/bin/npmplus-collect-enforcement || true
 say "installing monthly safe-update (snapshot -> update -> health check -> auto-revert)"
 # the cron needs the setup script at a known path; running via curl|bash has no file to copy
-if [[ -f "$0" ]] && head -1 "$0" | grep -q '^#!/bin/bash'; then
+if [[ -f "$0" ]] && grep -q '^#!/bin/bash' <<< "$(head -1 "$0")"; then
 	setup_source=$(readlink -f "$0")
 	setup_target=$(readlink -f "$DATA_DIR/setup-npmplus.sh" 2>/dev/null || printf '%s/setup-npmplus.sh' "$DATA_DIR")
 	[[ "$setup_source" == "$setup_target" ]] || cp -a "$setup_source" "$DATA_DIR/setup-npmplus.sh"
@@ -5045,7 +5044,7 @@ if [[ "$USE_UFW" == "y" ]]; then
 	say "configuring UFW"
 	# `ufw show added` exposes configured rules even while UFW is inactive and
 	# catches DENY/LIMIT-only rule sets too.
-	if ufw show added 2>/dev/null | grep -qE '^[[:space:]]*ufw[[:space:]]' && ! confirm "UFW already has rules - reset them to the recommended set?" "n"; then
+	if grep -qE '^[[:space:]]*ufw[[:space:]]' <<< "$(ufw show added 2>/dev/null)" && ! confirm "UFW already has rules - reset them to the recommended set?" "n"; then
 		echo "keeping existing UFW rules - only adding 443 if missing"
 	else
 		SSH_PORT=22
