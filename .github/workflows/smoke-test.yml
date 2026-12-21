@@ -136,6 +136,11 @@ jobs:
           sudo journalctl -u crowdsec-firewall-bouncer.service --no-pager -n 100 || true
           sudo docker compose -f /opt/npmplus/compose.yaml ps -a || true
           sudo docker logs crowdsec --tail 60 2>&1 || true
+          # name whoever holds the public ports, plus the Docker build under test
+          sudo ss -lntp || true
+          sudo lsof -iTCP:80 -iTCP:443 -sTCP:LISTEN -nP || true
+          sudo docker version || true
+          sudo systemctl list-sockets --no-pager || true
       - name: verify the stack
         # sudo: generated deployment configuration remains root-owned
         run: |
