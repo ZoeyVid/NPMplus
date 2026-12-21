@@ -50,8 +50,7 @@ try {
 			json: { results: rows.slice(auditPage * size, (auditPage + 1) * size), total: rows.length },
 		});
 	});
-	await page.goto(`${base}/users`, { waitUntil: "load" });
-	await page.screenshot({ path: "backend/.smoke/ui-diag-pagination-users.png", fullPage: true });
+	await page.goto(`${base}/admin/users`, { waitUntil: "load" });
 	await page.getByRole("row").filter({ hasText: "Pagination user 001" }).waitFor();
 	assert.equal(await page.locator("tbody tr").count(), 25);
 	await page.getByRole("button", { name: "Next page", exact: true }).first().click();
@@ -65,7 +64,7 @@ try {
 	await page.getByRole("searchbox").fill("Pagination user 051");
 	assert.equal(await page.locator("tbody tr").count(), 1);
 	console.log("PASS user-table pagination, page size and filtering use the retained table dependency");
-	await page.goto(`${base}/audit-log`, { waitUntil: "load" });
+	await page.goto(`${base}/admin/audit-log`, { waitUntil: "load" });
 	await page.getByRole("row").filter({ hasText: "Pagination user 001" }).first().waitFor();
 	assert.equal(await page.locator("tbody tr").count(), 25);
 	const nextResponse = page.waitForResponse((response) => new URL(response.url()).searchParams.get("page") === "1");

@@ -60,7 +60,6 @@ try {
 	const replayed = page.waitForResponse((response) => response.url().endsWith("/tokens/totp"));
 	await page.getByRole("button", { name: "Verify", exact: true }).click();
 	assert.equal((await replayed).status(), 403);
-	await page.screenshot({ path: "backend/.smoke/ui-diag-totp-replay.png", fullPage: true });
 	await page
 		.getByRole("alert")
 		.filter({ hasText: /invalid/iu })
@@ -76,7 +75,7 @@ try {
 	await page.getByRole("link", { name: "Open user menu" }).waitFor({ timeout: 15000 });
 	console.log("PASS a fresh authenticator code logs in successfully");
 	await page.setViewportSize({ width: 1280, height: 900 });
-	await page.goto(`${base}/nginx/proxy`, { waitUntil: "load" });
+	await page.goto(`${base}/nginx/proxy-hosts`, { waitUntil: "load" });
 	await page.getByRole("button", { name: /add proxy host/iu }).click();
 	const domainNames = page.getByLabel("Domain Names", { exact: true });
 	await domainNames.fill("browser-audit.example.test");

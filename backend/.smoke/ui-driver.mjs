@@ -1326,8 +1326,7 @@ check(
 	(await enforcement.getByText("—", { exact: true }).count()) === 0,
 );
 telemetryState = "observed";
-await page.goto(`${baseUrl}/nginx/proxy`, { waitUntil: "load" });
-await page.screenshot({ path: "backend/.smoke/ui-diag-proxy-hosts.png", fullPage: true });
+await page.goto(`${baseUrl}/nginx/proxy-hosts`, { waitUntil: "load" });
 await page.getByRole("heading", { name: "Proxy Hosts", exact: true }).waitFor();
 check("proxy-host list shows when Anubis is enabled", (await page.getByText("Anubis enabled").count()) === 1);
 await page.getByRole("button", { name: "Add Proxy Host" }).click();
@@ -1356,7 +1355,7 @@ await page.screenshot({ path: "backend/.smoke/ui-proxy-host-protection-mobile.pn
 await appsecToggle.uncheck();
 check("proxy-host AppSec protection can be turned off", !(await appsecToggle.isChecked()));
 await proxyModal.getByRole("button", { name: /close/iu }).click();
-await page.goto(`${baseUrl}/settings`);
+await page.goto(`${baseUrl}/admin/settings`);
 const forbiddenOption = page.getByRole("radio", { name: "Animated forbidden page (403)", exact: true });
 await forbiddenOption.locator("..").click();
 await Promise.all([
@@ -1406,7 +1405,7 @@ await expiredPage.addInitScript(
 );
 await expiredPage.route("**/api/**", (route) => api(route));
 sessionRejected = true;
-await expiredPage.goto(`${baseUrl}/settings`);
+await expiredPage.goto(`${baseUrl}/admin/settings`);
 await expiredPage.locator('input[name="password"]').waitFor();
 check(
 	"HTML 401 clears the expired session and shows login",
