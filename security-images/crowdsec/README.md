@@ -2,9 +2,12 @@
 
 This build retains CrowdSec v1.8.1 at its immutable release commit and the official
 image's entrypoint, staged configuration, detection agent, LAPI, AppSec and every
-notification plugin. It rebuilds with Go 1.26.10, gRPC 1.83.2 and x/crypto 0.57.0,
-updates Alpine packages, and separately rebuilds yq 4.50.1 with x/net 0.60.0 and
-x/text 0.42.0. Native RE2 and upstream's static SQLite implementation stay enabled.
+notification plugin. It rebuilds with Go 1.26.12, gRPC 1.83.2 and x/crypto 0.60.0,
+updates Alpine packages, and separately rebuilds yq 4.50.1 against the same
+x/net 0.64.0 and x/text 0.44.0 floors that clear CVE-2026-97044, CVE-2026-97047
+and the Go 1.26.11 standard-library advisories; a klauspost/compress v1.20.2
+floor clears CVE-2026-116591. Native RE2 and upstream's static SQLite
+implementation stay enabled.
 The MIT license is included in the image.
 
 The old pgx/v4 driver uses end-of-life pgproto3/v2, which has no patched release.
