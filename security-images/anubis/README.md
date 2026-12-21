@@ -1,7 +1,7 @@
 # Patched Anubis build
 
-This build retains Techaro's Anubis v1.28.2 application and runtime layout while
-rebuilding its executable with the upstream-required Go 1.27.3, gRPC 1.84.0, x/text 0.42.0, x/net 0.60.0,
+This build retains Techaro's Anubis v1.29.1 application and runtime layout while
+rebuilding its executable with the upstream-required Go 1.27.5, gRPC 1.84.0, x/text 0.43.0, x/net 0.62.0,
 and cel.dev/cel-go 0.32.0. Source and runtime image are pinned to immutable
 revisions. The upstream MIT license is included in the final image.
 

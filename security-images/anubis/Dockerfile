@@ -2,10 +2,10 @@
 FROM rust:1.99.0-alpine3.23@sha256:42c2519fdf75d9e34cc61a1aaf34b1a684da9bfd65fe5daefef98d92a801b001 AS rust
 RUN rustup target add wasm32-unknown-unknown
 
-FROM golang:1.27.4-alpine3.23@sha256:f70850ef6ce341e8b6427f677049145d63c0b7ce002d4d7e3d464828b1b96dcd AS builder
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
 
-ARG ANUBIS_COMMIT=a1384fbf42e331652b6f5cc89fdbcdc255d25b8e
-ARG ANUBIS_VERSION=v1.28.2-mangyan1.security.2
+ARG ANUBIS_COMMIT=1b50fc1955294af9ebfd74383e07ad0d409c275f
+ARG ANUBIS_VERSION=v1.29.1-mangyan1.security.3
 ARG X_TEXT_VERSION=v0.43.0
 ARG X_NET_VERSION=v0.62.0
 ARG GRPC_VERSION=v1.84.0
@@ -18,9 +18,9 @@ RUN apk upgrade --no-cache -a && apk add --no-cache nodejs npm bash brotli zstd 
 WORKDIR /src
 RUN git init && git remote add origin https://github.com/TecharoHQ/anubis.git && \
 	git fetch --depth 1 origin "$ANUBIS_COMMIT" && git checkout --detach FETCH_HEAD && \
-	git fetch --depth 1 origin refs/tags/v1.28.2:refs/tags/v1.28.2 && \
+	git fetch --depth 1 origin refs/tags/v1.29.1:refs/tags/v1.29.1 && \
 	test "$(git rev-parse HEAD)" = "$ANUBIS_COMMIT" && \
-	test "$(git rev-parse 'v1.28.2^{commit}')" = "$ANUBIS_COMMIT"
+	test "$(git rev-parse 'v1.29.1^{commit}')" = "$ANUBIS_COMMIT"
 # Preserve the stable application and generated assets; patch its dependencies.
 RUN go get "golang.org/x/text@$X_TEXT_VERSION" "google.golang.org/grpc@$GRPC_VERSION" \
 	"cel.dev/cel-go@$CEL_GO_VERSION" "golang.org/x/net@$X_NET_VERSION" && go mod verify
@@ -34,12 +34,12 @@ RUN CGO_ENABLED=0 go build -mod=readonly -trimpath \
 	-o /out/anubis ./cmd/anubis
 
 # Keep upstream's non-root user, trust store, data, and runtime entrypoint.
-FROM ghcr.io/techarohq/anubis:v1.28.2@sha256:5fcbce70ee6168be5b226d19bec90111d0acd0daf13028fa06b044cf3ebbbd5f
+FROM ghcr.io/techarohq/anubis:v1.29.1@sha256:077444e53e9b6b92ed8c6a71074b5327911109a6a8e1c87b57aa8ef03919f76d
 COPY --from=builder /out/anubis /ko-app/anubis
 COPY --from=builder /src/LICENSE /licenses/anubis/LICENSE
 LABEL org.opencontainers.image.source="https://github.com/mangyan1/NPMplus" \
 	org.opencontainers.image.title="Anubis security build for NPMplus" \
-	org.opencontainers.image.version="v1.28.2-mangyan1.security.2" \
+	org.opencontainers.image.version="v1.29.1-mangyan1.security.3" \
 	org.opencontainers.image.licenses="MIT" \
 	io.npmplus.upstream.source="https://github.com/TecharoHQ/anubis" \
-	io.npmplus.upstream.revision="a1384fbf42e331652b6f5cc89fdbcdc255d25b8e"
+	io.npmplus.upstream.revision="1b50fc1955294af9ebfd74383e07ad0d409c275f"
