@@ -552,7 +552,15 @@ for service in "${configured_services[@]}"; do
 	[[ "$service" == crowdsec ]] || services+=("$service")
 done
 (( ${#services[@]} > 0 )) || { echo "npmplus: Compose has no public services" >&2; exit 1; }
-timeout --kill-after=5s 60s docker compose -f "$COMPOSE" up -d --no-deps "${services[@]}"
+# Docker can briefly retain a published port while (re)programming a
+# container's networking - the same release race the update path retries.
+# Give protected startup one bounded retry; a real port conflict still
+# fails here and trips the health gate below.
+if ! timeout --kill-after=5s 60s docker compose -f "$COMPOSE" up -d --no-deps "${services[@]}"; then
+	echo "npmplus: protected startup did not come up cleanly - retrying once after Docker releases ports" >&2
+	sleep 3
+	timeout --kill-after=5s 60s docker compose -f "$COMPOSE" up -d --no-deps "${services[@]}"
+fi
 
 deadline=$((SECONDS + 300))
 while ((SECONDS < deadline)); do
