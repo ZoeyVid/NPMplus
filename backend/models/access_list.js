@@ -37,7 +37,7 @@ class AccessList extends Model {
 
 	static tableName = "access_list";
 
-	static jsonAttributes = ["meta"];
+	static jsonAttributes = ["npmplus_geo_countries", "meta"];
 
 	static get relationMappings() {
 		return {
