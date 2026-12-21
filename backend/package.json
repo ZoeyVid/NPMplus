@@ -22,7 +22,7 @@
 		"express-rate-limit": "8.7.6",
 		"jose": "6.3.1",
 		"knex": "3.3.0",
-		"liquidjs": "10.31.0",
+		"liquidjs": "10.31.1",
 		"multer": "2.5.0",
 		"mysql2": "3.27.0",
 		"objection": "4.4.6",
