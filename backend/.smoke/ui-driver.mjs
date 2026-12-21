@@ -159,7 +159,7 @@ const proxyHosts = [
 	},
 ];
 
-let defaultSite = { id: "default-site", value: "congratulations", meta: { html: "<p>Custom fixture</p>" } };
+let defaultSite = { id: "default-site", value: "congratulations", npmplus_html: "<p>Custom fixture</p>" };
 let accountFailure = false;
 let sessionRejected = false;
 let rejectedRefreshes = 0;
