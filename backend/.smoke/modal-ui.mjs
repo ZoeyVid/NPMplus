@@ -16,7 +16,7 @@ try {
 		console.error(error.stack);
 	});
 	page.on("console", (message) => {
-		if (message.type() === "error" && !/status of (400|401|403|503)/u.test(message.text()))
+		if (message.type() === "error" && !/status of (?<status>400|401|403|503)/u.test(message.text()))
 			errors.push(message.text());
 	});
 	await page.goto(`${base}/login`, { waitUntil: "load" });
@@ -27,7 +27,7 @@ try {
 	const dialog = page.getByRole("dialog");
 	const cancel = async (name) => {
 		await dialog
-			.getByRole("button", { name: /^(Cancel|Close)$/u })
+			.getByRole("button", { name: /^(?<action>Cancel|Close)$/u })
 			.last()
 			.click();
 		try {
@@ -62,7 +62,7 @@ try {
 		}
 		await cancel(name);
 	};
-	await page.goto(`${base}/users`, { waitUntil: "load" });
+	await page.goto(`${base}/admin/users`, { waitUntil: "load" });
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.getByRole("button", { name: "Add User", exact: true }).click();
 	await invalid("empty user form");
@@ -101,22 +101,22 @@ try {
 	await page.getByRole("link", { name: "Change Password", exact: true }).click();
 	await invalid("empty change-password form");
 	for (const [route, button, name] of [
-		["/nginx/redirection", "Add Redirection Host", "redirection"],
-		["/nginx/404", "Add 404 Host", "404 host"],
-		["/nginx/stream", "Add Stream", "stream"],
-		["/access", "Add Access List", "access list"],
+		["/nginx/redirection-hosts", "Add Redirection Host", "redirection"],
+		["/nginx/dead-hosts", "Add 404 Host", "404 host"],
+		["/nginx/streams", "Add Stream", "stream"],
+		["/nginx/access-lists", "Add Access List", "access list"],
 	]) {
 		await page.goto(`${base}${route}`, { waitUntil: "load" });
 		await page.getByRole("button", { name: button, exact: true }).click();
 		await invalid(`empty ${name} form`);
 	}
-	await page.goto(`${base}/certificates`, { waitUntil: "load" });
+	await page.goto(`${base}/nginx/certificates`, { waitUntil: "load" });
 	for (const name of [/Certbot.*HTTP/iu, /Certbot.*DNS/iu, /^Custom Certificate$/u, /^mTLS$/u]) {
 		await page.getByRole("button", { name: "Add Certificate", exact: true }).click();
 		await page.getByRole("button", { name }).click();
 		await invalid(`empty certificate ${name}`);
 	}
-	await page.goto(`${base}/audit-log`, { waitUntil: "load" });
+	await page.goto(`${base}/admin/audit-log`, { waitUntil: "load" });
 	await page.getByRole("button", { name: "View Details", exact: true }).first().click();
 	await cancel("audit event details");
 	// Renewal begins immediately on opening. Intercept only this synthetic
@@ -155,7 +155,7 @@ try {
 			await route.fulfill({ json: url.pathname.endsWith("/900001") ? certificate : [certificate] });
 		}
 	});
-	await page.goto(`${base}/certificates`, { waitUntil: "load" });
+	await page.goto(`${base}/nginx/certificates`, { waitUntil: "load" });
 	const certRow = page.getByRole("row").filter({ hasText: "renewal.example.test" });
 	await certRow.locator("button.dropdown-toggle").click();
 	await certRow.getByRole("button", { name: /renew/iu }).click();
@@ -163,7 +163,7 @@ try {
 	await cancel("failed certificate renewal fixture");
 	assert.equal(renewalRequests, 1);
 	await page.unroute(certificateRoutes);
-	await page.goto(`${base}/users`, { waitUntil: "load" });
+	await page.goto(`${base}/admin/users`, { waitUntil: "load" });
 	await action("Delete");
 	await dialog.getByRole("button", { name: "Delete", exact: true }).click();
 	await dialog.waitFor({ state: "hidden" });

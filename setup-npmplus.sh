@@ -252,7 +252,7 @@ normalize_firewall_bouncer_config() {
 	# after the installer replaces the main file. This config is installer-owned
 	# whenever the marker exists, so remove the stale package overlay explicitly.
 	rm -f -- "${config}.local"
-	if command -v ip >/dev/null && ip -6 address show scope global | grep -q 'inet6 '; then
+	if command -v ip >/dev/null && grep -q 'inet6 ' <<< "$(ip -6 address show scope global)"; then
 		disable_ipv6=false
 	fi
 	tmp=$(mktemp "${config}.tmp.XXXXXX")
@@ -504,11 +504,35 @@ COMPOSE=/opt/npmplus/compose.yaml
 /usr/local/sbin/npmplus-boot-guard apply
 timeout --kill-after=5s 30s docker compose -f "$COMPOSE" up -d crowdsec
 /usr/local/sbin/npmplus-wait-for-crowdsec-lapi
-systemctl is-active --quiet crowdsec-firewall-bouncer.service
+# The bouncer unit can still be activating when this script runs, and the host
+# bouncer installs its crowdsec-blacklists rules asynchronously after that, so
+# wait for both readiness signals instead of probing them once: under set -e a
+# single early probe aborts protected startup ("control process exited").
+for _ in $(seq 1 120); do
+	systemctl is-active --quiet crowdsec-firewall-bouncer.service && break
+	sleep 1
+done
+if ! systemctl is-active --quiet crowdsec-firewall-bouncer.service; then
+	echo "npmplus: crowdsec-firewall-bouncer.service not active within 120s; boot guard remains active" >&2
+	exit 1
+fi
 
-rules=$(iptables-save)
-grep -Eq '^-A INPUT .*--match-set crowdsec-blacklists src.* -j (DROP|REJECT)$' <<<"$rules"
-grep -Eq '^-A FORWARD .*--match-set crowdsec-blacklists src.* -j (DROP|REJECT)$' <<<"$rules"
+wait_bouncer_rules() { # $1 = chain (INPUT|FORWARD), $2 = budget in seconds
+	local chain="$1" budget="$2" deadline rules
+	deadline=$((SECONDS + budget))
+	while :; do
+		rules=$(iptables-save)
+		if grep -Eq "^-A ${chain} .*--match-set crowdsec-blacklists src.* -j (DROP|REJECT)\$" <<<"$rules"; then
+			return 0
+		fi
+		((SECONDS < deadline)) || break
+		sleep 1
+	done
+	echo "npmplus: crowdsec-blacklists ${chain} rules were not installed within ${budget}s; boot guard remains active" >&2
+	return 1
+}
+wait_bouncer_rules INPUT 120
+wait_bouncer_rules FORWARD 120
 # The v0.0.25 bouncer reports READY after starting its decision-stream goroutine.
 # Keep listeners closed for a short initial-stream grace period, then prove the
 # rules remain installed.
@@ -528,7 +552,15 @@ for service in "${configured_services[@]}"; do
 	[[ "$service" == crowdsec ]] || services+=("$service")
 done
 (( ${#services[@]} > 0 )) || { echo "npmplus: Compose has no public services" >&2; exit 1; }
-timeout --kill-after=5s 60s docker compose -f "$COMPOSE" up -d --no-deps "${services[@]}"
+# Docker can briefly retain a published port while (re)programming a
+# container's networking - the same release race the update path retries.
+# Give protected startup one bounded retry; a real port conflict still
+# fails here and trips the health gate below.
+if ! timeout --kill-after=5s 60s docker compose -f "$COMPOSE" up -d --no-deps "${services[@]}"; then
+	echo "npmplus: protected startup did not come up cleanly - retrying once after Docker releases ports" >&2
+	sleep 3
+	timeout --kill-after=5s 60s docker compose -f "$COMPOSE" up -d --no-deps "${services[@]}"
+fi
 
 deadline=$((SECONDS + 300))
 while ((SECONDS < deadline)); do
@@ -823,7 +855,7 @@ run_crowdsec_doctor() (
 		doctor_note "then rejects every key the container's cscli ever registered"
 		doctor_note "fix: sudo apt remove crowdsec; docker compose -f $COMPOSE_FILE up -d crowdsec"
 		fail=1
-	elif command -v ss >/dev/null && ss -ltnp 2>/dev/null | grep ':8080' | grep -qv docker-proxy; then
+	elif command -v ss >/dev/null && grep -qv docker-proxy <<< "$(ss -ltnp 2>/dev/null | grep ':8080')"; then
 		doctor_bad "port 8080 is owned by something other than docker:"
 		ss -ltnp 2>/dev/null | grep ':8080' | sed 's/^/        /'
 		fail=1
@@ -855,7 +887,7 @@ run_crowdsec_doctor() (
 	fi
 
 	doctor_header "5. registration known to crowdsec"
-	if docker exec crowdsec cscli bouncers list 2>/dev/null | grep -qi "npmplus-ui"; then
+	if grep -qi "npmplus-ui" <<< "$(docker exec crowdsec cscli bouncers list 2>/dev/null)"; then
 		doctor_ok "npmplus-ui bouncer exists"
 		docker exec crowdsec cscli bouncers list 2>/dev/null | grep -iE "name|npmplus" | head -3 | sed 's/^/        /'
 	else
@@ -1242,16 +1274,16 @@ register_bouncer() { # $1 = name -> key on stdout (empty on failure)
 # verify = ask the lapi, so a heal only fires on a key it actually rejects.
 bouncer_key_works() { # $1 = bouncer key -> 0 when the lapi accepts it
 	[[ -n "$1" ]] || return 1
-	printf 'header = "X-Api-Key: %s"\n' "$1" | \
+	grep -q '^200' <<< "$(printf 'header = "X-Api-Key: %s"\n' "$1" | \
 		curl -sS -m 5 -o /dev/null -w '%{http_code}' --config - \
-		"http://127.0.0.1:8080/v1/decisions?limit=1" 2>/dev/null | grep -q '^200'
+		"http://127.0.0.1:8080/v1/decisions?limit=1" 2>/dev/null)"
 }
 
 machine_key_works() { # $1 = machine id, $2 = password -> 0 on a working login
 	[[ -n "$2" ]] || return 1
-	printf '{"machine_id":"%s","password":"%s"}' "$1" "$2" | \
+	grep -q '^200' <<< "$(printf '{"machine_id":"%s","password":"%s"}' "$1" "$2" | \
 		curl -sS -m 5 -o /dev/null -w '%{http_code}' -H "Content-Type: application/json" \
-		--data-binary @- "http://127.0.0.1:8080/v1/watchers/login" 2>/dev/null | grep -q '^200'
+		--data-binary @- "http://127.0.0.1:8080/v1/watchers/login" 2>/dev/null)"
 }
 
 register_machine() { # $1 = name -> machine password on stdout (empty on failure)
@@ -1579,7 +1611,7 @@ PYTHON
 
 	# crowdsec state: only when the backup carries it and this install runs it
 	if [[ "$has_crowdsec" == 1 && -d "$extract/opt/crowdsec" ]]; then
-		if docker compose -f "$COMPOSE_FILE" config --services | grep -qx crowdsec; then
+		if grep -qx crowdsec <<< "$(docker compose -f "$COMPOSE_FILE" config --services)"; then
 			rm -rf "$CROWDSEC_DIR"
 			cp -a "$extract/opt/crowdsec" "$CROWDSEC_DIR"
 			# New archives carry a consistent online copy, never live SQLite/WAL files.
@@ -1611,7 +1643,7 @@ PYTHON
 
 	# a restored crowdsec sqlite can have lost key registrations (the classic
 	# rollback case) - re-register anything the LAPI rejects, like --update does
-	if docker compose -f "$COMPOSE_FILE" config --services | grep -qx crowdsec; then
+	if grep -qx crowdsec <<< "$(docker compose -f "$COMPOSE_FILE" config --services)"; then
 		for _ in $(seq 1 60); do
 			docker exec crowdsec cscli lapi status >/dev/null 2>&1 && break
 			sleep 2
@@ -1653,7 +1685,7 @@ PYTHON
 	for _ in $(seq 1 60); do
 		if [[ -n "$published" ]]; then
 			if timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/443' && \
-				curl -fkSs --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api | grep -qE '"status"[[:space:]]*:[[:space:]]*"OK"'; then
+				grep -qE '"status"[[:space:]]*:[[:space:]]*"OK"' <<< "$(curl -fkSs --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api)"; then
 				restore_complete=true
 				say "restore complete"
 				echo "  restored from: $supplied_source"
@@ -1663,7 +1695,7 @@ PYTHON
 			fi
 		else
 			state=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' npmplus 2>/dev/null || true)
-			if [[ "$state" == "healthy" ]] && docker exec npmplus curl -fkSs --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api | grep -qE '"status"[[:space:]]*:[[:space:]]*"OK"'; then
+			if [[ "$state" == "healthy" ]] && grep -qE '"status"[[:space:]]*:[[:space:]]*"OK"' <<< "$(docker exec npmplus curl -fkSs --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api)"; then
 				restore_complete=true
 				say "restore complete (no published 443 in this compose - container verified)"
 				echo "  restored from: $supplied_source"
@@ -2089,8 +2121,7 @@ erase_bootstrap_admin_secret() {
 }
 
 npmplus_uses_bootstrap_secret_mount() {
-	docker inspect --format '{{range .Mounts}}{{println .Source}}{{end}}' npmplus 2>/dev/null |
-		grep -Fxq "$ADMIN_SECRET_FILE"
+	grep -Fxq "$ADMIN_SECRET_FILE" <<< "$(	docker inspect --format '{{range .Mounts}}{{println .Source}}{{end}}' npmplus 2>/dev/null)"
 }
 
 wait_for_npmplus_healthy() {
@@ -3140,7 +3171,7 @@ EOF
 	/usr/local/bin/npmplus-collect-enforcement || true
 say "installing monthly safe-update (snapshot -> update -> health check -> auto-revert)"
 # the cron needs the setup script at a known path; running via curl|bash has no file to copy
-if [[ -f "$0" ]] && head -1 "$0" | grep -q '^#!/bin/bash'; then
+if [[ -f "$0" ]] && grep -q '^#!/bin/bash' <<< "$(head -1 "$0")"; then
 	setup_source=$(readlink -f "$0")
 	setup_target=$(readlink -f "$DATA_DIR/setup-npmplus.sh" 2>/dev/null || printf '%s/setup-npmplus.sh' "$DATA_DIR")
 	[[ "$setup_source" == "$setup_target" ]] || cp -a "$setup_source" "$DATA_DIR/setup-npmplus.sh"
@@ -3821,16 +3852,16 @@ docker ps --format '{{.Names}}' 2>/dev/null | grep -qx crowdsec || { log "crowds
 
 bouncer_key_works() { # $1 = bouncer key -> 0 when the lapi accepts it
 	[[ -n "$1" ]] || return 1
-	printf 'header = "X-Api-Key: %s"\n' "$1" | \
+	grep -q '^200' <<< "$(printf 'header = "X-Api-Key: %s"\n' "$1" | \
 		curl -sS -m 5 -o /dev/null -w '%{http_code}' --config - \
-		"http://127.0.0.1:8080/v1/decisions?limit=1" 2>/dev/null | grep -q '^200'
+		"http://127.0.0.1:8080/v1/decisions?limit=1" 2>/dev/null)"
 }
 
 machine_key_works() { # $1 = machine id, $2 = password -> 0 on a working login
 	[[ -n "$2" ]] || return 1
-	printf '{"machine_id":"%s","password":"%s"}' "$1" "$2" | \
+	grep -q '^200' <<< "$(printf '{"machine_id":"%s","password":"%s"}' "$1" "$2" | \
 		curl -sS -m 5 -o /dev/null -w '%{http_code}' -H "Content-Type: application/json" \
-		--data-binary @- "http://127.0.0.1:8080/v1/watchers/login" 2>/dev/null | grep -q '^200'
+		--data-binary @- "http://127.0.0.1:8080/v1/watchers/login" 2>/dev/null)"
 }
 
 register_bouncer() { # $1 = name -> key on stdout (empty on failure)
@@ -4587,7 +4618,7 @@ ENV_TZ="      - $(yaml_quote "TZ=$TZ")"
 # Disable IPv6 only when the host has no global IPv6 address.
 ENV_DISABLE_IPV6=""
 FW_IPV6_ENABLED="false"
-if command -v ip >/dev/null && ip -6 address show scope global | grep -q 'inet6 '; then
+if command -v ip >/dev/null && grep -q 'inet6 ' <<< "$(ip -6 address show scope global)"; then
 	FW_IPV6_ENABLED="true"
 else
 	ENV_DISABLE_IPV6="      - \"DISABLE_IPV6=true\""
@@ -5045,7 +5076,7 @@ if [[ "$USE_UFW" == "y" ]]; then
 	say "configuring UFW"
 	# `ufw show added` exposes configured rules even while UFW is inactive and
 	# catches DENY/LIMIT-only rule sets too.
-	if ufw show added 2>/dev/null | grep -qE '^[[:space:]]*ufw[[:space:]]' && ! confirm "UFW already has rules - reset them to the recommended set?" "n"; then
+	if grep -qE '^[[:space:]]*ufw[[:space:]]' <<< "$(ufw show added 2>/dev/null)" && ! confirm "UFW already has rules - reset them to the recommended set?" "n"; then
 		echo "keeping existing UFW rules - only adding 443 if missing"
 	else
 		SSH_PORT=22

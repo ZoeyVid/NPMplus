@@ -3,7 +3,7 @@
 
 import { Model } from "objection";
 import db from "../db.js";
-import { convertBoolFieldsToInt, convertIntFieldsToBool, removeCertificateFields } from "../lib/helpers.js";
+import { certificateFields, convertBoolFieldsToInt, convertIntFieldsToBool } from "../lib/helpers.js";
 import Certificate from "./certificate.js";
 import now from "./now_helper.js";
 import User from "./user.js";
@@ -40,7 +40,8 @@ class RedirectionHost extends Model {
 	}
 
 	$formatDatabaseJson(json) {
-		const thisJson = convertBoolFieldsToInt(removeCertificateFields(json), boolFields);
+		for (const key of certificateFields) delete json[key];
+		const thisJson = convertBoolFieldsToInt(json, boolFields);
 		return super.$formatDatabaseJson(thisJson);
 	}
 

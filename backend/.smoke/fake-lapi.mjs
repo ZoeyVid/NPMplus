@@ -223,7 +223,7 @@ const server = http.createServer((req, res) => {
 			const since = url.searchParams.get("since");
 			if (since) {
 				// parse the crowdsec duration syntax: 24h, 1h, 30m, 7d...
-				const match = /^([1-9][0-9]*)(s|m|h|d)$/u.exec(since);
+				const match = /^(?<amount>[1-9][0-9]*)(?<unit>s|m|h|d)$/u.exec(since);
 				if (!match) return send(400, { message: `bad since: ${since}` });
 				const unitSeconds = { s: 1, m: 60, h: 3600, d: 86400 }[match[2]];
 				const cutoff = Date.now() - Number(match[1]) * unitSeconds * 1000;

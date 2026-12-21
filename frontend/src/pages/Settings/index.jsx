@@ -1,9 +1,8 @@
 import { HasPermission } from "src/components";
-import { ADMIN, VIEW } from "src/modules/Permissions";
 import Layout from "./Layout";
 
 const Settings = () => (
-	<HasPermission section={ADMIN} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section="admin" permission="view" pageLoading loadingNoLogo>
 		<Layout />
 	</HasPermission>
 );

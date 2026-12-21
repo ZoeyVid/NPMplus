@@ -1,17 +1,18 @@
 import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert } from "react-bootstrap";
-import Modal from "react-bootstrap/Modal";
 import {
+	Alert,
 	Button,
 	CodeBlock,
 	DirectoryField,
 	DomainNamesField,
 	Loading,
+	Modal,
 	NginxConfigField,
 	SSLCertificateField,
 	SSLOptionsFields,
+	showModal,
 } from "src/components";
 import {
 	useDirectorySuggestions,
@@ -21,22 +22,26 @@ import {
 	useUser,
 } from "src/hooks";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
-import { hasPermission, MANAGE, REDIRECTION_HOSTS } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 const showRedirectionHostModal = (id, isClone) => {
-	void EasyModal.show(RedirectionHostModal, { id, isClone });
+	showModal(RedirectionHostModal, { id, isClone });
 };
 
-const RedirectionHostModal = EasyModal.create(({ id, isClone, visible, remove, close, formRef }) => {
+const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useRedirectionHost(id);
 	const { mutateAsync: setRedirectionHost } = useSetRedirectionHost();
 	const { data: allRedirectionHosts } = useRedirectionHosts();
 	const suggestions = useDirectorySuggestions(allRedirectionHosts);
 	const { data: currentUser } = useUser("me");
-	const canManage = hasPermission(REDIRECTION_HOSTS, MANAGE, currentUser?.permissions, currentUser?.npmplusIsAdmin);
+	const canManage = hasPermission(
+		"redirectionHosts",
+		"manage",
+		currentUser?.permissions,
+		currentUser?.npmplusIsAdmin,
+	);
 	const [errorMsg, setErrorMsg] = useState(null);
 
 	const onSubmit = async (values, { setFieldValue }) => {
@@ -64,14 +69,12 @@ const RedirectionHostModal = EasyModal.create(({ id, isClone, visible, remove, c
 	};
 
 	return (
-		<Modal show={visible} backdrop={canManage ? "static" : true} onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T
-						id={id !== "new" && !isClone ? "object.edit" : "object.add"}
-						tData={{ object: "redirection-host" }}
-					/>
-				</Modal.Title>
+		<Modal backdrop={canManage && "static"}>
+			<Modal.Header>
+				<T
+					id={id !== "new" && !isClone ? "object.edit" : "object.add"}
+					tData={{ object: "redirection-host" }}
+				/>
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -105,10 +108,12 @@ const RedirectionHostModal = EasyModal.create(({ id, isClone, visible, remove, c
 				>
 					{({ values }) => (
 						<Form onInvalid={showTabOfInvalid}>
-							<Modal.Body className="p-0">
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body p-0">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 								<div className="card m-0 border-0">
 									<div className="card-header">
 										<ul className="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
@@ -295,8 +300,8 @@ const RedirectionHostModal = EasyModal.create(({ id, isClone, visible, remove, c
 										</fieldset>
 									</div>
 								</div>
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id={canManage ? "cancel" : "action.close"} />
 								</Button>
@@ -305,13 +310,13 @@ const RedirectionHostModal = EasyModal.create(({ id, isClone, visible, remove, c
 										<T id="save" />
 									</Button>
 								)}
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showRedirectionHostModal };

@@ -130,7 +130,7 @@ const recordAddresses = async (text, now = Date.now()) => {
 		});
 	});
 };
-const ATTEMPT_LINE = /^(\d{13}) (accepted|failed) ([0-9a-fA-F.:]{2,45}) [a-f0-9-]{36}$/u;
+const ATTEMPT_LINE = /^(?<timestamp>\d{13}) (?<outcome>accepted|failed) (?<ip>[0-9a-fA-F.:]{2,45}) [a-f0-9-]{36}$/u;
 const recordAttempts = async (text, now = Date.now()) => {
 	await db().transaction(async (trx) => {
 		for (const line of text

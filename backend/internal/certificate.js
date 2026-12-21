@@ -22,7 +22,7 @@ import pjson from "../package.json" with { type: "json" };
 import internalAuditLog from "./audit-log.js";
 import internalNginx from "./nginx.js";
 
-const cnPattern = /\bCN=([^\n]+)/iu;
+const cnPattern = /\bCN=(?<cn>[^\n]+)/iu;
 
 const internalCertificate = {
 	allowedSslFiles: ["certificate", "certificate_key"],
@@ -144,7 +144,7 @@ const internalCertificate = {
 						expires_on: dayjs.unix(certInfo.dates.to).format("YYYY-MM-DD HH:mm:ss"),
 					});
 
-				await internalCertificate.addCreatedAuditLog(access, savedRow);
+					await internalCertificate.addCreatedAuditLog(access, savedRow);
 
 					return savedRow;
 				} catch (err) {

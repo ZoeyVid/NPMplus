@@ -2,19 +2,16 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import cn from "clsx";
 import { Field, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert } from "react-bootstrap";
-import Modal from "react-bootstrap/Modal";
 import { createCertificate, testHttpCertificate } from "src/api/backend";
-import { Button, CodeBlock, DomainNamesField } from "src/components";
+import { Alert, Button, CodeBlock, DomainNamesField, Modal, showModal } from "src/components";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { showObjectSuccess } from "src/notifications";
 
 const showHTTPCertificateModal = () => {
-	void EasyModal.show(HTTPCertificateModal);
+	showModal(HTTPCertificateModal);
 };
 
-const HTTPCertificateModal = EasyModal.create(({ visible, remove, close, formRef }) => {
+const HTTPCertificateModal = ({ remove, close, formRef }) => {
 	const [errorMsg, setErrorMsg] = useState(null);
 	const [isTesting, setIsTesting] = useState(false);
 	const [testResults, setTestResults] = useState(null);
@@ -87,7 +84,7 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove, close, formRef
 	);
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={isTesting ? undefined : close}>
+		<Modal backdrop="static" locked={isTesting}>
 			<Formik
 				innerRef={formRef}
 				initialValues={{
@@ -99,15 +96,15 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove, close, formRef
 			>
 				{({ values }) => (
 					<Form>
-						<Modal.Header closeButton>
-							<Modal.Title>
-								<T id="object.add" tData={{ object: "lets-encrypt-via-http" }} />
-							</Modal.Title>
+						<Modal.Header>
+							<T id="object.add" tData={{ object: "lets-encrypt-via-http" }} />
 						</Modal.Header>
-						<Modal.Body className="p-0">
-							<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-								{errorMsg}
-							</Alert>
+						<div className="modal-body p-0">
+							{errorMsg && (
+								<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+									{errorMsg}
+								</Alert>
+							)}
 							<div className="card m-0 border-0">
 								<div className="card-body">
 									<p className="text-warning">
@@ -147,8 +144,8 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove, close, formRef
 									</div>
 								) : null}
 							</div>
-						</Modal.Body>
-						<Modal.Footer>
+						</div>
+						<div className="modal-footer">
 							<Button onClick={close} disabled={isTesting}>
 								<T id="cancel" />
 							</Button>
@@ -169,12 +166,12 @@ const HTTPCertificateModal = EasyModal.create(({ visible, remove, close, formRef
 									<T id="save" />
 								</Button>
 							</div>
-						</Modal.Footer>
+						</div>
 					</Form>
 				)}
 			</Formik>
 		</Modal>
 	);
-});
+};
 
 export { showHTTPCertificateModal };

@@ -21,3 +21,13 @@
 	outline: var(--tblr-focus-ring, var(--tblr-focus-ring-width) solid var(--tblr-focus-ring-color));
 	outline-offset: var(--tblr-focus-ring-offset);
 }
+
+html,
+.modal {
+	scrollbar-gutter: stable both-edges;
+}
+
+html:has(dialog.modal:modal) {
+	overflow: hidden;
+	scrollbar-gutter: auto;
+}

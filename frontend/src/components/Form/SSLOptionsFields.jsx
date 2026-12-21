@@ -55,8 +55,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 		}
 	};
 
-	const toggleClasses = "form-check-input";
-	const toggleEnabled = cn(toggleClasses, color);
+	const toggleEnabled = cn("form-check-input", color);
 
 	const getHttpOptions = () => (
 		<div>
@@ -66,7 +65,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 						{({ field }) => (
 							<label className="form-check form-switch mt-1">
 								<input
-									className={sslForced ? toggleEnabled : toggleClasses}
+									className={sslForced ? toggleEnabled : "form-check-input"}
 									type="checkbox"
 									checked={sslForced}
 									onChange={(e) => handleToggleChange(e, field.name)}
@@ -85,7 +84,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 						{({ field }) => (
 							<label className="form-check form-switch mt-1">
 								<input
-									className={npmplusHttp3Support ? toggleEnabled : toggleClasses}
+									className={npmplusHttp3Support ? toggleEnabled : "form-check-input"}
 									type="checkbox"
 									checked={npmplusHttp3Support}
 									onChange={(e) => handleToggleChange(e, field.name)}
@@ -106,7 +105,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 						{({ field }) => (
 							<label className="form-check form-switch mt-1">
 								<input
-									className={hstsEnabled ? toggleEnabled : toggleClasses}
+									className={hstsEnabled ? toggleEnabled : "form-check-input"}
 									type="checkbox"
 									checked={hstsEnabled}
 									onChange={(e) => handleToggleChange(e, field.name)}
@@ -125,7 +124,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 						{({ field }) => (
 							<label className="form-check form-switch mt-1">
 								<input
-									className={hstsSubdomains ? toggleEnabled : toggleClasses}
+									className={hstsSubdomains ? toggleEnabled : "form-check-input"}
 									type="checkbox"
 									checked={hstsSubdomains}
 									onChange={(e) => handleToggleChange(e, field.name)}
@@ -151,7 +150,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 						{({ field }) => (
 							<label className="form-check form-switch mt-1">
 								<input
-									className={npmplusMtlsVerifyClientOptional ? toggleEnabled : toggleClasses}
+									className={npmplusMtlsVerifyClientOptional ? toggleEnabled : "form-check-input"}
 									type="checkbox"
 									checked={npmplusMtlsVerifyClientOptional}
 									onChange={(e) => handleToggleChange(e, field.name)}
@@ -174,7 +173,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 										className={
 											npmplusMtlsBypassAuthRequest === true && mtlsBypassAuthRequestPossible
 												? toggleEnabled
-												: toggleClasses
+												: "form-check-input"
 										}
 										type="checkbox"
 										checked={npmplusMtlsBypassAuthRequest === true && mtlsBypassAuthRequestPossible}
@@ -199,7 +198,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 							{({ field }) => (
 								<label className="form-check form-switch mt-1">
 									<input
-										className={reuseKey ? toggleEnabled : toggleClasses}
+										className={reuseKey ? toggleEnabled : "form-check-input"}
 										type="checkbox"
 										checked={Boolean(reuseKey)}
 										onChange={(e) => handleToggleChange(e, field.name)}
@@ -215,7 +214,7 @@ export function SSLOptionsFields({ forHttp = true, forProxyHost, color }) {
 					<div className="col-6">
 						<label className="form-check form-switch mt-1">
 							<input
-								className={dnsChallenge ? toggleEnabled : toggleClasses}
+								className={dnsChallenge ? toggleEnabled : "form-check-input"}
 								type="checkbox"
 								checked={dnsChallenge}
 								onChange={handleDnsChallengeChange}

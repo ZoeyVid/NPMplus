@@ -1,8 +1,7 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import Alert from "react-bootstrap/Alert";
 import { deleteCertificate, downloadCertificate } from "src/api/backend";
-import { certificateProviderTranslation, HasPermission, LoadingPage } from "src/components";
+import { Alert, HasPermission, LoadingPage, providerTranslations } from "src/components";
 import { useCertificates } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import {
@@ -13,7 +12,6 @@ import {
 	showReachabilityModal,
 	showRenewCertificateModal,
 } from "src/modals";
-import { CERTIFICATES, MANAGE } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -86,7 +84,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={CERTIFICATES} permission={MANAGE} hideError>
+								<HasPermission section="certificates" permission="manage" hideError>
 									{data?.length ? (
 										<div className="dropdown">
 											<button
@@ -168,7 +166,7 @@ export default function TableWrapper() {
 										<div>{certificate.niceName}</div>
 									) : null}
 									<div>
-										<T id={certificateProviderTranslation(certificate.provider)} />
+										<T id={providerTranslations[certificate.provider]} />
 										{certificate.npmplusDnsProvider ? ` – ${certificate.npmplusDnsProvider}` : null}
 									</div>
 									<div>

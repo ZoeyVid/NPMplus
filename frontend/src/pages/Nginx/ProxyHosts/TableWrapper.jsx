@@ -1,13 +1,11 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import Alert from "react-bootstrap/Alert";
 import { deleteProxyHost, toggleProxyHost } from "src/api/backend";
-import { Button, HasPermission, LoadingPage } from "src/components";
-import { getDirectory, useProxyHosts } from "src/hooks";
+import { Alert, Button, HasPermission, LoadingPage } from "src/components";
+import { useProxyHosts, useUpstreams } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showProxyHostModal } from "src/modals";
 import { forwardSummary } from "src/modules/Forward";
-import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -20,11 +18,12 @@ export default function TableWrapper() {
 		"certificate",
 		"mtls_certificate",
 	]);
+	const { data: upstreams, isPending: upstreamsPending } = useUpstreams("proxy");
 
 	// this can happen if someone deletes the last item while searching
 	if (search !== "" && !data?.length) setSearch("");
 
-	if (isPending) {
+	if (isPending || upstreamsPending) {
 		return <LoadingPage />;
 	}
 
@@ -44,19 +43,20 @@ export default function TableWrapper() {
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter((item) => {
-			const directory = getDirectory(item).toLowerCase();
+			const directory = item.npmplusDirectory.toLowerCase();
 			return (
 				item.domainNames.some((domain) => domain.toLowerCase().includes(search)) ||
-				forwardSummary(item).toLowerCase().includes(search) ||
+				forwardSummary(item, upstreams).toLowerCase().includes(search) ||
 				directory.includes(search)
 			);
 		});
 	}
 
 	const displayedHosts = filtered ?? data ?? [];
-	const groupingActive = displayedHosts.some(getDirectory);
+	const groupingActive = displayedHosts.some((item) => item.npmplusDirectory);
 
 	const sharedTableProps = {
+		upstreams,
 		isFiltered: search,
 		isFetching,
 		sorting,
@@ -107,7 +107,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
+								<HasPermission section="proxyHosts" permission="manage" hideError>
 									{data?.length ? (
 										<Button
 											size="sm"
@@ -124,7 +124,7 @@ export default function TableWrapper() {
 				</div>
 				<Table
 					data={displayedHosts}
-					groupBy={groupingActive ? getDirectory : undefined}
+					groupBy={groupingActive ? (item) => item.npmplusDirectory : undefined}
 					renderGroupLabel={(key) => (key === "" ? <T id="proxy-host.no-directory" /> : key)}
 					{...sharedTableProps}
 				/>

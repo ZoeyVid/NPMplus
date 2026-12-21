@@ -2,18 +2,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useIntervalWhen } from "rooks";
 import { deleteToken, getToken, refreshToken, revokeSessions, verifyTotp } from "src/api/backend";
-import AuthStore from "src/modules/AuthStore";
 import { getCookie } from "src/modules/Cookies";
 
 const AuthContext = createContext(null);
 
 function AuthProvider({ children, tokenRefreshInterval = 5 * 60 * 1000 }) {
 	const queryClient = useQueryClient();
-	const [authenticated, setAuthenticated] = useState(AuthStore.hasActiveToken());
+	const [authenticated, setAuthenticated] = useState(Date.parse(localStorage.getItem("auth")) - 60000 > Date.now());
 	const [totpChallenge, setTotpChallenge] = useState(() => getCookie("__Host-npmplus_oidc_totp_required") === "true");
 
 	const handleTokenUpdate = (response) => {
-		AuthStore.set(response);
+		localStorage.setItem("auth", response.expires);
 		setAuthenticated(true);
 		setTotpChallenge(false);
 	};
@@ -35,20 +34,16 @@ function AuthProvider({ children, tokenRefreshInterval = 5 * 60 * 1000 }) {
 		handleTokenUpdate(response);
 	};
 
-	const cancelTotp = () => {
-		setTotpChallenge(false);
-	};
-
 	const logout = async () => {
 		await deleteToken();
-		AuthStore.clear();
+		localStorage.removeItem("auth");
 		setAuthenticated(false);
 		queryClient.clear();
 	};
 
 	const logoutEverywhere = async () => {
 		await revokeSessions("me");
-		AuthStore.clear();
+		localStorage.removeItem("auth");
 		setAuthenticated(false);
 		queryClient.clear();
 	};
@@ -96,7 +91,7 @@ function AuthProvider({ children, tokenRefreshInterval = 5 * 60 * 1000 }) {
 		totpChallenge,
 		login,
 		submitTotp,
-		cancelTotp,
+		setTotpChallenge,
 		logout,
 		logoutEverywhere,
 	};

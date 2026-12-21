@@ -60,7 +60,7 @@ for c in crowdsec npmplus; do
 			state_error=$(docker inspect --format '{{.State.Error}}' "$c" 2>/dev/null || true)
 			[[ -z "$state_error" ]] || note "Docker error: $state_error"
 			if [[ "$c" == "npmplus" ]] && \
-				docker inspect --format '{{range .Mounts}}{{println .Source}}{{end}}' npmplus 2>/dev/null | grep -Fxq "$ADMIN_SECRET_FILE" && \
+				grep -Fxq "$ADMIN_SECRET_FILE" <<< "$(docker inspect --format '{{range .Mounts}}{{println .Source}}{{end}}' npmplus 2>/dev/null)" && \
 				[[ ! -e "$ADMIN_SECRET_FILE" ]]; then
 				note "cause: the container retains a deleted one-time administrator secret mount"
 				note "repair: download the current setup-npmplus.sh, then run it with --update"
@@ -89,7 +89,7 @@ if package_is_installed crowdsec; then
 	note "then rejects every key the container's cscli ever registered"
 	note "fix: sudo apt remove crowdsec; docker compose -f $DATA_DIR/compose.yaml up -d crowdsec"
 	fail=1
-elif command -v ss >/dev/null && ss -ltnp 2>/dev/null | grep ':8080' | grep -qv docker-proxy; then
+elif command -v ss >/dev/null && grep -qv docker-proxy <<< "$(ss -ltnp 2>/dev/null | grep ':8080')"; then
 	bad "port 8080 is owned by something other than docker:"
 	ss -ltnp 2>/dev/null | grep ':8080' | sed 's/^/        /'
 	fail=1
@@ -121,7 +121,7 @@ else
 fi
 
 hdr "5. registration known to crowdsec"
-if docker exec crowdsec cscli bouncers list 2>/dev/null | grep -qi "npmplus-ui"; then
+if grep -qi "npmplus-ui" <<< "$(docker exec crowdsec cscli bouncers list 2>/dev/null)"; then
 	ok "npmplus-ui bouncer exists"
 	docker exec crowdsec cscli bouncers list 2>/dev/null | grep -iE "name|npmplus" | head -3 | sed 's/^/        /'
 else

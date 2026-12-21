@@ -46,6 +46,14 @@ export default function Table({ data, isFetching, onSelectItem }) {
 			header: intl.formatMessage({ id: "column.event" }),
 			cell: (info) => <EventFormatter row={info.row.original} />,
 		}),
+		columnHelper.accessor((row) => row.npmplusIp, {
+			id: "ip",
+			header: intl.formatMessage({ id: "audit-log.ip" }),
+			cell: (info) => info.getValue() || "-",
+			meta: {
+				className: "d-none d-sm-table-cell",
+			},
+		}),
 		columnHelper.display({
 			id: "details",
 			cell: (info) => (

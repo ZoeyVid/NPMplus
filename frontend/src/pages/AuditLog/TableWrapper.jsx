@@ -1,7 +1,6 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import Alert from "react-bootstrap/Alert";
-import { LoadingPage, Pagination } from "src/components";
+import { Alert, LoadingPage, Pagination } from "src/components";
 import { useAuditLogs } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showEventDetailsModal } from "src/modals";

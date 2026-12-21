@@ -32,7 +32,9 @@ for (const resource of ["User", "AccessList", "ProxyHost", "RedirectionHost", "D
 		) as MutationOptions<unknown, Error, { id?: number; name: string }, (() => void) | undefined>;
 		for (const values of [{ name: "Create fixture" }, { id: 42, name: "Update fixture" }]) {
 			const key = [
-				resource === "AccessList" ? "access-list" : resource.replace(/([a-z])([A-Z])/gu, "$1-$2").toLowerCase(),
+				resource === "AccessList"
+					? "access-list"
+					: resource.replace(/(?<lower>[a-z])(?<upper>[A-Z])/gu, "$1-$2").toLowerCase(),
 				42,
 			];
 			const original = { id: 42, name: "Previous value" };

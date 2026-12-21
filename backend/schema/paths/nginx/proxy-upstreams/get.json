@@ -1,0 +1,87 @@
+{
+	"operationId": "getProxyUpstreams",
+	"summary": "Get all proxy upstreams",
+	"tags": [
+		"proxy-upstreams"
+	],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"parameters": [
+		{
+			"in": "query",
+			"name": "expand",
+			"description": "Expansions",
+			"style": "form",
+			"explode": false,
+			"schema": {
+				"type": "array",
+				"uniqueItems": true,
+				"items": {
+					"type": "string",
+					"enum": [
+						"owner"
+					]
+				}
+			}
+		}
+	],
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": [
+								{
+									"id": 1,
+									"created_on": "2026-12-01T10:00:00.000Z",
+									"modified_on": "2026-12-01T10:00:00.000Z",
+									"owner_user_id": 1,
+									"name": "Backend",
+									"method": "round_robin",
+									"hash_key": "",
+									"hash_consistent": false,
+									"least_time_mode": "header",
+									"least_time_inflight": false,
+									"random_two": false,
+									"sticky_cookie": false,
+									"sticky_cookie_name": "",
+									"sticky_expires": "",
+									"sticky_domain": "",
+									"sticky_path": "",
+									"sticky_httponly": false,
+									"sticky_secure": false,
+									"sticky_samesite": "",
+									"nginx_online": true,
+									"nginx_err": "",
+									"npmplus_directory": "",
+									"proxy_host_count": 0,
+									"servers": [
+										{
+											"host": "10.0.0.1",
+											"port": 8080,
+											"service": "",
+											"weight": null,
+											"max_fails": null,
+											"fail_timeout": null,
+											"backup": false,
+											"down": false,
+											"drain": false
+										}
+									]
+								}
+							]
+						}
+					},
+					"schema": {
+						"$ref": "../../../components/proxy-upstream-list.json"
+					}
+				}
+			}
+		}
+	}
+}

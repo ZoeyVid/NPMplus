@@ -33,7 +33,7 @@ const expectedDegradedState = (text) =>
 	// the login page probes the session before sign-in (401) and the crowdsec
 	// routes honestly answer 503 not-wired on a bare container; both are
 	// handled by design, anything else is a real failure
-	/status of (401|503)/u.test(text);
+	/status of (?<status>401|503)/u.test(text);
 page.on("console", (message) => {
 	if (message.type() === "error" && !expectedDegradedState(message.text())) {
 		browserErrors.push(message.text());

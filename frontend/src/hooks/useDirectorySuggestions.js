@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 
-const getDirectory = (item) => item?.npmplusDirectory;
-
 const useDirectorySuggestions = (items) =>
 	useMemo(
-		() => [...new Set((items ?? []).map(getDirectory).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+		() =>
+			[...new Set((items ?? []).map((item) => item?.npmplusDirectory).filter(Boolean))].sort((a, b) =>
+				a.localeCompare(b),
+			),
 		[items],
 	);
 
-export { getDirectory, useDirectorySuggestions };
+export { useDirectorySuggestions };

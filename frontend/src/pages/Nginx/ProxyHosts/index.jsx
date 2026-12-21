@@ -1,9 +1,8 @@
 import { HasPermission } from "src/components";
-import { PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 import TableWrapper from "./TableWrapper";
 
 const ProxyHosts = () => (
-	<HasPermission section={PROXY_HOSTS} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section="proxyHosts" permission="view" pageLoading loadingNoLogo>
 		<TableWrapper />
 	</HasPermission>
 );

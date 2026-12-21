@@ -2,17 +2,17 @@
 // purpose: both control verbs share one rate-limit bucket, and api.test.js
 // consumes its enable bucket on a fixed schedule — disable requests must not
 // shift that boundary.
+
 import "./helpers/environment.js";
-import process from "node:process";
-
-process.env.COOKIE_SECRET ||= "api-test-cookie-secret";
-
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { mkdirSync } from "node:fs";
+import process from "node:process";
 import { after, test as it } from "node:test";
 import internalAuditLog from "../internal/audit-log.js";
 import crsControl from "../internal/crs-control.js";
+
+process.env.COOKIE_SECRET ||= "api-test-cookie-secret";
 
 // the container image creates these before the app boots; the nginx config
 // generation and access-list handling expect them to exist
@@ -72,6 +72,9 @@ const insertUser = async ({ email, password, roles = [], npmplus_is_admin }) => 
 		streams: isAdmin ? "manage" : "view",
 		access_lists: isAdmin ? "manage" : "view",
 		certificates: isAdmin ? "manage" : "view",
+		npmplus_proxy_upstreams: isAdmin ? "manage" : "view",
+
+		npmplus_stream_upstreams: isAdmin ? "manage" : "view",
 	});
 };
 

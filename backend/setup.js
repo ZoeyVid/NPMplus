@@ -5,6 +5,7 @@ import internalHost from "./internal/host.js";
 import internalNginx from "./internal/nginx.js";
 import internalProxyHost from "./internal/proxy-host.js";
 import internalProxyHostAccessList from "./internal/proxy-host-access-list.js";
+import { internalProxyUpstream, internalStreamUpstream } from "./internal/upstream.js";
 import internalUser from "./internal/user.js";
 import Access from "./lib/access.js";
 import { installPlugins } from "./lib/certbot.js";
@@ -15,9 +16,11 @@ import { setup as logger } from "./logger.js";
 import certificateModel from "./models/certificate.js";
 import deadModel from "./models/dead_host.js";
 import proxyModel from "./models/proxy_host.js";
+import proxyUpstreamModel from "./models/proxy_upstream.js";
 import redirectionModel from "./models/redirection_host.js";
 import settingModel from "./models/setting.js";
 import streamModel from "./models/stream.js";
+import streamUpstreamModel from "./models/stream_upstream.js";
 import userModel from "./models/user.js";
 
 const setupTokenPath = process.env.INITIAL_SETUP_TOKEN_FILE || "/data/npmplus/setup-token";
@@ -231,6 +234,16 @@ const removeOrphanedCertbotFiles = async () => {
  */
 const regenerateAllHosts = async () => {
 	if (process.env.REGENERATE_ALL === "true") {
+		const proxyUpstreams = await proxyUpstreamModel.query().withGraphFetched("servers");
+		for (const upstream of proxyUpstreams) {
+			await internalProxyUpstream.configure(upstream, { skipReload: true });
+		}
+
+		const streamUpstreams = await streamUpstreamModel.query().withGraphFetched("servers");
+		for (const upstream of streamUpstreams) {
+			await internalStreamUpstream.configure(upstream, { skipReload: true });
+		}
+
 		const proxyHosts = await proxyModel
 			.query()
 			.where("is_deleted", 0)

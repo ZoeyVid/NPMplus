@@ -6,7 +6,7 @@ import { isPostgres } from "./config.js";
 
 const localDateTimePattern = /^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$/u;
 
-const datePeriodPattern = /^([0-9]+)(y|Q|M|w|d|h|m|s|ms)$/mu;
+const datePeriodPattern = /^(?<amount>[0-9]+)(?<unit>y|Q|M|w|d|h|m|s|ms)$/mu;
 
 /**
  * Takes an expression such as 30d and returns a dayjs object of that date in future
@@ -59,9 +59,6 @@ const certificateFields = [
 const pickCertificateFields = (obj) =>
 	Object.fromEntries(Object.entries(obj).filter(([key]) => certificateFields.includes(key)));
 
-const removeCertificateFields = (obj) =>
-	Object.fromEntries(Object.entries(obj).filter(([key]) => !certificateFields.includes(key)));
-
 const jsonReplacer = (key, value) => {
 	if (["npmplus_revoked_sessions", "npmplus_token_valid_after"].includes(key)) return;
 	if (typeof value !== "string") return value;
@@ -103,6 +100,7 @@ const castJsonIfNeed = (colName) => (isPostgres() ? ref(colName).castText() : co
 
 export {
 	castJsonIfNeed,
+	certificateFields,
 	convertBoolFieldsToInt,
 	convertIntFieldsToBool,
 	hasDuplicateDomains,
@@ -110,6 +108,5 @@ export {
 	parseDatePeriod,
 	pickCertificateFields,
 	readSecret,
-	removeCertificateFields,
 	toAsciiDomain,
 };

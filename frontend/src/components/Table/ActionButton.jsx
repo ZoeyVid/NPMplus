@@ -1,7 +1,7 @@
 import { IconEdit, IconEye } from "@tabler/icons-react";
 import { useUser } from "src/hooks";
 import { intl } from "src/locale";
-import { hasPermission, MANAGE } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 
 export function ActionButton({ icon: Icon, label, onClick }) {
 	const text = intl.formatMessage({ id: label });
@@ -14,7 +14,7 @@ export function ActionButton({ icon: Icon, label, onClick }) {
 
 export function EditButton({ section, onClick }) {
 	const { data } = useUser("me");
-	const canManage = hasPermission(section, MANAGE, data?.permissions, data?.npmplusIsAdmin);
+	const canManage = hasPermission(section, "manage", data?.permissions, data?.npmplusIsAdmin);
 	return (
 		<ActionButton
 			icon={canManage ? IconEdit : IconEye}

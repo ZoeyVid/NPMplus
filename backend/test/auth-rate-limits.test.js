@@ -27,6 +27,8 @@ await UserPermission.query().insert({
 	streams: "manage",
 	access_lists: "manage",
 	certificates: "manage",
+	npmplus_proxy_upstreams: "manage",
+	npmplus_stream_upstreams: "manage",
 });
 await Auth.query().insert({ user_id: user.id, type: "password", secret: "Fixture-Password-123", meta: {} });
 const server = app.listen(0, "127.0.0.1");

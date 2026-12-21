@@ -1,7 +1,6 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert } from "react-bootstrap";
-import { Button, Loading } from "src/components";
+import { Alert, Button, Loading } from "src/components";
 import { useSetSetting, useSetting } from "src/hooks";
 import { intl, T } from "src/locale";
 import { validateString } from "src/modules/Validations";
@@ -35,9 +34,7 @@ export default function DefaultSite() {
 		return (
 			<div className="card-body">
 				<div className="mb-3">
-					<Alert variant="danger" show>
-						{error.message}
-					</Alert>
+					<Alert variant="danger">{error.message}</Alert>
 				</div>
 			</div>
 		);
@@ -66,9 +63,11 @@ export default function DefaultSite() {
 			{({ values }) => (
 				<Form>
 					<div className="card-body">
-						<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-							{errorMsg}
-						</Alert>
+						{errorMsg && (
+							<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+								{errorMsg}
+							</Alert>
+						)}
 						<Field name="value">
 							{({ field, form }) => (
 								<div className="mb-3">

@@ -159,7 +159,7 @@ const proxyHosts = [
 	},
 ];
 
-let defaultSite = { id: "default-site", value: "congratulations", meta: { html: "<p>Custom fixture</p>" } };
+let defaultSite = { id: "default-site", value: "congratulations", npmplus_html: "<p>Custom fixture</p>" };
 let accountFailure = false;
 let sessionRejected = false;
 let rejectedRefreshes = 0;
@@ -723,7 +723,7 @@ const dashboardButtonLabels = await page
 	.evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label") || button.textContent?.trim()));
 check(
 	"browser alert control communicates its current state",
-	(await page.getByRole("button", { name: /Browser alerts (off|unavailable|blocked)/u }).count()) === 1,
+	(await page.getByRole("button", { name: /Browser alerts (?<state>off|unavailable|blocked)/u }).count()) === 1,
 	JSON.stringify(dashboardButtonLabels),
 );
 check(
@@ -1326,7 +1326,7 @@ check(
 	(await enforcement.getByText("—", { exact: true }).count()) === 0,
 );
 telemetryState = "observed";
-await page.goto(`${baseUrl}/nginx/proxy`, { waitUntil: "load" });
+await page.goto(`${baseUrl}/nginx/proxy-hosts`, { waitUntil: "load" });
 await page.getByRole("heading", { name: "Proxy Hosts", exact: true }).waitFor();
 check("proxy-host list shows when Anubis is enabled", (await page.getByText("Anubis enabled").count()) === 1);
 await page.getByRole("button", { name: "Add Proxy Host" }).click();
@@ -1355,7 +1355,7 @@ await page.screenshot({ path: "backend/.smoke/ui-proxy-host-protection-mobile.pn
 await appsecToggle.uncheck();
 check("proxy-host AppSec protection can be turned off", !(await appsecToggle.isChecked()));
 await proxyModal.getByRole("button", { name: /close/iu }).click();
-await page.goto(`${baseUrl}/settings`);
+await page.goto(`${baseUrl}/admin/settings`);
 const forbiddenOption = page.getByRole("radio", { name: "Animated forbidden page (403)", exact: true });
 await forbiddenOption.locator("..").click();
 await Promise.all([
@@ -1391,7 +1391,7 @@ check("account recovery reports HTTP status", await page.getByText("HTTP 503", {
 await page.screenshot({ path: "backend/.smoke/ui-account-recovery-320.png", fullPage: true });
 accountFailure = false;
 await page.getByRole("button", { name: "Retry", exact: true }).click();
-await page.locator('#navbar-menu a[href="/settings"]').waitFor({ state: "attached" });
+await page.locator('#navbar-menu a[href="/admin/settings"]').waitFor({ state: "attached" });
 check("retry restores admin navigation", (await page.locator('#navbar-menu a[href="/crowdsec"]').count()) === 1);
 const expiredPage = await browser.newPage({ ignoreHTTPSErrors: true });
 await expiredPage.addInitScript(
@@ -1405,7 +1405,7 @@ await expiredPage.addInitScript(
 );
 await expiredPage.route("**/api/**", (route) => api(route));
 sessionRejected = true;
-await expiredPage.goto(`${baseUrl}/settings`);
+await expiredPage.goto(`${baseUrl}/admin/settings`);
 await expiredPage.locator('input[name="password"]').waitFor();
 check(
 	"HTML 401 clears the expired session and shows login",

@@ -86,13 +86,11 @@ while ! nginx -tq; do
     sleep 1
 done
 
-echo "0 */$ECH_ROTATION_INTERVAL * * * cron-ech.sh" | tee "/tmp/crontabs/$(id -un)"
+set -- backend nginx ech-rotation
 if [ "$LOGROTATE" = "true" ]; then
     logrotate --state /data/nginx/logs/logrotate.state /etc/logrotate
-    echo "0 * * * * logrotate --state /data/nginx/logs/logrotate.state /etc/logrotate" | tee -a "/tmp/crontabs/$(id -un)"
+    set -- "$@" logrotate
 fi
-
-set -- backend nginx crond
 [ "$GOA" = "true" ] && set -- "$@" goaccess
 
 echo "Starting services..."

@@ -33,7 +33,6 @@ const execFile = async (cmd, args, silent) => {
 const controlCharPattern = /\p{Cc}/u;
 const tokenBreakPattern = /[\s;{\\]/u;
 const tokenStartPattern = /^[}#"']/u;
-const quoteEscapePattern = /["\\]/gu;
 
 const assertNginxValue = (value, quoted = false) => {
 	if (
@@ -45,7 +44,20 @@ const assertNginxValue = (value, quoted = false) => {
 	return value;
 };
 
-const nginxQuote = (value) => `"${assertNginxValue(value, true).replaceAll(quoteEscapePattern, "\\$&")}"`;
+const kernelPageSizePattern = /^KernelPageSize:\s+(?<size>\d+) kB$/mu;
+const ipPattern = /^(?:(?:[0-9]{1,3}\.){3}[0-9]{1,3}|\[[0-9a-fA-F:]+\])$/u;
+
+let pageSize;
+
+const getZoneSize = async (servers) => {
+	pageSize ??= Number(kernelPageSizePattern.exec(await readFile("/proc/self/smaps", "utf8")).groups.size) * 1024;
+	const bytes = servers.reduce((sum, server) => {
+		if (server.service) return sum + 1048576;
+		if (!server.host.startsWith("unix:") && !ipPattern.test(server.host)) return sum + 131072;
+		return sum + 1024;
+	}, 7 * pageSize);
+	return 2 ** Math.ceil(Math.log2(Math.max(8 * pageSize, bytes))) / 1024;
+};
 
 const quotedPattern = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gu;
 const commentPattern = /(?:^|\s)#.*/u;
@@ -94,7 +106,7 @@ renderEngine.registerFilter("nginxAccessRule", {
 // allow/deny address or an auth-request upstream: both render into
 // generated nginx configs
 const accessRuleSyntaxPattern = /[\s;{}$#"'\\]/u;
-const authRequestUpstreamPattern = /^https?:\/\/([^/:]+|\[[a-fA-F0-9:]+\]):[0-9]+$/u;
+const authRequestUpstreamPattern = /^https?:\/\/(?<host>[^/:]+|\[[a-fA-F0-9:]+\]):[0-9]+$/u;
 
 /**
  * Auth-request upstreams must be a bare scheme://host:port - the same shape
@@ -154,10 +166,10 @@ const getParsedTemplate = async (templatePath) => {
 export default {
 	assertNginxValue,
 	execFile,
+	getZoneSize,
 	getParsedTemplate,
 	getRenderEngine,
 	isValidAuthRequestUpstream,
-	nginxQuote,
 	reindent,
 	renderEngine,
 	writeHash,

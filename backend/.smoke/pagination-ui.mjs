@@ -12,7 +12,8 @@ try {
 	const errors = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	page.on("console", (message) => {
-		if (message.type() === "error" && !/status of (400|401|403)/u.test(message.text())) errors.push(message.text());
+		if (message.type() === "error" && !/status of (?<status>400|401|403)/u.test(message.text()))
+			errors.push(message.text());
 	});
 	await page.goto(`${base}/login`, { waitUntil: "load" });
 	await page.getByLabel(/email/iu).fill(process.env.SMOKE_ADMIN_EMAIL);
@@ -49,7 +50,7 @@ try {
 			json: { results: rows.slice(auditPage * size, (auditPage + 1) * size), total: rows.length },
 		});
 	});
-	await page.goto(`${base}/users`, { waitUntil: "load" });
+	await page.goto(`${base}/admin/users`, { waitUntil: "load" });
 	await page.getByRole("row").filter({ hasText: "Pagination user 001" }).waitFor();
 	assert.equal(await page.locator("tbody tr").count(), 25);
 	await page.getByRole("button", { name: "Next page", exact: true }).first().click();
@@ -63,7 +64,7 @@ try {
 	await page.getByRole("searchbox").fill("Pagination user 051");
 	assert.equal(await page.locator("tbody tr").count(), 1);
 	console.log("PASS user-table pagination, page size and filtering use the retained table dependency");
-	await page.goto(`${base}/audit-log`, { waitUntil: "load" });
+	await page.goto(`${base}/admin/audit-log`, { waitUntil: "load" });
 	await page.getByRole("row").filter({ hasText: "Pagination user 001" }).first().waitFor();
 	assert.equal(await page.locator("tbody tr").count(), 25);
 	const nextResponse = page.waitForResponse((response) => new URL(response.url()).searchParams.get("page") === "1");

@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
-import { Alert, Spinner } from "react-bootstrap";
-import Modal from "react-bootstrap/Modal";
 import { testHttpCertificate } from "src/api/backend";
-import { Button } from "src/components";
+import { Alert, Button, Modal, showModal } from "src/components";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 
 const showReachabilityModal = (domains) => {
-	void EasyModal.show(ReachabilityModal, { domains });
+	showModal(ReachabilityModal, { domains });
 };
 
-const ReachabilityModal = EasyModal.create(({ visible, remove, domains }) => {
+const ReachabilityModal = ({ close, domains }) => {
 	const [errorMsg, setErrorMsg] = useState(null);
 	const [testResults, setTestResults] = useState(null);
 
@@ -68,35 +65,31 @@ const ReachabilityModal = EasyModal.create(({ visible, remove, domains }) => {
 	);
 
 	return (
-		<Modal show={visible} onHide={remove}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id="certificates.http.test-results" />
-				</Modal.Title>
+		<Modal>
+			<Modal.Header>
+				<T id="certificates.http.test-results" />
 			</Modal.Header>
-			<Modal.Body className="p-0">
-				<Alert variant="danger" show={errorMsg}>
-					{errorMsg}
-				</Alert>
+			<div className="modal-body p-0">
+				{errorMsg && <Alert variant="danger">{errorMsg}</Alert>}
 				<div className="card m-0 border-0">
 					{testResults ? (
 						<div className="card-footer">{parseTestResults()}</div>
 					) : (
 						!errorMsg && (
 							<div className="card-footer">
-								<Spinner animation="border" />
+								<div className="spinner-border" />
 							</div>
 						)
 					)}
 				</div>
-			</Modal.Body>
-			<Modal.Footer>
-				<Button onClick={remove}>
+			</div>
+			<div className="modal-footer">
+				<Button onClick={close}>
 					<T id="action.close" />
 				</Button>
-			</Modal.Footer>
+			</div>
 		</Modal>
 	);
-});
+};
 
 export { showReachabilityModal };

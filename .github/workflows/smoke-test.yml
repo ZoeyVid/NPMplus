@@ -125,6 +125,22 @@ jobs:
           # repairs those links, so it cannot catch a regression here.
           links=$(sudo docker exec crowdsec sh -c 'find /var/lib/crowdsec/data -maxdepth 1 -type l')
           test -z "$links" || { echo "crowdsec datafiles are still symlinks into /staging: $links"; exit 1; }
+      # Protected-startup failures only surface as "control process exited";
+      # capture the unit journals so the next red names the failing check.
+      - name: capture npmplus boot services on failure
+        if: failure()
+        run: |
+          sudo systemctl status npmplus-public.service --no-pager -l || true
+          sudo journalctl -u npmplus-public.service --no-pager -n 200 || true
+          sudo systemctl status crowdsec-firewall-bouncer.service --no-pager -l || true
+          sudo journalctl -u crowdsec-firewall-bouncer.service --no-pager -n 100 || true
+          sudo docker compose -f /opt/npmplus/compose.yaml ps -a || true
+          sudo docker logs crowdsec --tail 60 2>&1 || true
+          # name whoever holds the public ports, plus the Docker build under test
+          sudo ss -lntp || true
+          sudo lsof -iTCP:80 -iTCP:443 -sTCP:LISTEN -nP || true
+          sudo docker version || true
+          sudo systemctl list-sockets --no-pager || true
       - name: verify the stack
         # sudo: generated deployment configuration remains root-owned
         run: |

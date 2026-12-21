@@ -14,7 +14,7 @@ try {
 			const errors = [];
 			page.on("pageerror", (error) => errors.push(error.message));
 			page.on("console", (message) => {
-				if (message.type() === "error" && !/status of (401|403|503)/u.test(message.text()))
+				if (message.type() === "error" && !/status of (?<status>401|403|503)/u.test(message.text()))
 					errors.push(message.text());
 			});
 			let restored = false;

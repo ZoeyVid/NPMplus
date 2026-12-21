@@ -49,7 +49,7 @@ try {
 			body: JSON.stringify(new URL(route.request().url()).pathname.endsWith("900001") ? fixture : [fixture]),
 		});
 	});
-	await page.goto(`${base}/access`, { waitUntil: "load" });
+	await page.goto(`${base}/nginx/access-lists`, { waitUntil: "load" });
 	const row = page.getByRole("row").filter({ hasText: fixture.name });
 	await row.locator("button.dropdown-toggle").click();
 	await row.getByRole("button", { name: "Edit", exact: true }).click();

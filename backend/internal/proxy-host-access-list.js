@@ -1,11 +1,9 @@
-import { readdir, rm } from "node:fs/promises";
+import { readdir, rm, writeFile } from "node:fs/promises";
 import _ from "lodash";
 import errs from "../lib/error.js";
 import { access as logger } from "../logger.js";
 import accessListModel from "../models/access_list.js";
 import internalAccessList from "./access-list.js";
-
-const GENERATED_DIR = "/data/access";
 
 const omissions = () => ["is_deleted", "owner.is_deleted", "certificate.is_deleted"];
 
@@ -24,77 +22,13 @@ const getMergedItems = (accessLists) => {
 	return merged;
 };
 
-const getHostFilePrefix = (proxyHost) => `host-${proxyHost.id}`;
-
-/**
- *
- * @param {*} proxyHost
- * @returns
- */
-const getProxyHostFilename = (proxyHost) => `${GENERATED_DIR}/${getHostFilePrefix(proxyHost)}`;
-
-/**
- *
- * @param {*} proxyHost
- * @param {*} location
- * @returns
- */
-const getProxyLocationFilename = (proxyHost, location) =>
-	`${GENERATED_DIR}/${getHostFilePrefix(proxyHost)}-location-${location.id}`;
-
-const findHostFiles = async (proxyHost) => {
-	const prefix = getHostFilePrefix(proxyHost);
-	const entries = await readdir(GENERATED_DIR, { withFileTypes: true });
-
-	return entries
-		.filter((entry) => entry.isFile() && (entry.name === prefix || entry.name.startsWith(`${prefix}-`)))
-		.map((entry) => `${GENERATED_DIR}/${entry.name}`);
-};
-
-const writeHtpasswdFile = async (filename, items, label) => {
-	logger.info(`Building multi Access file ${filename} for: ${label}`);
-
-	await internalAccessList.writeData(filename, items);
-	logger.success(`Built merged Access file ${filename} for: ${label}`);
-};
-
-/**
- *
- * @param {*} proxyHost
- * @param {*} accessLists
- * @returns
- */
-const buildHostFile = async (proxyHost, accessLists) => {
-	if (accessLists.length < 2) {
-		// if size is 1 then use the default acl file. If empty, nothing to generate
-		return;
-	}
-	const effectiveAccess = internalProxyHostAccessList.buildAclFile(accessLists);
-
-	if (effectiveAccess.items.length === 0) return; // don't create an empty file
-	await writeHtpasswdFile(getProxyHostFilename(proxyHost), effectiveAccess.items, `proxy host #${proxyHost.id}`);
-};
-
-/**
- *
- * @param {*} proxyHost
- * @param {*} location
- * @param {*} accessLists
- * @returns
- */
-const buildLocationFile = async (proxyHost, location, accessLists) => {
-	if (accessLists.length < 2) {
-		// if size is 1 then use the default acl file. If empty, nothing to generate
-		return;
-	}
-	const effectiveAccess = internalProxyHostAccessList.buildAclFile(accessLists);
-
-	if (effectiveAccess.items.length === 0) return; // don't create an empty file
-	await writeHtpasswdFile(
-		getProxyLocationFilename(proxyHost, location),
-		effectiveAccess.items,
-		`proxy host #${proxyHost.id} location #${location.id}`,
-	);
+const writeHtpasswdFile = async (filename, accessLists) => {
+	const items = getMergedItems(accessLists);
+	if (items.length === 0) return;
+	await writeFile(filename, items.map(({ username, password }) => `${username}:${password}\n`).join(""), {
+		encoding: "utf8",
+	});
+	logger.debug("Wrote access file:", filename);
 };
 
 const internalProxyHostAccessList = {
@@ -137,46 +71,12 @@ const internalProxyHostAccessList = {
 	 * @param {*} proxyHost
 	 */
 	delete: async (proxyHost) => {
-		const oldFiles = await findHostFiles(proxyHost);
-		for (const file of oldFiles) {
-			await rm(file, { force: true });
-		}
-	},
-
-	/**
-	 *
-	 * @param {*} proxyHost
-	 * @returns
-	 */
-	getHostFileName: (proxyHost) => {
-		if (proxyHost.npmplus_access_list_type === "custom") {
-			const accessLists = Array.isArray(proxyHost.access_lists) ? proxyHost.access_lists : [];
-			if (accessLists.length === 1) {
-				return internalAccessList.getFilename(accessLists[0]);
+		const prefix = `host-${proxyHost.id}`;
+		for (const entry of await readdir("/data/access", { withFileTypes: true })) {
+			if (entry.isFile() && (entry.name === prefix || entry.name.startsWith(`${prefix}-`))) {
+				await rm(`/data/access/${entry.name}`, { force: true });
 			}
-			return getProxyHostFilename(proxyHost);
 		}
-		return "";
-	},
-
-	/**
-	 *
-	 * @param {*} proxyHost
-	 * @param {*} location
-	 * @returns
-	 */
-	getLocationFileName: (proxyHost, location) => {
-		if (location.npmplus_access_list_type === "global") {
-			return internalProxyHostAccessList.getHostFileName(proxyHost);
-		}
-		if (location.npmplus_access_list_type === "custom") {
-			const accessLists = Array.isArray(location.access_lists) ? location.access_lists : [];
-			if (accessLists.length === 1) {
-				return internalAccessList.getFilename(accessLists[0]);
-			}
-			return getProxyLocationFilename(proxyHost, location);
-		}
-		return "";
 	},
 
 	/**
@@ -191,12 +91,15 @@ const internalProxyHostAccessList = {
 		// cleanup all old files for this host and regenerate
 		await internalProxyHostAccessList.delete(proxyHost);
 
-		await buildHostFile(proxyHost, proxyHost.access_lists ?? []);
+		await writeHtpasswdFile(`/data/access/host-${proxyHost.id}`, proxyHost.access_lists);
 
 		for (const location of proxyHost.locations || []) {
 			// global will use the host file name anyway
 			if (location.npmplus_access_list_type === "custom") {
-				await buildLocationFile(proxyHost, location, location.access_lists ?? []);
+				await writeHtpasswdFile(
+					`/data/access/host-${proxyHost.id}-location-${location.id}`,
+					location.access_lists,
+				);
 			}
 		}
 	},

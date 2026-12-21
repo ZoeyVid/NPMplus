@@ -5,6 +5,9 @@ import internalAuditLog from "./audit-log.js";
 import internalCertificate from "./certificate.js";
 import internalHost from "./host.js";
 import internalNginx from "./nginx.js";
+import { internalStreamUpstream } from "./upstream.js";
+
+const upstreamPattern = /^up_\d+$/u;
 
 /**
  * A stream port must be a single valid port, must not collide with the ports
@@ -55,7 +58,12 @@ const cleanStreamData = (data, existingData) => {
 		combinedData.npmplus_mtls_verify_client_optional = false;
 	}
 
-	if (combinedData.forwarding_host.startsWith("cu_")) combinedData.forwarding_port = "";
+	if (combinedData.forwarding_host.startsWith("up_") && !upstreamPattern.test(combinedData.forwarding_host)) {
+		throw new errs.ValidationError(`${combinedData.forwarding_host} is not a valid upstream`);
+	}
+	if (combinedData.forwarding_host.startsWith("cu_") || combinedData.forwarding_host.startsWith("up_")) {
+		combinedData.forwarding_port = "";
+	}
 
 	return combinedData;
 };
@@ -84,6 +92,7 @@ const internalStream = {
 		internalHost.checkForwardTarget(access, thisData);
 		await assertPrivilegedNginxFields(access, thisData);
 		await validateIncomingPort(thisData.incoming_port);
+		await internalStreamUpstream.validateReferences(access, [thisData.forwarding_host]);
 
 		thisData.owner_user_id = access.token.getUserId(1);
 
@@ -152,6 +161,11 @@ const internalStream = {
 		if (typeof thisData.incoming_port !== "undefined") {
 			await validateIncomingPort(thisData.incoming_port, thisData.id);
 		}
+		await internalStreamUpstream.validateReferences(
+			access,
+			[thisData.forwarding_host],
+			[existingRow.forwarding_host],
+		);
 
 		if (createCertificate) {
 			const cert = await internalCertificate.createQuickCertificate(access, thisData);

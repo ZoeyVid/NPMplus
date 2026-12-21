@@ -1,11 +1,12 @@
-# Reviewed 2026-11-18. The pip packaging-tool exception expires 2026-12-18.
-# pip 26.3's vendor manifest lists msgpack 1.2.4 and urllib3 2.8.0 (both fixed)
-# but still bundles setuptools 70.3.0; importlib.metadata finds no installed
-# setuptools distribution. Candidate raw scans retain every finding; only this
-# exact package/version scope is suppressed.
+# Revalidated 2026-12-21 (post upstream-sync). The pip packaging-tool exception
+# now expires 2027-03-21. The only newer pip release (26.3.1) bundles the
+# identical CycloneDX SBOM (pip/_vendor/bom.cdx.json) and vendor.txt listing
+# setuptools 70.3.0, and importlib.metadata still finds no installed setuptools
+# distribution, so no pip bump clears this finding. Candidate raw scans retain
+# every finding; only this exact package/version scope is suppressed.
 vulnerabilities:
   - id: CVE-2025-47273
     purls:
       - pkg:pypi/setuptools@70.3.0
-    expired_at: 2026-12-18
-    statement: "Rechecked 2026-11-18: pip 26.3's vendor manifest still lists setuptools 70.3.0, while importlib.metadata finds no installed setuptools distribution. This is a bundled packaging-tool inventory finding, not proof of an importable vulnerable setuptools runtime. Preserve Certbot DNS-plugin installation and reassess the vendor manifest with the next pip release or by expiry."
+    expired_at: 2027-03-21
+    statement: "Revalidated 2026-12-21 after the upstream-sync merge: PIP_VER is unchanged at 26.3, and the only newer release (26.3.1) ships a byte-identical pip/_vendor/bom.cdx.json (pkg:pypi/setuptools@70.3.0) and vendor.txt, while importlib.metadata still finds no installed setuptools distribution. The finding is pip's bundled CycloneDX SBOM inventory for the setuptools it vendors for pkg_resources, not an importable vulnerable runtime, so no available pip release clears it. Preserve Certbot DNS-plugin installation; reassess when a pip release updates or drops the vendored setuptools, or by expiry."

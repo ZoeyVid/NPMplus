@@ -1,0 +1,7 @@
+{
+	"type": "array",
+	"description": "Session list",
+	"items": {
+		"$ref": "./session-object.json"
+	}
+}

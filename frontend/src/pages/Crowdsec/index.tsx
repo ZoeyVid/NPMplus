@@ -1,9 +1,8 @@
 import { HasPermission } from "src/components";
-import { ADMIN, VIEW } from "src/modules/Permissions";
 import CrowdsecDashboard from "./Dashboard";
 
 const Crowdsec = () => (
-	<HasPermission section={ADMIN} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section="admin" permission="view" pageLoading loadingNoLogo>
 		<CrowdsecDashboard />
 	</HasPermission>
 );

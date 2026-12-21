@@ -1,9 +1,8 @@
 import { HasPermission } from "src/components";
-import { STREAMS, VIEW } from "src/modules/Permissions";
 import TableWrapper from "./TableWrapper";
 
 const Streams = () => (
-	<HasPermission section={STREAMS} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section="streams" permission="view" pageLoading loadingNoLogo>
 		<TableWrapper />
 	</HasPermission>
 );

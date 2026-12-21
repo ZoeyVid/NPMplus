@@ -1,0 +1,68 @@
+{
+	"type": "object",
+	"description": "Session object",
+	"required": ["id", "created_on", "modified_on", "expires_on", "user_id", "method", "ip", "user_agent", "jti", "prev_jti", "current"],
+	"additionalProperties": false,
+	"properties": {
+		"id": {
+			"type": "string",
+			"description": "Session ID",
+			"pattern": "^[A-Za-z0-9_-]{16}$",
+			"example": "3Hq5yB1n_Xk8aZ0c"
+		},
+		"created_on": {
+			"type": "string",
+			"description": "Login Date",
+			"example": "2026-12-10T15:00:00.000Z"
+		},
+		"modified_on": {
+			"type": "string",
+			"description": "Date of the last token refresh",
+			"example": "2026-12-10T15:45:00.000Z"
+		},
+		"expires_on": {
+			"type": "string",
+			"description": "Expiry Date of the newest token of this session",
+			"example": "2026-12-10T16:45:00.000Z"
+		},
+		"user_id": {
+			"type": "integer",
+			"description": "User ID",
+			"minimum": 1,
+			"example": 1
+		},
+		"method": {
+			"type": "string",
+			"description": "Login method",
+			"enum": ["password", "oidc"],
+			"example": "password"
+		},
+		"ip": {
+			"type": "string",
+			"description": "IP address of the last login or token refresh",
+			"example": "192.0.2.1"
+		},
+		"user_agent": {
+			"type": "string",
+			"description": "User agent of the last login or token refresh",
+			"example": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+		},
+		"jti": {
+			"type": "string",
+			"description": "ID of the newest token of this session",
+			"pattern": "^[A-Za-z0-9_-]{16}$",
+			"example": "pR7wM2s-Lq9dE4tV"
+		},
+		"prev_jti": {
+			"type": "string",
+			"description": "ID of the previous token of this session, valid until the newest token is used",
+			"pattern": "^([A-Za-z0-9_-]{16})?$",
+			"example": ""
+		},
+		"current": {
+			"type": "boolean",
+			"description": "Is this the session of the current request",
+			"example": true
+		}
+	}
+}

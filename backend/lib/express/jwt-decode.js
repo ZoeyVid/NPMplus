@@ -11,7 +11,7 @@ export default async (req, res, next) => {
 		// cookie-parser uses false for a rejected signature and leaves unsigned
 		// cookies in req.cookies. Neither is an anonymous request.
 		if (hasCookie && (typeof token !== "string" || !token)) throw new Error("Invalid session cookie");
-		const access = new Access(token || null);
+		const access = new Access(token || null, { ip: req.ip, user_agent: req.get("user-agent") ?? "" });
 		await access.load();
 		res.locals.access = access;
 		next();

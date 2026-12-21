@@ -1,3 +1,4 @@
+import { appendFile } from "node:fs/promises";
 import process from "node:process";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -16,6 +17,19 @@ const router = express.Router({
 	mergeParams: true,
 });
 
+const logFailedLogin = async (req) => {
+	if (process.env.LOGROTATE === "true") {
+		try {
+			await appendFile(
+				"/data/nginx/logs/failed-logins.log",
+				`${JSON.stringify({ time: new Date().toISOString(), ip: req.ip })}\n`,
+			);
+		} catch (err) {
+			logger.error(`Failed to write failed-logins.log: ${err}`);
+		}
+	}
+};
+
 const limiter = rateLimit({
 	windowMs: 5 * 60 * 1000,
 	limit: 5,
@@ -26,6 +40,10 @@ const limiter = rateLimit({
 	skipSuccessfulRequests: true,
 	// Only credential submissions consume the failed-login budget.
 	skip: (req) => req.method !== "POST",
+	handler: async (req, res, _, options) => {
+		await logFailedLogin(req);
+		res.status(options.statusCode).send(options.message);
+	},
 });
 
 // Session discovery/refresh is automatic, including when no cookie exists.
@@ -183,5 +201,12 @@ router
 
 		res.status(200).send(responseBody);
 	});
+
+router.use(async (err, req, _, next) => {
+	if (req.method === "POST" && (err instanceof errs.PermissionError || err instanceof errs.AuthError)) {
+		await logFailedLogin(req);
+	}
+	next(err);
+});
 
 export default router;

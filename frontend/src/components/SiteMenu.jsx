@@ -9,6 +9,7 @@ import {
 	IconGavel,
 	IconHistory,
 	IconLock,
+	IconServer2,
 	IconSettings,
 	IconShield,
 	IconUsers,
@@ -19,17 +20,7 @@ import { useLocation } from "react-router";
 import { NavLink } from "src/components";
 import { useUser } from "src/hooks";
 import { T } from "src/locale";
-import {
-	ACCESS_LISTS,
-	ADMIN,
-	CERTIFICATES,
-	DEAD_HOSTS,
-	hasPermission,
-	PROXY_HOSTS,
-	REDIRECTION_HOSTS,
-	STREAMS,
-	VIEW,
-} from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 
 const menuGroups = [
 	[
@@ -37,15 +28,22 @@ const menuGroups = [
 			to: "/nginx/proxy-hosts",
 			icon: IconBolt,
 			label: "proxy-hosts",
-			permissionSection: PROXY_HOSTS,
-			permission: VIEW,
+			permissionSection: "proxyHosts",
+			permission: "view",
 			items: [
+				{
+					to: "/nginx/proxy-upstreams",
+					icon: IconServer2,
+					label: "upstreams",
+					permissionSection: "npmplusProxyUpstreams",
+					permission: "view",
+				},
 				{
 					to: "/nginx/access-lists",
 					icon: IconLock,
 					label: "access-lists",
-					permissionSection: ACCESS_LISTS,
-					permission: VIEW,
+					permissionSection: "accessLists",
+					permission: "view",
 				},
 			],
 		},
@@ -53,22 +51,31 @@ const menuGroups = [
 			to: "/nginx/redirection-hosts",
 			icon: IconArrowsCross,
 			label: "redirection-hosts",
-			permissionSection: REDIRECTION_HOSTS,
-			permission: VIEW,
+			permissionSection: "redirectionHosts",
+			permission: "view",
 		},
 		{
 			to: "/nginx/dead-hosts",
 			icon: IconBoltOff,
 			label: "dead-hosts",
-			permissionSection: DEAD_HOSTS,
-			permission: VIEW,
+			permissionSection: "deadHosts",
+			permission: "view",
 		},
 		{
 			to: "/nginx/streams",
 			icon: IconDisc,
 			label: "streams",
-			permissionSection: STREAMS,
-			permission: VIEW,
+			permissionSection: "streams",
+			permission: "view",
+			items: [
+				{
+					to: "/nginx/stream-upstreams",
+					icon: IconServer2,
+					label: "upstreams",
+					permissionSection: "npmplusStreamUpstreams",
+					permission: "view",
+				},
+			],
 		},
 	],
 	[
@@ -76,8 +83,8 @@ const menuGroups = [
 			to: "/nginx/certificates",
 			icon: IconShield,
 			label: "certificates",
-			permissionSection: CERTIFICATES,
-			permission: VIEW,
+			permissionSection: "certificates",
+			permission: "view",
 		},
 	],
 	[
@@ -85,12 +92,12 @@ const menuGroups = [
 			to: "/crowdsec",
 			icon: IconGavel,
 			label: "crowdsec",
-			permissionSection: ADMIN,
+			permissionSection: "admin",
 		},
 		{
 			icon: IconSettings,
 			label: "administration",
-			permissionSection: ADMIN,
+			permissionSection: "admin",
 			items: [
 				{
 					to: "/admin/settings",
@@ -122,8 +129,6 @@ const canView = (item, user) => {
 	if (item.goaccess) return user?.goaccess;
 	return hasPermission(item.permissionSection, item.permission, user?.permissions, user?.npmplusIsAdmin);
 };
-
-const isVisible = (item, user) => canView(item, user) || item.items?.some((subitem) => canView(subitem, user));
 
 const getMenuItem = (item, onClick, pathname, user) => {
 	const items = item.items?.filter((subitem) => canView(subitem, user));
@@ -218,7 +223,13 @@ export function SiteMenu() {
 							<div className="col">
 								<ul className="navbar-nav">
 									{menuGroups
-										.map((group) => group.filter((item) => isVisible(item, user)))
+										.map((group) =>
+											group.filter(
+												(item) =>
+													canView(item, user) ||
+													item.items?.some((subitem) => canView(subitem, user)),
+											),
+										)
 										.filter((group) => group.length)
 										.map((group, idx) => (
 											<React.Fragment key={group[0].label}>

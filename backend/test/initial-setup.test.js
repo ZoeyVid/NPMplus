@@ -84,5 +84,10 @@ it("avatar failure after account creation still returns a complete usable accoun
 	assert.equal(created.avatar, "/images/default-avatar.jpg");
 	assert.ok(await db()("auth").where({ user_id: created.id, type: "password" }).first());
 	assert.equal((await db()("user_permission").where({ user_id: created.id }).first()).visibility, "user");
-	assert.ok(await db()("audit_log").where({ object_type: "user", action: "created" }).where("meta", "like", "%avatar-fallback@example.test%").first());
+	assert.ok(
+		await db()("audit_log")
+			.where({ object_type: "user", action: "created" })
+			.where("meta", "like", "%avatar-fallback@example.test%")
+			.first(),
+	);
 });

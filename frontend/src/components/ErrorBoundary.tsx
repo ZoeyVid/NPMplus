@@ -26,6 +26,7 @@ class ErrorBoundary extends Component<Props, State> {
 		return { error };
 	}
 
+	// biome-ignore lint/style/useThisInClassMethods: React lifecycle/instance member intentionally uses module-scoped constants and browser APIs; no instance state needed
 	componentDidCatch(error: Error, info: ErrorInfo) {
 		// Import failures carry a distinct message; reload once for those (and
 		// any other render error) so a stale deployment heals itself.
@@ -36,12 +37,14 @@ class ErrorBoundary extends Component<Props, State> {
 		}
 	}
 
+	// biome-ignore lint/style/useThisInClassMethods: React lifecycle/instance member intentionally uses module-scoped constants and browser APIs; no instance state needed
 	componentDidMount() {
 		// The reload marker is only meaningful across one navigation; drop it so a
 		// later failure in a healthy session can still self-heal.
 		window.setTimeout(() => sessionStorage.removeItem(RELOAD_KEY), 10_000);
 	}
 
+	// biome-ignore lint/style/useThisInClassMethods: React lifecycle/instance member intentionally uses module-scoped constants and browser APIs; no instance state needed
 	reload = () => {
 		sessionStorage.removeItem(RELOAD_KEY);
 		window.location.reload();

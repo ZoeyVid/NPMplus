@@ -24,7 +24,6 @@ import {
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
 import { forwardSummary } from "src/modules/Forward";
-import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
 
 const features = tableFeatures({
 	rowSortingFeature,
@@ -39,6 +38,7 @@ const features = tableFeatures({
 });
 
 export default function Table({
+	upstreams,
 	data,
 	isFetching,
 	onEdit,
@@ -98,11 +98,16 @@ export default function Table({
 				);
 			},
 		}),
-		columnHelper.accessor(forwardSummary, {
+		columnHelper.accessor((row) => (row.forwardScheme === "empty" ? "" : forwardSummary(row, upstreams)), {
 			id: "forwardHost",
 			header: intl.formatMessage({ id: "column.destination" }),
 			cell: (info) => {
-				if (info.row.original.forwardScheme === "path" || !info.getValue()) {
+				if (
+					info.row.original.forwardScheme === "path" ||
+					info.row.original.forwardHost.startsWith("cu_") ||
+					info.row.original.forwardHost.startsWith("up_") ||
+					!info.getValue()
+				) {
 					return info.getValue();
 				}
 				return (
@@ -139,7 +144,6 @@ export default function Table({
 				header: intl.formatMessage({ id: "column.access" }),
 				cell: (info) => (
 					<AccessListFormatter
-						proxyHostId={info.row.original.id}
 						locations={info.row.original.locations}
 						access={info.row.original.accessLists}
 						type={info.row.original.npmplusAccessListType}
@@ -183,8 +187,8 @@ export default function Table({
 			id: "actions",
 			cell: (info) => (
 				<div className="d-flex justify-content-end gap-1">
-					<EditButton section={PROXY_HOSTS} onClick={() => onEdit?.(info.row.original.id)} />
-					<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
+					<EditButton section="proxyHosts" onClick={() => onEdit?.(info.row.original.id)} />
+					<HasPermission section="proxyHosts" permission="manage" hideError>
 						<span className="dropdown">
 							<button
 								type="button"
@@ -279,7 +283,7 @@ export default function Table({
 					onNew={onNew}
 					isFiltered={isFiltered}
 					color="lime"
-					permissionSection={PROXY_HOSTS}
+					permissionSection="proxyHosts"
 				/>
 			}
 		/>
