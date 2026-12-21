@@ -10,6 +10,8 @@ All notable changes to the NPMplus Security Fork are documented here. The fork u
 
 - Rebuilt the patched CrowdSec security image after the candidate scan flagged CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049 and CVE-2026-97053 in the Go 1.26.11 standard library, the two x/net advisories in v0.62.0, and CVE-2026-116591 in klauspost/compress v1.19.1. The builder moves to golang 1.26.12-alpine3.24, the x/net floor moves to v0.64.0 which lifts x/text to v0.44.0 and x/crypto to v0.60.0 as its module graph requires, and compress gets a v1.20.2 floor. The yq rebuild picks up the same x/net and x/text floors; CrowdSec stays at v1.8.1 with the unchanged PostgreSQL driver patch.
 
+- Rebuilt the Caddy image dependency floors after the Container Security scan flagged the Go 1.26.11 standard library (CVE-2026-97044-47-48-49-53), x/net v0.62.0 (CVE-2026-97044/97047), x/crypto v0.58.0 (GO-2026-5932) and stale Alpine packages in the November 28 image. The builder moves to golang 1.26.12-alpine3.24 and the x/net replacement moves to v0.64.0, which lifts x/crypto and x/text via MVS; the final stage's existing apk upgrade refreshes busybox and OpenSSL on rebuild. Caddy stays at v2.11.9.
+
 - Bumped frontend vite to 8.3.7 and dompurify to 3.5.1 plus backend minimatch and semver, closing eight open Dependabot advisories; the two frontend minimatch advisories remain open pending a pinned-override decision.
 
 ## v2.17.1-mangyan1.rc.1 - 2026-11-28
