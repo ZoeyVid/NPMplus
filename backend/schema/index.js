@@ -40,7 +40,9 @@ const getQuerySchema = (path, method) => {
 	const key = `${method} ${path}`;
 	if (querySchemas[key]) return querySchemas[key];
 	querySchemas[key] = { type: "object", additionalProperties: false, properties: {}, required: [] };
-	for (const { name, schema, required } of getQueryParameters(path, method)) {
+	for (const { name, schema, required } of compiledSchema.paths[path]?.[method]?.parameters?.filter(
+		(parameter) => parameter.in === "query",
+	) ?? []) {
 		querySchemas[key].properties[name] = schema;
 		if (required) querySchemas[key].required.push(name);
 	}

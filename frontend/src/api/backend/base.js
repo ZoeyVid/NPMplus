@@ -98,7 +98,7 @@ export async function post({ url, params, data, headers: extraHeaders }, abortSo
 			...extraHeaders,
 			[contentTypeHeader]: "application/json",
 		};
-		body = buildBody(data);
+		body = JSON.stringify(decamelizeKeys(data));
 	}
 	const signal = getAbortSignal(abortSource);
 	const response = await fetch(apiUrl, { method, headers, body, signal });
@@ -106,9 +106,8 @@ export async function post({ url, params, data, headers: extraHeaders }, abortSo
 }
 export async function put({ url, params, data }, abortSource) {
 	const apiUrl = buildUrl({ url, params });
-	const method = "PUT";
 	const headers = {
-		[contentTypeHeader]: "application/json",
+		"Content-Type": "application/json",
 	};
 	const signal = getAbortSignal(abortSource);
 	const body = buildBody(data);

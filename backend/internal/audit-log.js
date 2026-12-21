@@ -21,13 +21,12 @@ const internalAuditLog = {
 		const query = auditLogModel.query().orderBy("id", "DESC").page(data.page, data.page_size).allowGraph("[user]");
 
 		if (data.query) {
-			const like = `%${data.query.toLowerCase()}%`;
-			query.where((builder) =>
-				builder
-					.whereILike("object_type", like)
-					.orWhereILike("action", like)
-					.orWhereILike(raw("lower(??)", castJsonIfNeed("meta")), like),
-			);
+			query
+				.whereILike("object_type", `%${data.query}%`)
+				.orWhereILike("action", `%${data.query}%`)
+				.orWhereILike("npmplus_ip", `%${data.query}%`)
+				.orWhereILike("npmplus_user_agent", `%${data.query}%`)
+				.orWhereILike(raw("lower(??)", castJsonIfNeed("meta")), `%${data.query.toLowerCase()}%`);
 		}
 
 		if (data.expand) query.withGraphFetched(`[${data.expand.join(", ")}]`);
@@ -81,6 +80,8 @@ const internalAuditLog = {
 			action: data.action,
 			object_type: data.object_type,
 			meta: data.meta,
+			npmplus_ip: access.client?.ip ?? "",
+			npmplus_user_agent: access.client?.user_agent ?? "",
 		});
 	},
 };

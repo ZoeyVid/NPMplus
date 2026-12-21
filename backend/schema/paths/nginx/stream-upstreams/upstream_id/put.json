@@ -1,0 +1,133 @@
+{
+	"operationId": "updateStreamUpstream",
+	"summary": "Update a Stream Upstream",
+	"tags": [
+		"stream-upstreams"
+	],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"parameters": [
+		{
+			"in": "path",
+			"name": "upstream_id",
+			"description": "Stream Upstream ID",
+			"schema": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 2147483647
+			},
+			"required": true,
+			"example": 1
+		}
+	],
+	"requestBody": {
+		"description": "Stream Upstream Payload",
+		"required": true,
+		"content": {
+			"application/json": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"allOf": [
+						{
+							"$ref": "../../../../common.json#/properties/upstream_update_rules"
+						}
+					],
+					"properties": {
+						"name": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/name"
+						},
+						"method": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/method"
+						},
+						"hash_key": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/hash_key"
+						},
+						"hash_consistent": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/hash_consistent"
+						},
+						"least_time_mode": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/least_time_mode"
+						},
+						"least_time_inflight": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/least_time_inflight"
+						},
+						"random_two": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/random_two"
+						},
+						"npmplus_directory": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/npmplus_directory"
+						},
+						"servers": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/servers"
+						}
+					},
+					"minProperties": 1
+				},
+				"example": {
+					"name": "My Upstream",
+					"method": "least_conn",
+					"servers": [
+						{
+							"host": "10.0.0.1",
+							"port": 8080
+						},
+						{
+							"host": "10.0.0.2",
+							"port": 8080,
+							"backup": true
+						}
+					]
+				}
+			}
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": {
+								"id": 1,
+								"created_on": "2026-12-01T10:00:00.000Z",
+								"modified_on": "2026-12-01T10:00:00.000Z",
+								"owner_user_id": 1,
+								"name": "Backend",
+								"method": "round_robin",
+								"hash_key": "",
+								"hash_consistent": false,
+								"least_time_mode": "connect",
+								"least_time_inflight": false,
+								"random_two": false,
+								"nginx_online": true,
+								"nginx_err": "",
+								"npmplus_directory": "",
+								"stream_count": 0,
+								"servers": [
+									{
+										"host": "10.0.0.1",
+										"port": 8080,
+										"service": "",
+										"weight": null,
+										"max_fails": null,
+										"fail_timeout": null,
+										"backup": false,
+										"down": false
+									}
+								]
+							}
+						}
+					},
+					"schema": {
+						"$ref": "../../../../components/stream-upstream-object.json"
+					}
+				}
+			}
+		}
+	}
+}

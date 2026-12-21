@@ -1,28 +1,24 @@
-import Modal from "react-bootstrap/Modal";
-import { Button, CodeBlock } from "src/components";
+import { Button, CodeBlock, Modal, showModal } from "src/components";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 
 const showNginxErrorModal = (nginxErr) => {
-	void EasyModal.show(NginxErrorModal, { nginxErr });
+	showModal(NginxErrorModal, { nginxErr });
 };
 
-const NginxErrorModal = EasyModal.create(({ nginxErr, visible, remove }) => (
-	<Modal show={visible} onHide={remove}>
-		<Modal.Header closeButton>
-			<Modal.Title>
-				<T id="offline" />
-			</Modal.Title>
+const NginxErrorModal = ({ nginxErr, close }) => (
+	<Modal>
+		<Modal.Header>
+			<T id="offline" />
 		</Modal.Header>
-		<Modal.Body>
+		<div className="modal-body">
 			<CodeBlock code={nginxErr} />
-		</Modal.Body>
-		<Modal.Footer>
-			<Button onClick={remove}>
+		</div>
+		<div className="modal-footer">
+			<Button onClick={close}>
 				<T id="action.close" />
 			</Button>
-		</Modal.Footer>
+		</div>
 	</Modal>
-));
+);
 
 export { showNginxErrorModal };

@@ -31,6 +31,56 @@
 		{
 			"if": {
 				"properties": {
+					"proxy_hosts": {
+						"enum": [
+							"view",
+							"manage"
+						]
+					}
+				},
+				"required": [
+					"proxy_hosts"
+				]
+			},
+			"then": {
+				"properties": {
+					"npmplus_proxy_upstreams": {
+						"enum": [
+							"view",
+							"manage"
+						]
+					}
+				}
+			}
+		},
+		{
+			"if": {
+				"properties": {
+					"streams": {
+						"enum": [
+							"view",
+							"manage"
+						]
+					}
+				},
+				"required": [
+					"streams"
+				]
+			},
+			"then": {
+				"properties": {
+					"npmplus_stream_upstreams": {
+						"enum": [
+							"view",
+							"manage"
+						]
+					}
+				}
+			}
+		},
+		{
+			"if": {
+				"properties": {
 					"certificates": {
 						"const": "hidden"
 					}
@@ -120,6 +170,26 @@
 		"certificates": {
 			"type": "string",
 			"description": "Certificates Permissions",
+			"enum": [
+				"hidden",
+				"view",
+				"manage"
+			],
+			"example": "hidden"
+		},
+		"npmplus_proxy_upstreams": {
+			"type": "string",
+			"description": "Proxy Upstreams Permissions",
+			"enum": [
+				"hidden",
+				"view",
+				"manage"
+			],
+			"example": "view"
+		},
+		"npmplus_stream_upstreams": {
+			"type": "string",
+			"description": "Stream Upstreams Permissions",
 			"enum": [
 				"hidden",
 				"view",

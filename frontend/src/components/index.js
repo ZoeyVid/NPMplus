@@ -1,3 +1,4 @@
+export * from "./Alert";
 export * from "./Button";
 export * from "./CodeBlock";
 export * from "./CopyButton";
@@ -10,8 +11,10 @@ export * from "./HasPermission";
 export * from "./Loading";
 export * from "./LoadingPage";
 export * from "./LocalePicker";
+export * from "./Modal";
 export * from "./NavLink";
 export * from "./Page";
+export * from "./Popover";
 export * from "./SiteContainer";
 export * from "./SiteFooter";
 export * from "./SiteHeader";

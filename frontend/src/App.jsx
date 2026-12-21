@@ -2,9 +2,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RawIntlProvider } from "react-intl";
 import { ToastContainer } from "react-toastify";
 import { queryClient } from "src/api/backend/base";
+import { ModalProvider } from "src/components";
 import { AuthProvider, ThemeProvider } from "src/context";
 import { intl } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import Router from "src/Router.jsx";
 
 function App() {
@@ -13,9 +13,9 @@ function App() {
 			<ThemeProvider>
 				<QueryClientProvider client={queryClient}>
 					<AuthProvider>
-						<EasyModal.Provider>
+						<ModalProvider>
 							<Router />
-						</EasyModal.Provider>
+						</ModalProvider>
 						<ToastContainer
 							position="top-right"
 							autoClose={5000}

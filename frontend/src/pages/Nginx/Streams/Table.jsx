@@ -23,7 +23,6 @@ import {
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
 import { forwardingSummary } from "src/modules/Forward";
-import { MANAGE, STREAMS } from "src/modules/Permissions";
 
 const features = tableFeatures({
 	rowSortingFeature,
@@ -38,6 +37,7 @@ const features = tableFeatures({
 });
 
 export default function Table({
+	upstreams,
 	data,
 	isFetching,
 	isFiltered,
@@ -85,7 +85,7 @@ export default function Table({
 				return value || <span className="text-secondary">—</span>;
 			},
 		}),
-		columnHelper.accessor(forwardingSummary, {
+		columnHelper.accessor((row) => forwardingSummary(row, upstreams), {
 			id: "destination",
 			header: intl.formatMessage({ id: "column.destination" }),
 			cell: (info) => info.getValue(),
@@ -183,8 +183,8 @@ export default function Table({
 			id: "actions",
 			cell: (info) => (
 				<div className="d-flex justify-content-end gap-1">
-					<EditButton section={STREAMS} onClick={() => onEdit?.(info.row.original.id)} />
-					<HasPermission section={STREAMS} permission={MANAGE} hideError>
+					<EditButton section="streams" onClick={() => onEdit?.(info.row.original.id)} />
+					<HasPermission section="streams" permission="manage" hideError>
 						<span className="dropdown">
 							<button
 								type="button"
@@ -279,7 +279,7 @@ export default function Table({
 					onNew={onNew}
 					isFiltered={isFiltered}
 					color="blue"
-					permissionSection={STREAMS}
+					permissionSection="streams"
 				/>
 			}
 		/>

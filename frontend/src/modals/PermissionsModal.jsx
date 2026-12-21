@@ -1,20 +1,17 @@
 import cn from "clsx";
 import { Field, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert } from "react-bootstrap";
-import Modal from "react-bootstrap/Modal";
 import { setPermissions } from "src/api/backend";
-import { Button, Loading } from "src/components";
+import { Alert, Button, Loading, Modal, showModal } from "src/components";
 import { useUser } from "src/hooks";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { showObjectSuccess } from "src/notifications";
 
 const showPermissionsModal = (id, name) => {
-	void EasyModal.show(PermissionsModal, { id, name });
+	showModal(PermissionsModal, { id, name });
 };
 
-const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, formRef }) => {
+const PermissionsModal = ({ id, name, remove, close, formRef }) => {
 	const [errorMsg, setErrorMsg] = useState(null);
 	const { data, isPending, error } = useUser(id);
 
@@ -42,6 +39,12 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 		if (field.name === "proxyHosts" && perm !== "hidden" && form.values.accessLists === "hidden") {
 			form.setFieldValue("accessLists", "view");
 		}
+		if (field.name === "proxyHosts" && perm !== "hidden" && form.values.npmplusProxyUpstreams === "hidden") {
+			form.setFieldValue("npmplusProxyUpstreams", "view");
+		}
+		if (field.name === "streams" && perm !== "hidden" && form.values.npmplusStreamUpstreams === "hidden") {
+			form.setFieldValue("npmplusStreamUpstreams", "view");
+		}
 		// certs are required for proxy and redirection hosts, and streams
 		if (
 			["proxyHosts", "redirectionHosts", "deadHosts", "streams"].includes(field.name) &&
@@ -60,9 +63,10 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 		const isHidden = field.value === "hidden";
 
 		let hiddenDisabled = false;
-		if (field.name === "accessLists") {
+		if (["accessLists", "npmplusProxyUpstreams"].includes(field.name)) {
 			hiddenDisabled = form.values.proxyHosts !== "hidden";
 		}
+		if (field.name === "npmplusStreamUpstreams") hiddenDisabled = form.values.streams !== "hidden";
 		if (field.name === "certificates") {
 			hiddenDisabled =
 				form.values.proxyHosts !== "hidden" ||
@@ -123,11 +127,9 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={close}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id="user.set-permissions" data={{ name }} />
-				</Modal.Title>
+		<Modal backdrop="static">
+			<Modal.Header>
+				<T id="user.set-permissions" data={{ name }} />
 			</Modal.Header>
 			{error && (
 				<Alert variant="danger" className="m-3">
@@ -146,15 +148,19 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 						proxyHosts: data.permissions?.proxyHosts ?? "hidden",
 						redirectionHosts: data.permissions?.redirectionHosts ?? "hidden",
 						streams: data.permissions?.streams ?? "hidden",
+						npmplusProxyUpstreams: data.permissions?.npmplusProxyUpstreams ?? "hidden",
+						npmplusStreamUpstreams: data.permissions?.npmplusStreamUpstreams ?? "hidden",
 					}}
 					onSubmit={onSubmit}
 				>
 					{() => (
 						<Form>
-							<Modal.Body>
-								<Alert variant="danger" show={errorMsg} onClose={() => setErrorMsg(null)} dismissible>
-									{errorMsg}
-								</Alert>
+							<div className="modal-body">
+								{errorMsg && (
+									<Alert variant="danger" onClose={() => setErrorMsg(null)}>
+										{errorMsg}
+									</Alert>
+								)}
 								<div className="mb-3">
 									<div className="form-label">
 										<T id="permissions.visibility.title" />
@@ -234,6 +240,22 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 								</div>
 								<div className="mb-3">
 									<div className="form-label">
+										<T id="proxy-upstreams" />
+									</div>
+									<Field name="npmplusProxyUpstreams">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
+										<T id="stream-upstreams" />
+									</div>
+									<Field name="npmplusStreamUpstreams">
+										{({ field, form }) => getPermissionButtons(field, form)}
+									</Field>
+								</div>
+								<div className="mb-3">
+									<div className="form-label">
 										<T id="access-lists" />
 									</div>
 									<Field name="accessLists">
@@ -248,21 +270,21 @@ const PermissionsModal = EasyModal.create(({ id, name, visible, remove, close, f
 										{({ field, form }) => getPermissionButtons(field, form)}
 									</Field>
 								</div>
-							</Modal.Body>
-							<Modal.Footer>
+							</div>
+							<div className="modal-footer">
 								<Button onClick={close}>
 									<T id="cancel" />
 								</Button>
 								<Button type="submit" className="ms-auto btn-orange">
 									<T id="save" />
 								</Button>
-							</Modal.Footer>
+							</div>
 						</Form>
 					)}
 				</Formik>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showPermissionsModal };

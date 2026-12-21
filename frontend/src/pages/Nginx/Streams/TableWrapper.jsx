@@ -1,13 +1,11 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import Alert from "react-bootstrap/Alert";
 import { deleteStream, toggleStream } from "src/api/backend";
-import { Button, HasPermission, LoadingPage } from "src/components";
-import { getDirectory, useStreams } from "src/hooks";
+import { Alert, Button, HasPermission, LoadingPage } from "src/components";
+import { useStreams, useUpstreams } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showStreamModal } from "src/modals";
 import { forwardingSummary } from "src/modules/Forward";
-import { MANAGE, STREAMS } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -15,11 +13,12 @@ export default function TableWrapper() {
 	const [search, setSearch] = useState("");
 	const [sorting, setSorting] = useState([{ id: "enabled", desc: false }]);
 	const { isFetching, isPending, isError, error, data } = useStreams(["owner", "certificate", "mtls_certificate"]);
+	const { data: upstreams, isPending: upstreamsPending } = useUpstreams("stream");
 
 	// this can happen if someone deletes the last item while searching
 	if (search !== "" && !data?.length) setSearch("");
 
-	if (isPending) {
+	if (isPending || upstreamsPending) {
 		return <LoadingPage />;
 	}
 
@@ -39,10 +38,10 @@ export default function TableWrapper() {
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter((item) => {
-			const directory = getDirectory(item).toLowerCase();
+			const directory = item.npmplusDirectory.toLowerCase();
 			return (
 				`${item.incomingPort}`.includes(search) ||
-				forwardingSummary(item).toLowerCase().includes(search) ||
+				forwardingSummary(item, upstreams).toLowerCase().includes(search) ||
 				item.npmplusDescription?.toLowerCase().includes(search) ||
 				directory.includes(search)
 			);
@@ -50,9 +49,10 @@ export default function TableWrapper() {
 	}
 
 	const displayedStreams = filtered ?? data ?? [];
-	const groupingActive = displayedStreams.some(getDirectory);
+	const groupingActive = displayedStreams.some((item) => item.npmplusDirectory);
 
 	const sharedTableProps = {
+		upstreams,
 		isFiltered: search,
 		isFetching,
 		sorting,
@@ -68,7 +68,7 @@ export default function TableWrapper() {
 					showObjectSuccess("stream", "deleted");
 				},
 				children: <T id="object.delete.content" tData={{ object: "stream" }} />,
-				subject: stream ? `${stream.incomingPort} → ${forwardingSummary(stream)}` : null,
+				subject: stream ? `${stream.incomingPort} → ${forwardingSummary(stream, upstreams)}` : null,
 				details: stream?.npmplusDescription,
 			});
 		},
@@ -103,7 +103,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={STREAMS} permission={MANAGE} hideError>
+								<HasPermission section="streams" permission="manage" hideError>
 									{data?.length ? (
 										<Button size="sm" className="btn-blue" onClick={() => showStreamModal("new")}>
 											<T id="object.add" tData={{ object: "stream" }} />
@@ -116,7 +116,7 @@ export default function TableWrapper() {
 				</div>
 				<Table
 					data={displayedStreams}
-					groupBy={groupingActive ? getDirectory : undefined}
+					groupBy={groupingActive ? (item) => item.npmplusDirectory : undefined}
 					renderGroupLabel={(key) => (key === "" ? <T id="stream.no-directory" /> : key)}
 					{...sharedTableProps}
 				/>

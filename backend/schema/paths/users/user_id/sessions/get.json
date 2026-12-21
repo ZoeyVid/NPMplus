@@ -1,0 +1,55 @@
+{
+	"operationId": "getUserSessions",
+	"summary": "Get all active sessions of a user",
+	"tags": ["users"],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"parameters": [
+		{
+			"in": "path",
+			"name": "user_id",
+			"schema": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 2147483647
+			},
+			"required": true,
+			"description": "User ID or 'me' for yourself",
+			"example": 2
+		}
+	],
+	"responses": {
+		"200": {
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": [
+								{
+									"id": "3Hq5yB1n_Xk8aZ0c",
+									"created_on": "2026-12-10T15:00:00.000Z",
+									"modified_on": "2026-12-10T15:45:00.000Z",
+									"expires_on": "2026-12-10T16:45:00.000Z",
+									"user_id": 2,
+									"method": "password",
+									"ip": "192.0.2.1",
+									"user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+									"jti": "pR7wM2s-Lq9dE4tV",
+									"prev_jti": "",
+									"current": true
+								}
+							]
+						}
+					},
+					"schema": {
+						"$ref": "../../../../components/session-list.json"
+					}
+				}
+			},
+			"description": "200 response"
+		}
+	}
+}

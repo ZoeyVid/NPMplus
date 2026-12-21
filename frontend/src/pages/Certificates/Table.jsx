@@ -14,17 +14,16 @@ import {
 import {
 	ActionButton,
 	CertificateInUseFormatter,
-	certificateProviderTranslation,
 	DateFormatter,
 	DomainsFormatter,
 	EmptyData,
 	GravatarFormatter,
 	HasPermission,
+	providerTranslations,
 } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
 import { showCustomCertificateModal, showDNSCertificateModal, showHTTPCertificateModal } from "src/modals";
-import { CERTIFICATES, MANAGE } from "src/modules/Permissions";
 
 const features = tableFeatures({
 	rowSortingFeature,
@@ -101,7 +100,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 						}
 						return <T id="lets-encrypt" />;
 					}
-					return <T id={certificateProviderTranslation(r.provider)} />;
+					return <T id={providerTranslations[r.provider]} />;
 				},
 			},
 		),
@@ -142,7 +141,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 				const expired = Date.parse(row.expiresOn) < Date.now();
 
 				return (
-					<HasPermission section={CERTIFICATES} permission={MANAGE} hideError>
+					<HasPermission section="certificates" permission="manage" hideError>
 						<div className="d-flex justify-content-end gap-1">
 							{(row.provider === "other" || row.provider === "mtls") && (
 								<ActionButton icon={IconEdit} label="action.edit" onClick={() => onEdit?.(row)} />
@@ -321,7 +320,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 					isFiltered={isFiltered}
 					color="pink"
 					customAddBtn={customAddBtn}
-					permissionSection={CERTIFICATES}
+					permissionSection="certificates"
 				/>
 			}
 		/>

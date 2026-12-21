@@ -11,8 +11,6 @@ const controlApi = new Client("http://localhost", { connect: { socketPath: "/run
 const authRequestProviders = ["anubis", "tinyauth", "oauth2proxy", "voidauth", "authelia", "authentik"];
 const rawPlaceholderPattern = /^[ \t]*npmplus#raw#(?<index>\d+);$/gmu;
 
-const isNamedUpstream = (host) => host?.startsWith("cu_");
-
 const internalNginx = {
 	/**
 	 * This will:
@@ -39,7 +37,7 @@ const internalNginx = {
 
 		try {
 			await internalNginx.generateConfig(host_type, host);
-			await (skipReload ? internalNginx.test() : internalNginx.reload());
+			await (skipReload ? utils.execFile("nginx", ["-tq"]) : internalNginx.reload());
 			status = { npmplus_nginx_online: true, npmplus_nginx_err: "" };
 
 			await model.query(trx).where("id", host.id).patch(status);
@@ -117,13 +115,15 @@ const internalNginx = {
 				location.forward_path = `/${split.join("/")}`;
 			}
 
-			if (isNamedUpstream(location.forward_host)) {
+			if (location.forward_host?.startsWith("cu_") || location.forward_host?.startsWith("up_")) {
 				location.forward_upstream_name = location.forward_host;
 			} else {
 				location.forward_upstream_name = `upstream_${host.id}_location_${idx}`;
 			}
 			if (["~", "~*"].includes(location.location_type)) {
-				location.path = utils.nginxQuote(`${location.location_type}${location.path}`);
+				location.path = JSON.stringify(
+					utils.assertNginxValue(`${location.location_type}${location.path}`, true),
+				);
 			} else if (["@", "=", "~", "~*", "^~", "$"].some((prefix) => location.path.startsWith(prefix))) {
 				throw new errs.ValidationError(`${JSON.stringify(location.path)} can not be used as a location path`);
 			} else {
@@ -154,10 +154,11 @@ const internalNginx = {
 				host.forward_path = `/${split.join("/")}`;
 			}
 
-			if (isNamedUpstream(host.forward_host)) {
+			if (host.forward_host?.startsWith("cu_") || host.forward_host?.startsWith("up_")) {
 				host.forward_upstream_name = host.forward_host;
 			} else {
 				host.forward_upstream_name = `upstream_${host.id}`;
+				host.zone_size = await utils.getZoneSize([{ host: host.forward_host }]);
 				renderedUpstreams += await utils.renderEngine.renderFile("_upstream.conf", host);
 			}
 		}
@@ -181,10 +182,11 @@ const internalNginx = {
 				location.forward_path = `/${split.join("/")}`;
 			}
 
-			if (isNamedUpstream(location.forward_host)) {
+			if (location.forward_host?.startsWith("cu_") || location.forward_host?.startsWith("up_")) {
 				location.forward_upstream_name = location.forward_host;
 			} else {
 				location.forward_upstream_name = `upstream_${host.id}_location_${idx}`;
+				location.zone_size = await utils.getZoneSize([{ host: location.forward_host }]);
 				renderedUpstreams += await utils.renderEngine.renderFile("_upstream.conf", location);
 			}
 		}
@@ -222,20 +224,20 @@ const internalNginx = {
 		}
 
 		if (host.domain_names) {
-			host.server_names = host.domain_names.map((domain) => utils.nginxQuote(toAsciiDomain(domain)));
+			host.server_names = host.domain_names.map((domain) =>
+				JSON.stringify(utils.assertNginxValue(toAsciiDomain(domain), true)),
+			);
 		}
 		if (host.npmplus_access_list_type === "custom") {
 			// note that there is access_lists -> an array in the correct order
 			// and access_list -> an object used in the config generation
 			// note the (s) in the former and lack thereof in the latter
 			host.access_list = internalProxyHostAccessList.buildAclFile(host.access_lists);
-		}
-		const hostHtpasswdFileName = internalProxyHostAccessList.getHostFileName(host);
-		if (hostHtpasswdFileName.length > 0) {
-			host.filename = hostHtpasswdFileName;
+			host.filename = `/data/access/host-${host.id}`;
 		}
 
-		host.upstreams = await internalNginx.renderUpstreams(host);
+		if (host_type === "proxy_host") host.upstreams = await internalNginx.renderUpstreams(host);
+		if (host.forwarding_host) host.zone_size = await utils.getZoneSize([{ host: host.forwarding_host }]);
 
 		if (host.locations) {
 			for (const location of host.locations) {
@@ -255,16 +257,13 @@ const internalNginx = {
 				}
 				if (location.npmplus_access_list_type === "global") {
 					location.access_list = host.access_list;
+					location.filename = host.filename;
 				} else if (location.npmplus_access_list_type === "custom") {
 					// note that there is access_lists -> an array in the correct order
 					// and access_list -> an object used in the config generation
 					// note the (s) in the former and lack thereof in the latter
 					location.access_list = internalProxyHostAccessList.buildAclFile(location.access_lists);
-				}
-
-				const htpasswdFileName = internalProxyHostAccessList.getLocationFileName(host, location);
-				if (htpasswdFileName.length > 0) {
-					location.filename = htpasswdFileName;
+					location.filename = `/data/access/host-${host.id}-location-${location.id}`;
 				}
 				if (location.enabled === false) continue;
 				if (location.path === "/.well-known/acme-challenge/" && ["", "^~"].includes(location.location_type)) {
@@ -305,6 +304,13 @@ const internalNginx = {
 				}
 
 				host[`auth_request_${provider}_upstream_resolved`] = effectiveUpstream;
+
+				const upstream = effectiveUpstream || process.env[`AUTH_REQUEST_${provider.toUpperCase()}_UPSTREAM`];
+				if (upstream) {
+					host[`auth_request_${provider}_zone_size`] = await utils.getZoneSize([
+						{ host: new URL(upstream).hostname },
+					]);
+				}
 			}
 		}
 

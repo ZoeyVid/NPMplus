@@ -18,7 +18,7 @@ app.disable("x-powered-by");
 app.set("json spaces", 2);
 app.set("json replacer", jsonReplacer);
 
-app.use(cookieParser((await readSecret("COOKIE_SECRET")) ?? crypto.randomBytes(16).toString("hex")));
+app.use(cookieParser((await readSecret("COOKIE_SECRET")) ?? crypto.randomBytes(32).toString("hex")));
 // The API sends uncompressed bodies. Reject encoded input before decompression
 // (GHSA-27r3-jxmh-p828) while the patched parser ages through quarantine.
 app.use(express.json({ limit: "1mb", inflate: false }));

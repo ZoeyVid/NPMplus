@@ -1,11 +1,8 @@
 import { useState } from "react";
-import { Alert } from "react-bootstrap";
 import Form from "react-bootstrap/Form";
-import Modal from "react-bootstrap/Modal";
-import { Button } from "src/components";
+import { Alert, Button, Modal, showModal } from "src/components";
 import { useCreateCrowdsecBan } from "src/hooks";
 import { intl, T } from "src/locale";
-import EasyModal, { type InnerModalProps } from "src/modules/easyModal";
 import { showError } from "src/notifications";
 
 interface ShowProps {
@@ -13,15 +10,17 @@ interface ShowProps {
 	initialTarget?: string;
 }
 
-interface Props extends InnerModalProps, ShowProps {}
+interface ModalProps extends ShowProps {
+	remove: () => void;
+}
 
 const DURATION_OPTIONS = ["1h", "4h", "24h", "7d", "30d"];
 
 const showManualBanModal = (props: ShowProps) => {
-	void EasyModal.show(ManualBanModal, props);
+	showModal(ManualBanModal, props);
 };
 
-const ManualBanModal = EasyModal.create(({ visible, remove, onCreated, initialTarget = "" }: Props) => {
+const ManualBanModal = ({ remove, onCreated, initialTarget = "" }: ModalProps) => {
 	const createBan = useCreateCrowdsecBan();
 	const [value, setValue] = useState(initialTarget);
 	const [duration, setDuration] = useState("4h");
@@ -68,16 +67,16 @@ const ManualBanModal = EasyModal.create(({ visible, remove, onCreated, initialTa
 	};
 
 	return (
-		<Modal show={visible} onHide={remove}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id="crowdsec.ban-title" />
-				</Modal.Title>
+		<Modal backdrop="static" centered={false} locked={false} scrollable={false} size="">
+			<Modal.Header>
+				<T id="crowdsec.ban-title" />
 			</Modal.Header>
-			<Modal.Body>
-				<Alert variant="danger" show={Boolean(error)} onClose={() => setError(null)} dismissible>
-					{error && <T id={error.id} data={error.data} />}
-				</Alert>
+			<div className="modal-body">
+				{error && (
+					<Alert variant="danger" onClose={() => setError(null)} className="">
+						<T id={error.id} data={error.data} />
+					</Alert>
+				)}
 				<Form>
 					<Form.Group className="mb-3" controlId="manual-ban-target">
 						<Form.Label>
@@ -139,8 +138,8 @@ const ManualBanModal = EasyModal.create(({ visible, remove, onCreated, initialTa
 						/>
 					</Form.Group>
 				</Form>
-			</Modal.Body>
-			<Modal.Footer>
+			</div>
+			<div className="modal-footer">
 				<Button onClick={remove} disabled={createBan.isPending}>
 					<T id="cancel" />
 				</Button>
@@ -153,9 +152,9 @@ const ManualBanModal = EasyModal.create(({ visible, remove, onCreated, initialTa
 				>
 					<T id="crowdsec.ban-submit" />
 				</Button>
-			</Modal.Footer>
+			</div>
 		</Modal>
 	);
-});
+};
 
 export { showManualBanModal };

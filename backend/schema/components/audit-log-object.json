@@ -7,7 +7,9 @@
 		"user_id",
 		"object_type",
 		"action",
-		"meta"
+		"meta",
+		"npmplus_ip",
+		"npmplus_user_agent"
 	],
 	"additionalProperties": false,
 	"properties": {
@@ -31,6 +33,16 @@
 		"meta": {
 			"type": "object",
 			"example": {}
+		},
+		"npmplus_ip": {
+			"type": "string",
+			"description": "IP address of the request that caused this entry, empty if not caused by a request",
+			"example": "192.0.2.1"
+		},
+		"npmplus_user_agent": {
+			"type": "string",
+			"description": "User agent of the request that caused this entry, empty if not caused by a request",
+			"example": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
 		},
 		"user": {
 			"$ref": "./user-object.json"

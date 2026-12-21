@@ -2,10 +2,10 @@ import { IconShield } from "@tabler/icons-react";
 import { Field, useFormikContext } from "formik";
 import { useMemo } from "react";
 import Select, { components } from "react-select";
-import { certificateProviderTranslation } from "src/components";
+import { providerTranslations } from "src/components";
 import { useCertificates, useUser } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
-import { CERTIFICATES, hasPermission, MANAGE } from "src/modules/Permissions";
+import { hasPermission } from "src/modules/Permissions";
 import { selectClassNames } from "src/modules/Select";
 
 const Option = (props) => (
@@ -22,7 +22,7 @@ const Option = (props) => (
 const toOption = (cert) => ({
 	value: cert.id,
 	label: cert.niceName,
-	subLabel: `${intl.formatMessage({ id: certificateProviderTranslation(cert.provider) })} — ${intl.formatMessage({ id: "expires.on" }, { date: formatDateTime(cert.expiresOn) })}`,
+	subLabel: `${intl.formatMessage({ id: providerTranslations[cert.provider] })} — ${intl.formatMessage({ id: "expires.on" }, { date: formatDateTime(cert.expiresOn) })}`,
 	icon: <IconShield size={14} className="text-pink" />,
 });
 
@@ -84,7 +84,7 @@ export function SSLCertificateField({
 		const mtls = certs.mtls?.map(toOption) ?? [];
 
 		// Prepend the Add New option
-		if (allowNew && hasPermission(CERTIFICATES, MANAGE, user?.permissions, user?.npmplusIsAdmin)) {
+		if (allowNew && hasPermission("certificates", "manage", user?.permissions, user?.npmplusIsAdmin)) {
 			server.unshift({
 				value: "new",
 				label: intl.formatMessage({ id: "certificates.request.title" }),

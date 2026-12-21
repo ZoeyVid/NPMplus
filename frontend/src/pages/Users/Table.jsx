@@ -1,4 +1,5 @@
 import {
+	IconDevices,
 	IconDevicesX,
 	IconDotsVertical,
 	IconEdit,
@@ -52,6 +53,7 @@ export default function Table({
 	onEditPermissions,
 	onSetPassword,
 	onResetMfa,
+	onShowSessions,
 	onRevokeSessions,
 	onDeleteUser,
 	onDisableToggle,
@@ -183,6 +185,16 @@ export default function Table({
 										<T id="user.reset-mfa" />
 									</button>
 								)}
+								<button
+									type="button"
+									className="dropdown-item"
+									onClick={() => {
+										onShowSessions?.(info.row.original.id);
+									}}
+								>
+									<IconDevices size={16} />
+									<T id="user.sessions" />
+								</button>
 								<button
 									type="button"
 									className="dropdown-item"

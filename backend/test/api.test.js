@@ -80,6 +80,10 @@ const insertUser = async ({ email, password, roles = [], npmplus_is_admin, permi
 		streams: isAdmin ? "manage" : "view",
 		access_lists: isAdmin ? "manage" : "view",
 		certificates: isAdmin ? "manage" : "view",
+		npmplus_proxy_upstreams: isAdmin ? "manage" : "view",
+
+		npmplus_stream_upstreams: isAdmin ? "manage" : "view",
+
 		// delegated-manager tests override specific levels here
 		...(!isAdmin ? permissionOverrides : {}),
 	});
@@ -359,7 +363,14 @@ it("peon can still read proxy hosts (view permission)", async () => {
 	);
 	const grant = await api("PUT", `/api/users/${peonId}/permissions`, {
 		cookie: adminCookie,
-		body: { proxy_hosts: "view", access_lists: "view", certificates: "view" },
+		body: {
+			proxy_hosts: "view",
+			access_lists: "view",
+			certificates: "view",
+			// upstream cross-field rule: hosts visible requires upstreams not hidden
+			npmplus_proxy_upstreams: "view",
+			npmplus_stream_upstreams: "view",
+		},
 	});
 	assert.equal(grant.status, 200, grant.text);
 	const res = await api("GET", "/api/nginx/proxy-hosts", { cookie: peonCookie });
@@ -556,7 +567,7 @@ const injectorLogin = async () => {
 	} catch (err) {
 		// Two delegated-manager tests share this fixture user; a UNIQUE
 		// violation on the second insert just means it already exists.
-		if (!/UNIQUE constraint/i.test(err?.message ?? "")) throw err;
+		if (!/UNIQUE constraint/iu.test(err?.message ?? "")) throw err;
 	}
 	return api("POST", "/api/tokens", {
 		body: { identity: "injector@example.com", secret: "Injector-Pass-1" },

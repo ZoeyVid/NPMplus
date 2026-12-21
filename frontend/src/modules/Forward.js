@@ -1,13 +1,24 @@
-const forwardSummary = ({ forwardScheme, forwardHost, forwardPort }) => {
-	if (!forwardHost || forwardScheme === "empty") return "";
+const upstreamPattern = /^up_(?<id>\d+)(?=\/|$)/u;
+
+const upstreamName = (host, upstreams) =>
+	host.replace(
+		upstreamPattern,
+		(match, id) => upstreams?.find((upstream) => upstream.id === Number(id))?.name ?? match,
+	);
+
+const forwardSummary = ({ forwardScheme, forwardHost, forwardPort }, upstreams) => {
+	if (!forwardHost) return "";
 	if (forwardScheme !== "path") {
 		const [host, ...path] = forwardHost.split("/");
-		return [`${forwardScheme}://${host}${forwardPort ? `:${forwardPort}` : ""}`, ...path].join("/");
+		return [
+			`${forwardScheme}://${upstreamName(host, upstreams)}${forwardPort ? `:${forwardPort}` : ""}`,
+			...path,
+		].join("/");
 	}
 	return forwardHost;
 };
 
-const forwardingSummary = ({ forwardingHost, forwardingPort }) =>
-	`${forwardingHost}${forwardingPort ? `:${forwardingPort}` : ""}`;
+const forwardingSummary = ({ forwardingHost, forwardingPort }, upstreams) =>
+	`${upstreamName(forwardingHost, upstreams)}${forwardingPort ? `:${forwardingPort}` : ""}`;
 
-export { forwardingSummary, forwardSummary };
+export { forwardingSummary, forwardSummary, upstreamName };

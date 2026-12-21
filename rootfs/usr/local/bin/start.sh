@@ -25,7 +25,6 @@ fi
 
 mkdir -p /tmp/npmhome \
          /tmp/goa \
-         /tmp/crontabs \
          /tmp/certbot-log \
          /tmp/certbot-work \
          /tmp/certbot-credentials
@@ -42,8 +41,10 @@ mkdir -vp /data/npmplus/avatar \
           /data/crowdsec \
           /data/nginx/redirection_host \
           /data/nginx/proxy_host \
+          /data/nginx/proxy_upstream \
           /data/nginx/dead_host \
           /data/nginx/stream \
+          /data/nginx/stream_upstream \
           /data/nginx/logs \
           /data/custom_nginx
 
@@ -355,6 +356,7 @@ fi
 
 if [ "$REGENERATE_ALL" = "true" ]; then
     find /data/nginx -mindepth 2 -name "*.conf" -delete
+    find /data/access -type f -delete
 fi
 
 if [ "$LOGROTATE" = "true" ]; then
@@ -371,7 +373,8 @@ if [ "$LOGROTATE" = "true" ]; then
 
     touch /data/nginx/logs/access.log \
           /data/nginx/logs/stream.log \
-          /data/nginx/logs/error.log
+          /data/nginx/logs/error.log \
+          /data/nginx/logs/failed-logins.log
 
     if [ ! -L /data/nginx/access.log ]; then rm -f /data/nginx/access.log; ln -rs /data/nginx/logs/access.log /data/nginx/access.log; fi
     if [ ! -L /data/nginx/stream.log ]; then rm -f /data/nginx/stream.log; ln -rs /data/nginx/logs/stream.log /data/nginx/stream.log; fi

@@ -14,6 +14,8 @@ export * from "./ProxyHostModal";
 export * from "./ReachabilityModal";
 export * from "./RedirectionHostModal";
 export * from "./RenewCertificateModal";
+export * from "./SessionsModal";
 export * from "./SetPasswordModal";
 export * from "./StreamModal";
+export * from "./UpstreamModal";
 export * from "./UserModal";

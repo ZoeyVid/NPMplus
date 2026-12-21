@@ -5,6 +5,7 @@ import {
 	IconDisc,
 	IconGavel,
 	IconLock,
+	IconServer2,
 	IconSettings,
 	IconShield,
 	IconUser,
@@ -15,6 +16,8 @@ import { formatDateTime, intl, T } from "src/locale";
 const getEventValue = (event) => {
 	switch (event.objectType) {
 		case "access-list":
+		case "proxy-upstream":
+		case "stream-upstream":
 		case "user":
 			return event.meta?.name;
 		case "proxy-host":
@@ -66,6 +69,10 @@ const getIcon = (row) => {
 			break;
 		case "access-list":
 			ico = <IconLock size={16} className={c} />;
+			break;
+		case "proxy-upstream":
+		case "stream-upstream":
+			ico = <IconServer2 size={16} className={c} />;
 			break;
 		case "certificate":
 			ico = <IconShield size={16} className={c} />;

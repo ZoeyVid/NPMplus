@@ -5,9 +5,6 @@ import { ipRanges as logger } from "../logger.js";
 import pjson from "../package.json" with { type: "json" };
 import internalNginx from "./nginx.js";
 
-const CLOUDFLARE_V4_URL = "https://www.cloudflare.com/ips-v4";
-const CLOUDFLARE_V6_URL = "https://www.cloudflare.com/ips-v6";
-
 const regIpV4 = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}\/[0-9]{1,2}$/u;
 const regIpV6 = /^[0-9a-fA-F:]+\/[0-9]{1,3}$/u;
 
@@ -45,8 +42,8 @@ const internalIpRanges = {
 
 		try {
 			const [v4Data, v6Data] = await Promise.all([
-				internalIpRanges.fetchUrl(CLOUDFLARE_V4_URL),
-				internalIpRanges.fetchUrl(CLOUDFLARE_V6_URL),
+				internalIpRanges.fetchUrl("https://www.cloudflare.com/ips-v4"),
+				internalIpRanges.fetchUrl("https://www.cloudflare.com/ips-v6"),
 			]);
 
 			const v4Ranges = v4Data
@@ -82,10 +79,9 @@ const internalIpRanges = {
 			const newConfig = utils.reindent(
 				await utils.renderEngine.renderFile("ip_ranges.conf", { ip_ranges, env: process.env }),
 			);
-			const filePath = "/data/nginx/ip_ranges.conf";
 
 			try {
-				const oldConfig = await readFile(filePath, {
+				const oldConfig = await readFile("/data/nginx/ip_ranges.conf", {
 					encoding: "utf8",
 				});
 				if (oldConfig === newConfig) {
@@ -94,7 +90,7 @@ const internalIpRanges = {
 				}
 			} catch {}
 
-			await writeFile(filePath, newConfig, { encoding: "utf8" });
+			await writeFile("/data/nginx/ip_ranges.conf", newConfig, { encoding: "utf8" });
 			logger.info("Updated trusted IP ranges");
 			return true;
 		} catch (err) {

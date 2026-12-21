@@ -2,19 +2,16 @@ import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { QRCodeSVG } from "qrcode.react";
 import { useCallback, useEffect, useState } from "react";
-import { Alert } from "react-bootstrap";
-import Modal from "react-bootstrap/Modal";
 import { disableTotp, enableTotp, getMfaStatus, regenerateBackupCodes, startTotpSetup } from "src/api/backend";
-import { Button, CopyButton } from "src/components";
+import { Alert, Button, CopyButton, Modal, showModal } from "src/components";
 import { intl, T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 import { validateString } from "src/modules/Validations";
 
 const showMfaModal = (id) => {
-	void EasyModal.show(MfaModal, { id });
+	showModal(MfaModal, { id });
 };
 
-const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
+const MfaModal = ({ id, close, formRef }) => {
 	const [error, setError] = useState(null);
 	const [step, setStep] = useState("loading");
 	const [isEnabled, setIsEnabled] = useState(false);
@@ -148,9 +145,6 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 		if (step === "setup") {
 			return (
 				<div className="py-2">
-					<Alert variant="warning">
-						<T id="logout-other-devices" />
-					</Alert>
 					<p className="text-secondary mb-3">
 						<T id="totp.setup-instructions" />
 					</p>
@@ -174,7 +168,11 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 							</span>
 						</div>
 					</label>
-					<Formik innerRef={formRef} initialValues={{ code: "" }} onSubmit={handleVerify}>
+					<Formik
+						innerRef={formRef}
+						initialValues={{ code: "" }}
+						onSubmit={handleVerify}
+					>
 						{() => (
 							<Form>
 								<Field name="code" validate={(value) => validateString(value, 6, 6)}>
@@ -323,13 +321,14 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 		if (step === "verify") {
 			return (
 				<div className="py-2">
-					<Alert variant="warning">
-						<T id="logout-other-devices" />
-					</Alert>
 					<p className="text-secondary mb-3">
 						<T id="mfa.regenerate-instructions" />
 					</p>
-					<Formik innerRef={formRef} initialValues={{ code: "" }} onSubmit={handleRegenerateBackup}>
+					<Formik
+						innerRef={formRef}
+						initialValues={{ code: "" }}
+						onSubmit={handleRegenerateBackup}
+					>
 						{() => (
 							<Form>
 								<Field name="code" validate={(value) => validateString(value, 6, 6)}>
@@ -391,27 +390,27 @@ const MfaModal = EasyModal.create(({ id, visible, close, formRef }) => {
 	};
 
 	return (
-		<Modal show={visible} backdrop="static" onHide={step === "backup" ? undefined : close}>
-			<Modal.Header closeButton={step !== "backup"}>
-				<Modal.Title>
-					<T id="mfa.title" />
-				</Modal.Title>
+		<Modal backdrop="static" locked={step === "backup"}>
+			<Modal.Header>
+				<T id="mfa.title" />
 			</Modal.Header>
-			<Modal.Body>
-				<Alert variant="danger" show={error} onClose={() => setError(null)} dismissible>
-					{error}
-				</Alert>
+			<div className="modal-body">
+				{error && (
+					<Alert variant="danger" onClose={() => setError(null)}>
+						{error}
+					</Alert>
+				)}
 				{renderContent()}
-			</Modal.Body>
+			</div>
 			{["loading", "error", "status"].includes(step) && (
-				<Modal.Footer>
+				<div className="modal-footer">
 					<Button onClick={close} autoFocus>
 						<T id="action.close" />
 					</Button>
-				</Modal.Footer>
+				</div>
 			)}
 		</Modal>
 	);
-});
+};
 
 export { showMfaModal };

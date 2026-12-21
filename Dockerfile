@@ -5,7 +5,7 @@ SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 ARG LUAJIT_INC=/usr/include/luajit-2.1
 ARG LUAJIT_LIB=/usr/lib
 
-ARG AWSLC_VER=4378134b6206a0a0fa62f31367d0729ca0780e4c # v5.15.0
+ARG AWSLC_VER=aab3ef02096e74352532e22ed1664588d65aad90 # v5.18.0
 
 ARG NGINX_VER=6c42faed5ed3b296074dfe59dea3d9312118702f # release-1.31.10
 
@@ -18,7 +18,7 @@ ARG HMNM_VER=e30b10e0bb1cfb042d76ba3a865410ff95d65660 # v0.42
 ARG NDK_VER=bd44d16302273052d6005d7bdb55f74e23813de3 # v0.3.4
 ARG LNM_VER=0b5ce7ed53591f212c73378a027dd65e7da3a932 # v0.10.32rc8
 
-ARG NJS_VER=72e6a980b9bf2a28ae2d568bbc3b6830a5d7c39e # 1.0.2
+ARG NJS_VER=d2dc8a98c2ada798a799b4c989f5bbd34a94db0f # 1.0.3
 ARG NAL_VER=c7cc57b2fdec647efa37883f96585058eda4382c # v1.4.0
 ARG VTS_VER=38b8612527ecb003ea15cefe934f302cf1a7c27e # v0.2.7
 ARG NNTLM_VER=3da77b0cb30e517dfee01d7e7f7d649144d24051 # master
@@ -66,6 +66,7 @@ RUN git-clone-commit.sh https://github.com/nginx/nginx "$NGINX_VER" /src/nginx &
     cd /src/ngx-fancyindex && \
     git apply /src/patches/ngx-fancyindex/close-headerfooter-files.patch && \
     git-clone-commit.sh https://github.com/openresty/headers-more-nginx-module "$HMNM_VER" /src/headers-more-nginx-module && \
+    git -C /src/headers-more-nginx-module apply /src/patches/headers-more-nginx-module/subrequest-single-part.patch && \
     git-clone-commit.sh https://github.com/vision5/ngx_devel_kit "$NDK_VER" /src/ngx_devel_kit && \
     git-clone-commit.sh https://github.com/openresty/lua-nginx-module "$LNM_VER" /src/lua-nginx-module && \
     cd /src/lua-nginx-module && \
@@ -185,7 +186,7 @@ ARG LRC_VER=8c8091a829fc5209980821c3845f936851d5c5e5 # v0.1.35rc3
 ARG LRL_VER=3ff6300e68b73ba20e909c7d16bd839aef2e5a4b # v0.15
 ARG LCSB_VER=92a8617ede3b781c33cd39e73734505597e318fd # main
 ARG PIP_VER=26.3
-ARG CERTBOT_VER=5.10.0
+ARG CERTBOT_VER=5.12.1
 # CVE-2026-97687 and CVE-2026-97689; preserve runtime DNS-plugin installation.
 ARG URLLIB3_VER=2.8.0
 

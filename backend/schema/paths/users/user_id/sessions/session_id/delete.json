@@ -1,0 +1,52 @@
+{
+	"operationId": "revokeUserSession",
+	"summary": "Revoke a single session of a user",
+	"tags": ["users"],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"parameters": [
+		{
+			"in": "path",
+			"name": "user_id",
+			"schema": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 2147483647
+			},
+			"required": true,
+			"description": "User ID or 'me' for yourself",
+			"example": 2
+		},
+		{
+			"in": "path",
+			"name": "session_id",
+			"schema": {
+				"type": "string",
+				"pattern": "^[A-Za-z0-9_-]{16}$"
+			},
+			"required": true,
+			"description": "Session ID",
+			"example": "3Hq5yB1n_Xk8aZ0c"
+		}
+	],
+	"responses": {
+		"200": {
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": true
+						}
+					},
+					"schema": {
+						"type": "boolean"
+					}
+				}
+			},
+			"description": "200 response"
+		}
+	}
+}

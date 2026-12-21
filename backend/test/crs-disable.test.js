@@ -72,6 +72,9 @@ const insertUser = async ({ email, password, roles = [], npmplus_is_admin }) => 
 		streams: isAdmin ? "manage" : "view",
 		access_lists: isAdmin ? "manage" : "view",
 		certificates: isAdmin ? "manage" : "view",
+		npmplus_proxy_upstreams: isAdmin ? "manage" : "view",
+
+		npmplus_stream_upstreams: isAdmin ? "manage" : "view",
 	});
 };
 

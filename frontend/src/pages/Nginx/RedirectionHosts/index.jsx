@@ -1,9 +1,8 @@
 import { HasPermission } from "src/components";
-import { REDIRECTION_HOSTS, VIEW } from "src/modules/Permissions";
 import TableWrapper from "./TableWrapper";
 
 const RedirectionHosts = () => (
-	<HasPermission section={REDIRECTION_HOSTS} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section="redirectionHosts" permission="view" pageLoading loadingNoLogo>
 		<TableWrapper />
 	</HasPermission>
 );

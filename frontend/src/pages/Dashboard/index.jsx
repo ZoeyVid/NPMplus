@@ -1,17 +1,16 @@
-import { IconArrowsCross, IconBolt, IconBoltOff, IconDisc, IconLock, IconShield } from "@tabler/icons-react";
+import {
+	IconArrowsCross,
+	IconBolt,
+	IconBoltOff,
+	IconDisc,
+	IconLock,
+	IconServer2,
+	IconShield,
+} from "@tabler/icons-react";
 import { useNavigate } from "react-router";
 import { HasPermission } from "src/components";
 import { useHostReport } from "src/hooks";
 import { T } from "src/locale";
-import {
-	ACCESS_LISTS,
-	CERTIFICATES,
-	DEAD_HOSTS,
-	PROXY_HOSTS,
-	REDIRECTION_HOSTS,
-	STREAMS,
-	VIEW,
-} from "src/modules/Permissions";
 
 const Dashboard = () => {
 	const { data: hostReport } = useHostReport();
@@ -25,7 +24,7 @@ const Dashboard = () => {
 			<div className="row row-deck row-cards">
 				<div className="col-12 my-4">
 					<div className="row row-cards">
-						<HasPermission section={PROXY_HOSTS} permission={VIEW} hideError>
+						<HasPermission section="proxyHosts" permission="view" hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
 									href="/nginx/proxy-hosts"
@@ -52,7 +51,7 @@ const Dashboard = () => {
 								</a>
 							</div>
 						</HasPermission>
-						<HasPermission section={REDIRECTION_HOSTS} permission={VIEW} hideError>
+						<HasPermission section="redirectionHosts" permission="view" hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
 									href="/nginx/redirection-hosts"
@@ -80,7 +79,7 @@ const Dashboard = () => {
 								</a>
 							</div>
 						</HasPermission>
-						<HasPermission section={DEAD_HOSTS} permission={VIEW} hideError>
+						<HasPermission section="deadHosts" permission="view" hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
 									href="/nginx/dead-hosts"
@@ -105,7 +104,7 @@ const Dashboard = () => {
 								</a>
 							</div>
 						</HasPermission>
-						<HasPermission section={STREAMS} permission={VIEW} hideError>
+						<HasPermission section="streams" permission="view" hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
 									href="/nginx/streams"
@@ -130,7 +129,63 @@ const Dashboard = () => {
 								</a>
 							</div>
 						</HasPermission>
-						<HasPermission section={ACCESS_LISTS} permission={VIEW} hideError>
+						<HasPermission section="npmplusProxyUpstreams" permission="view" hideError>
+							<div className="col-sm-6 col-lg-4">
+								<a
+									href="/nginx/proxy-upstreams"
+									className="card card-sm card-link card-link-pop"
+									onClick={(e) => {
+										e.preventDefault();
+										void navigate("/nginx/proxy-upstreams");
+									}}
+								>
+									<div className="card-body">
+										<div className="row align-items-center">
+											<div className="col-auto">
+												<span className="bg-lime text-white avatar avatar-square">
+													<IconServer2 />
+												</span>
+											</div>
+											<div className="col">
+												<T
+													id="proxy-upstreams.count"
+													data={{ count: hostReport?.proxyUpstream }}
+												/>
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+						</HasPermission>
+						<HasPermission section="npmplusStreamUpstreams" permission="view" hideError>
+							<div className="col-sm-6 col-lg-4">
+								<a
+									href="/nginx/stream-upstreams"
+									className="card card-sm card-link card-link-pop"
+									onClick={(e) => {
+										e.preventDefault();
+										void navigate("/nginx/stream-upstreams");
+									}}
+								>
+									<div className="card-body">
+										<div className="row align-items-center">
+											<div className="col-auto">
+												<span className="bg-blue text-white avatar avatar-square">
+													<IconServer2 />
+												</span>
+											</div>
+											<div className="col">
+												<T
+													id="stream-upstreams.count"
+													data={{ count: hostReport?.streamUpstream }}
+												/>
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+						</HasPermission>
+						<HasPermission section="accessLists" permission="view" hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
 									href="/nginx/access-lists"
@@ -155,7 +210,7 @@ const Dashboard = () => {
 								</a>
 							</div>
 						</HasPermission>
-						<HasPermission section={CERTIFICATES} permission={VIEW} hideError>
+						<HasPermission section="certificates" permission="view" hideError>
 							<div className="col-sm-6 col-lg-4">
 								<a
 									href="/nginx/certificates"

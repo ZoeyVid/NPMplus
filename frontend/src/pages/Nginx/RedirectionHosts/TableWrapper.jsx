@@ -1,12 +1,10 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import Alert from "react-bootstrap/Alert";
 import { deleteRedirectionHost, toggleRedirectionHost } from "src/api/backend";
-import { Button, HasPermission, LoadingPage } from "src/components";
-import { getDirectory, useRedirectionHosts } from "src/hooks";
+import { Alert, Button, HasPermission, LoadingPage } from "src/components";
+import { useRedirectionHosts } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showRedirectionHostModal } from "src/modals";
-import { MANAGE, REDIRECTION_HOSTS } from "src/modules/Permissions";
 import { showError, showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -42,7 +40,7 @@ export default function TableWrapper() {
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter((item) => {
-			const directory = getDirectory(item).toLowerCase();
+			const directory = item.npmplusDirectory.toLowerCase();
 			return (
 				item.domainNames.some((domain) => domain.toLowerCase().includes(search)) ||
 				item.forwardDomainName.toLowerCase().includes(search) ||
@@ -52,7 +50,7 @@ export default function TableWrapper() {
 	}
 
 	const displayedHosts = filtered ?? data ?? [];
-	const groupingActive = displayedHosts.some(getDirectory);
+	const groupingActive = displayedHosts.some((item) => item.npmplusDirectory);
 
 	const sharedTableProps = {
 		isFiltered: search,
@@ -109,7 +107,7 @@ export default function TableWrapper() {
 										/>
 									</div>
 								) : null}
-								<HasPermission section={REDIRECTION_HOSTS} permission={MANAGE} hideError>
+								<HasPermission section="redirectionHosts" permission="manage" hideError>
 									{data?.length ? (
 										<Button
 											size="sm"
@@ -126,7 +124,7 @@ export default function TableWrapper() {
 				</div>
 				<Table
 					data={displayedHosts}
-					groupBy={groupingActive ? getDirectory : undefined}
+					groupBy={groupingActive ? (item) => item.npmplusDirectory : undefined}
 					renderGroupLabel={(key) => (key === "" ? <T id="redirection-host.no-directory" /> : key)}
 					{...sharedTableProps}
 				/>

@@ -1,26 +1,21 @@
-import { Alert } from "react-bootstrap";
-import Modal from "react-bootstrap/Modal";
 import { decamelizeKeys } from "src/api/backend/caseConvert";
-import { Button, CodeBlock, EventFormatter, GravatarFormatter, Loading } from "src/components";
+import { Alert, Button, CodeBlock, EventFormatter, GravatarFormatter, Loading, Modal, showModal } from "src/components";
 import { useAuditLog } from "src/hooks";
 import { T } from "src/locale";
-import EasyModal from "src/modules/easyModal";
 
 const showEventDetailsModal = (id) => {
-	void EasyModal.show(EventDetailsModal, { id });
+	showModal(EventDetailsModal, { id });
 };
 
-const EventDetailsModal = EasyModal.create(({ id, visible, remove }) => {
+const EventDetailsModal = ({ id, close }) => {
 	const { data, isPending, error } = useAuditLog(id);
 
 	return (
-		<Modal show={visible} onHide={remove}>
-			<Modal.Header closeButton>
-				<Modal.Title>
-					<T id="action.view-details" />
-				</Modal.Title>
+		<Modal>
+			<Modal.Header>
+				<T id="action.view-details" />
 			</Modal.Header>
-			<Modal.Body>
+			<div className="modal-body">
 				{error && <Alert variant="danger">{error?.message}</Alert>}
 				{isPending && <Loading noLogo />}
 				{data && (
@@ -32,17 +27,29 @@ const EventDetailsModal = EasyModal.create(({ id, visible, remove }) => {
 							<EventFormatter row={data} />
 						</div>
 						<hr className="mt-4 mb-3" />
+						<label className="mb-3 d-block">
+							<span className="form-label small text-secondary">
+								<T id="audit-log.ip" />
+							</span>
+							<input type="text" className="form-control" value={data.npmplusIp || "-"} readOnly />
+						</label>
+						<label className="mb-3 d-block">
+							<span className="form-label small text-secondary">
+								<T id="audit-log.user-agent" />
+							</span>
+							<input type="text" className="form-control" value={data.npmplusUserAgent || "-"} readOnly />
+						</label>
 						<CodeBlock code={JSON.stringify(decamelizeKeys(data.meta), null, 2)} />
 					</div>
 				)}
-			</Modal.Body>
-			<Modal.Footer>
-				<Button onClick={remove}>
+			</div>
+			<div className="modal-footer">
+				<Button onClick={close}>
 					<T id="action.close" />
 				</Button>
-			</Modal.Footer>
+			</div>
 		</Modal>
 	);
-});
+};
 
 export { showEventDetailsModal };

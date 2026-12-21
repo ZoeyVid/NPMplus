@@ -92,7 +92,9 @@
 				"dead_hosts",
 				"streams",
 				"access_lists",
-				"certificates"
+				"certificates",
+				"npmplus_proxy_upstreams",
+				"npmplus_stream_upstreams"
 			],
 			"additionalProperties": false,
 			"properties": {
@@ -148,6 +150,18 @@
 					"type": "string",
 					"description": "Certificates access level",
 					"example": "view",
+					"pattern": "^(manage|view|hidden)$"
+				},
+				"npmplus_proxy_upstreams": {
+					"type": "string",
+					"description": "Proxy Upstreams access level",
+					"example": "view",
+					"pattern": "^(manage|view|hidden)$"
+				},
+				"npmplus_stream_upstreams": {
+					"type": "string",
+					"description": "Stream Upstreams access level",
+					"example": "hidden",
 					"pattern": "^(manage|view|hidden)$"
 				}
 			}
