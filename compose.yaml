@@ -78,7 +78,7 @@ services:
 #      - "TRUST_CLOUDFLARE=true" # Enables fetching/whitelisting IPs from cloudflare, so nginx will see the real client IPs, default false
 #      - "CERTBOT_RUN_INTERVAL=72" # Set how many hours should be between certbot trying to renew your certs if needed, default 3
 #      - "ECH_ROTATION_INTERVAL=3" # Set how many hours should be between the runs of your ech cron script, default 1
-#      - "GOA=true" # Enables goaccess (and overrides LOGROTATE to true), served under /goaccess of the NPMplus web UI, only reachable for logged in admins, default false --- if you download the GeoLite2-Country.mmdb, GeoLite2-City.mmdb AND GeoLite2-ASN.mmdb file from MaxMind and place them in /opt/npmplus/goaccess/geoip it will automatically enable GeoIP in goaccess after restarting NPMplus (no need to change GOACLA below), you may also enable the geoipupdate container below (please change the timezone)
+#      - "GOA=true" # Enables goaccess (and overrides LOGROTATE to true), served under /goaccess of the NPMplus web UI, only reachable for logged in admins, default false --- if you download the GeoLite2-Country.mmdb, GeoLite2-City.mmdb AND GeoLite2-ASN.mmdb file from MaxMind and place them in /opt/npmplus/geoip it will automatically enable GeoIP in goaccess after restarting NPMplus (no need to change GOACLA below), you may also enable the geoipupdate container below (please change the timezone)
 #      - "GOACLA=--agent-list --real-os --double-decode --anonymize-ip --anonymize-level=2 --keep-last=7 --with-output-resolver --no-query-string" # Arguments that should be passed to goaccess, default: --agent-list --real-os --double-decode --anonymize-ip --anonymize-level=1 --keep-last=30 --with-output-resolver --no-query-string
 #      - "INITIAL_ADMIN_EMAIL=<initial@email.tld>" # email of the initial admin user, only used together with INITIAL_ADMIN_PASSWORD on the initial NPMplus start, without both the setup wizard creates the user
 #      - "INITIAL_ADMIN_EMAIL_FILE=/run/secrets/initial_admin_email" # alternative to INITIAL_ADMIN_EMAIL, path to a file (like a docker secret) containing the email address, needs to be readable by PUID/PGID
@@ -159,7 +159,7 @@ services:
 #    volumes:
 #      - "/opt/anubis.yaml:/etc/botPolicies.yaml:ro" # since a file is mounted here, you first need to create it before deploying this container, you can download the default file matching your anubis version from here: https://raw.githubusercontent.com/TecharoHQ/anubis/refs/tags/<version>/data/botPolicies.yaml
 
-# This can be used with GOA=true to keep the geoip database updated, environment variables must be configured
+# This can be used to keep the geoip databases for geoblocking and goaccess updated, environment variables must be configured
 #  geoipupdate:
 #    container_name: npmplus-geoipupdate
 #    restart: unless-stopped
@@ -178,7 +178,7 @@ services:
 #      - geoipupdate_account_id
 #      - geoipupdate_license_key
 #    volumes:
-#      - "/opt/npmplus/goaccess/geoip:/usr/share/GeoIP"
+#      - "/opt/npmplus/geoip:/usr/share/GeoIP"
 
 # This can be used with DISABLE_HTTP=true, to force HTTPS redirects for every host
 #  npmplus-caddy:

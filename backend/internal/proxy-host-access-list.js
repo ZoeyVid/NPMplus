@@ -27,6 +27,9 @@ const writeHtpasswdFile = async (filename, accessLists) => {
 	logger.debug("Wrote access file:", filename);
 };
 
+const getGeoCountries = (lists, mode) =>
+	new Set(lists.filter((l) => l.npmplus_geo_mode === mode).flatMap((l) => l.npmplus_geo_countries));
+
 const internalProxyHostAccessList = {
 	/**
 	 *
@@ -35,7 +38,7 @@ const internalProxyHostAccessList = {
 	 */
 	buildAclFile: (list) => {
 		const lists = list || [];
-		const first = lists[0] || null; // satisfy any needs to be specified in the first acl
+		const first = lists[0] || null; // satisfy any and the geoblocking status need to be specified in the first acl
 
 		const last = (first?.clients || []).at(-1);
 		const catchAll =
@@ -47,12 +50,20 @@ const internalProxyHostAccessList = {
 			.flatMap((l) => l.clients || [])
 			.filter((c) => c.address?.trim().toLowerCase() !== "all");
 		const clients = specificRules.length === 0 ? [] : [...specificRules, catchAll];
+		const hasWhitelist = lists.some((l) => l.npmplus_geo_mode === "allow");
 		return {
 			items: getMergedItems(lists),
 			clients,
 			satisfy_any: Boolean(first?.satisfy_any),
 			pass_auth: lists.every((l) => l.pass_auth || !l.items?.length),
 			source_acl_ids: lists.map((l) => l.id).filter((id) => Number.isInteger(id)),
+			npmplus_geo_mode: hasWhitelist ? "allow" : "deny",
+			npmplus_geo_countries: [
+				...(hasWhitelist
+					? getGeoCountries(lists, "allow").difference(getGeoCountries(lists, "deny"))
+					: getGeoCountries(lists, "deny")),
+			],
+			npmplus_geo_status: first?.npmplus_geo_status,
 		};
 	},
 

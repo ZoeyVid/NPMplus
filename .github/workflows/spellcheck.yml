@@ -19,5 +19,5 @@ jobs:
         with:
           check_filenames: true
           check_hidden: true
-          skip: pnpm-lock.yaml,./frontend/translations,./rootfs/usr/local/nginx/conf/mime.types
+          skip: pnpm-lock.yaml,./frontend/translations,./frontend/src/modules/country-list.json,./rootfs/usr/local/nginx/conf/mime.types
           ignore_words_list: afterAll,alog,clen,Nd,hasTable

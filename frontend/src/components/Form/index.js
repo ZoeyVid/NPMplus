@@ -1,5 +1,6 @@
 export * from "./AccessClientFields";
 export * from "./AccessFields";
+export * from "./AccessGeoFields";
 export * from "./BasicAuthFields";
 export * from "./DirectoryField";
 export * from "./DNSProviderFields";

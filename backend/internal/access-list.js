@@ -13,6 +13,33 @@ const hasMisplacedAllRule = (clients = []) =>
 		.filter(({ address }) => address)
 		.some(({ address }, index, rules) => (address.toLowerCase() === "all") !== (index === rules.length - 1));
 
+const validateAccessList = (data, row) => {
+	if (data.items?.some((item) => item.password && bcrypt.truncates(item.password))) {
+		throw new errs.ValidationError("Access list passwords can not be longer than 72 bytes");
+	}
+	if (new Set(data.items?.map(({ username }) => username)).size !== (data.items?.length ?? 0)) {
+		throw new errs.ValidationError("Access list usernames need to be unique");
+	}
+
+	const { items = [], clients = [], npmplus_geo_mode, npmplus_geo_countries = [] } = { ...row, ...data };
+	const usesGeoblocking = npmplus_geo_mode === "allow" || npmplus_geo_countries.length > 0;
+	if (
+		items.length === 0 &&
+		!usesGeoblocking &&
+		clients.every(({ address = "" }) => ["", "all"].includes(address.trim().toLowerCase()))
+	) {
+		throw new errs.ValidationError("Access list needs at least one user, one rule that is not all or geoblocking");
+	}
+	if (hasMisplacedAllRule(data.clients)) {
+		throw new errs.ValidationError("Access list rules need to end with exactly one all rule");
+	}
+	if (usesGeoblocking && process.env.GEOIP_COUNTRY !== "true") {
+		throw new errs.ValidationError(
+			"Geoblocking requires /data/geoip/GeoLite2-Country.mmdb, place it there and restart NPMplus",
+		);
+	}
+};
+
 const internalAccessList = {
 	/**
 	 * @param   {Access}  access
@@ -24,21 +51,7 @@ const internalAccessList = {
 		if (data.items?.some((item) => !item.password)) {
 			throw new errs.ValidationError("New access list users need a password");
 		}
-		if (data.items?.some((item) => item.password && bcrypt.truncates(item.password))) {
-			throw new errs.ValidationError("Access list passwords can not be longer than 72 bytes");
-		}
-		if (new Set(data.items?.map(({ username }) => username)).size !== (data.items?.length ?? 0)) {
-			throw new errs.ValidationError("Access list usernames need to be unique");
-		}
-		if (
-			(data.items ?? []).length === 0 &&
-			(data.clients ?? []).every(({ address = "" }) => ["", "all"].includes(address.trim().toLowerCase()))
-		) {
-			throw new errs.ValidationError("Access list needs at least one user or one rule that is not all");
-		}
-		if (hasMisplacedAllRule(data.clients)) {
-			throw new errs.ValidationError("Access list rules need to end with exactly one all rule");
-		}
+		validateAccessList(data);
 
 		const items = [];
 		for (const item of data.items ?? []) {
@@ -50,6 +63,9 @@ const internalAccessList = {
 				name: data.name,
 				satisfy_any: data.satisfy_any,
 				pass_auth: data.pass_auth,
+				npmplus_geo_mode: data.npmplus_geo_mode,
+				npmplus_geo_countries: data.npmplus_geo_countries,
+				npmplus_geo_status: data.npmplus_geo_status,
 				owner_user_id: access.token.getUserId(1),
 			});
 
@@ -100,23 +116,7 @@ const internalAccessList = {
 		) {
 			throw new errs.ValidationError("New access list users need a password");
 		}
-		if (data.items?.some((item) => item.password && bcrypt.truncates(item.password))) {
-			throw new errs.ValidationError("Access list passwords can not be longer than 72 bytes");
-		}
-		if (new Set(data.items?.map(({ username }) => username)).size !== (data.items?.length ?? 0)) {
-			throw new errs.ValidationError("Access list usernames need to be unique");
-		}
-		if (
-			(data.items ?? row.items).length === 0 &&
-			(data.clients ?? row.clients ?? []).every(({ address = "" }) =>
-				["", "all"].includes(address.trim().toLowerCase()),
-			)
-		) {
-			throw new errs.ValidationError("Access list needs at least one user or one rule that is not all");
-		}
-		if (hasMisplacedAllRule(data.clients)) {
-			throw new errs.ValidationError("Access list rules need to end with exactly one all rule");
-		}
+		validateAccessList(data, row);
 
 		const items = [];
 		for (const item of data.items ?? []) {
@@ -129,14 +129,15 @@ const internalAccessList = {
 		}
 
 		await accessListModel.transaction(async (trx) => {
-			// patch name if specified
-			if (data.name !== undefined || data.satisfy_any !== undefined || data.pass_auth !== undefined) {
-				await accessListModel.query(trx).where({ id: data.id }).patch({
-					name: data.name,
-					satisfy_any: data.satisfy_any,
-					pass_auth: data.pass_auth,
-				});
-			}
+			// patch fields if specified
+			await accessListModel.query(trx).where({ id: data.id }).patch({
+				name: data.name,
+				satisfy_any: data.satisfy_any,
+				pass_auth: data.pass_auth,
+				npmplus_geo_mode: data.npmplus_geo_mode,
+				npmplus_geo_countries: data.npmplus_geo_countries,
+				npmplus_geo_status: data.npmplus_geo_status,
+			});
 
 			// Check for items and add/update/remove them
 			if (data.items) {
