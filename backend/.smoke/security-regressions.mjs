@@ -60,6 +60,7 @@ check(
 		await admin.request("PUT", `/users/${manager.id}/permissions`, {
 			visibility: "user",
 			proxy_hosts: "manage",
+			npmplus_proxy_upstreams: "view",
 			access_lists: "view",
 			certificates: "view",
 			dead_hosts: "hidden",
