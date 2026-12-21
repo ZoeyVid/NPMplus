@@ -9,6 +9,10 @@
 		"name",
 		"satisfy_any",
 		"pass_auth",
+		"npmplus_geo_mode",
+		"npmplus_geo_countries",
+		"npmplus_geo_allow_unknown",
+		"npmplus_geo_status",
 		"proxy_host_count"
 	],
 	"properties": {
@@ -39,6 +43,42 @@
 			"type": "boolean",
 			"default": false,
 			"example": false
+		},
+		"npmplus_geo_mode": {
+			"type": "string",
+			"enum": [
+				"allow",
+				"deny"
+			],
+			"default": "deny",
+			"example": "allow"
+		},
+		"npmplus_geo_countries": {
+			"type": "array",
+			"uniqueItems": true,
+			"items": {
+				"type": "string",
+				"pattern": "^[A-Z]{2}$"
+			},
+			"default": [],
+			"example": [
+				"DE",
+				"AT"
+			]
+		},
+		"npmplus_geo_allow_unknown": {
+			"type": "boolean",
+			"default": true,
+			"example": true
+		},
+		"npmplus_geo_status": {
+			"type": "integer",
+			"enum": [
+				403,
+				444
+			],
+			"default": 444,
+			"example": 403
 		},
 		"proxy_host_count": {
 			"type": "integer",

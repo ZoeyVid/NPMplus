@@ -45,6 +45,36 @@
 									"required": [
 										"clients"
 									]
+								},
+								{
+									"properties": {
+										"npmplus_geo_mode": {
+											"const": "allow"
+										}
+									},
+									"required": [
+										"npmplus_geo_mode"
+									]
+								},
+								{
+									"properties": {
+										"npmplus_geo_countries": {
+											"minItems": 1
+										}
+									},
+									"required": [
+										"npmplus_geo_countries"
+									]
+								},
+								{
+									"properties": {
+										"npmplus_geo_allow_unknown": {
+											"const": false
+										}
+									},
+									"required": [
+										"npmplus_geo_allow_unknown"
+									]
 								}
 							]
 						},
@@ -74,6 +104,18 @@
 						},
 						"pass_auth": {
 							"$ref": "../../../components/access-list-object.json#/properties/pass_auth"
+						},
+						"npmplus_geo_mode": {
+							"$ref": "../../../components/access-list-object.json#/properties/npmplus_geo_mode"
+						},
+						"npmplus_geo_countries": {
+							"$ref": "../../../components/access-list-object.json#/properties/npmplus_geo_countries"
+						},
+						"npmplus_geo_allow_unknown": {
+							"$ref": "../../../components/access-list-object.json#/properties/npmplus_geo_allow_unknown"
+						},
+						"npmplus_geo_status": {
+							"$ref": "../../../components/access-list-object.json#/properties/npmplus_geo_status"
 						},
 						"items": {
 							"$ref": "../../../common.json#/properties/access_items"

@@ -124,7 +124,10 @@ const internalNginx = {
 			} else {
 				location.path = `${utils.assertNginxValue(location.location_type)}${utils.assertNginxValue(location.path)}`;
 			}
-			renderedLocations += await utils.renderEngine.renderFile("_proxy_host_custom_location.conf", location);
+			renderedLocations += await utils.renderEngine.renderFile("_proxy_host_custom_location.conf", {
+				...location,
+				env: host.env,
+			});
 		}
 
 		return renderedLocations;
@@ -228,7 +231,17 @@ const internalNginx = {
 			// and access_list -> an object used in the config generation
 			// note the (s) in the former and lack thereof in the latter
 			host.access_list = internalProxyHostAccessList.buildAclFile(host.access_lists);
+			host.access_list.geo_map_name = `host_${host.id}`;
 			host.filename = `/data/access/host-${host.id}`;
+		}
+		host.geoblocking_access_lists = [];
+		if (
+			host.access_list &&
+			(host.access_list.npmplus_geo_mode === "allow" ||
+				host.access_list.npmplus_geo_countries.length > 0 ||
+				!host.access_list.npmplus_geo_allow_unknown)
+		) {
+			host.geoblocking_access_lists.push(host.access_list);
 		}
 
 		if (host_type === "proxy_host") host.upstreams = await internalNginx.renderUpstreams(host);
@@ -247,7 +260,15 @@ const internalNginx = {
 					// and access_list -> an object used in the config generation
 					// note the (s) in the former and lack thereof in the latter
 					location.access_list = internalProxyHostAccessList.buildAclFile(location.access_lists);
+					location.access_list.geo_map_name = `host_${host.id}_location_${location.id}`;
 					location.filename = `/data/access/host-${host.id}-location-${location.id}`;
+					if (
+						location.access_list.npmplus_geo_mode === "allow" ||
+						location.access_list.npmplus_geo_countries.length > 0 ||
+						!location.access_list.npmplus_geo_allow_unknown
+					) {
+						host.geoblocking_access_lists.push(location.access_list);
+					}
 				}
 				if (location.enabled === false) continue;
 				if (location.path === "/.well-known/acme-challenge/" && ["", "^~"].includes(location.location_type)) {

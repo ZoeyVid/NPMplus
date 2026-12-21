@@ -12,7 +12,7 @@ import User from "./user.js";
 
 Model.knex(db());
 
-const boolFields = ["satisfy_any", "pass_auth"];
+const boolFields = ["satisfy_any", "pass_auth", "npmplus_geo_allow_unknown"];
 
 class AccessList extends Model {
 	$beforeInsert() {
@@ -37,7 +37,7 @@ class AccessList extends Model {
 
 	static tableName = "access_list";
 
-	static jsonAttributes = ["meta"];
+	static jsonAttributes = ["npmplus_geo_countries", "meta"];
 
 	static get relationMappings() {
 		return {

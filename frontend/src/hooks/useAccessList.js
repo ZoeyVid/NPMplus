@@ -11,6 +11,10 @@ const fetchAccessList = (id) => {
 			name: "",
 			satisfyAny: false,
 			passAuth: false,
+			npmplusGeoMode: "deny",
+			npmplusGeoCountries: [],
+			npmplusGeoAllowUnknown: true,
+			npmplusGeoStatus: 444,
 			items: [],
 			clients: [],
 		});

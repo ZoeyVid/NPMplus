@@ -3,6 +3,7 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
 import {
 	AccessClientFields,
+	AccessGeoFields,
 	Alert,
 	BasicAuthFields,
 	Button,
@@ -30,8 +31,14 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 	const [errorMsg, setErrorMsg] = useState(null);
 
 	const validate = (values) => {
-		// either Auths or Clients must be defined
-		if (values.items.length === 0 && values.clients.every((c) => c.address.trim().toLowerCase() === "all")) {
+		// either Auths, Clients or Geoblocking must be defined
+		if (
+			values.items.length === 0 &&
+			values.clients.every((c) => c.address.trim().toLowerCase() === "all") &&
+			values.npmplusGeoMode === "deny" &&
+			values.npmplusGeoCountries.length === 0 &&
+			values.npmplusGeoAllowUnknown
+		) {
 			return intl.formatMessage({ id: "error.access.at-least-one" });
 		}
 
@@ -101,6 +108,10 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 						name: data?.name,
 						satisfyAny: data?.satisfyAny,
 						passAuth: data?.passAuth,
+						npmplusGeoMode: data?.npmplusGeoMode,
+						npmplusGeoCountries: data?.npmplusGeoCountries,
+						npmplusGeoAllowUnknown: data?.npmplusGeoAllowUnknown,
+						npmplusGeoStatus: data?.npmplusGeoStatus,
 						items: toItemRows(data?.items),
 						clients: toClientRows(data?.clients),
 					}}
@@ -130,6 +141,11 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 											<li className="nav-item">
 												<a href="#tab-rules" className="nav-link" data-bs-toggle="tab">
 													<T id="column.rules" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-countries" className="nav-link" data-bs-toggle="tab">
+													<T id="column.countries" />
 												</a>
 											</li>
 										</ul>
@@ -219,6 +235,9 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 											</div>
 											<div className="tab-pane" id="tab-rules">
 												<AccessClientFields />
+											</div>
+											<div className="tab-pane" id="tab-countries">
+												<AccessGeoFields disabled={!canManage} />
 											</div>
 										</fieldset>
 									</div>
