@@ -64,6 +64,7 @@ try {
 	};
 	await page.goto(`${base}/users`, { waitUntil: "load" });
 	await page.setViewportSize({ width: 390, height: 844 });
+	await page.screenshot({ path: "backend/.smoke/ui-diag-modal-users.png", fullPage: true });
 	await page.getByRole("button", { name: "Add User", exact: true }).click();
 	await invalid("empty user form");
 	await page.setViewportSize({ width: 1280, height: 900 });

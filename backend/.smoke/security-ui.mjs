@@ -60,6 +60,7 @@ try {
 	const replayed = page.waitForResponse((response) => response.url().endsWith("/tokens/totp"));
 	await page.getByRole("button", { name: "Verify", exact: true }).click();
 	assert.equal((await replayed).status(), 403);
+	await page.screenshot({ path: "backend/.smoke/ui-diag-totp-replay.png", fullPage: true });
 	await page
 		.getByRole("alert")
 		.filter({ hasText: /invalid/iu })

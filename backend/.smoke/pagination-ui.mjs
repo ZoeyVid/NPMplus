@@ -51,6 +51,7 @@ try {
 		});
 	});
 	await page.goto(`${base}/users`, { waitUntil: "load" });
+	await page.screenshot({ path: "backend/.smoke/ui-diag-pagination-users.png", fullPage: true });
 	await page.getByRole("row").filter({ hasText: "Pagination user 001" }).waitFor();
 	assert.equal(await page.locator("tbody tr").count(), 25);
 	await page.getByRole("button", { name: "Next page", exact: true }).first().click();

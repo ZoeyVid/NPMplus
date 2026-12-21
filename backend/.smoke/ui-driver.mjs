@@ -1327,6 +1327,7 @@ check(
 );
 telemetryState = "observed";
 await page.goto(`${baseUrl}/nginx/proxy`, { waitUntil: "load" });
+await page.screenshot({ path: "backend/.smoke/ui-diag-proxy-hosts.png", fullPage: true });
 await page.getByRole("heading", { name: "Proxy Hosts", exact: true }).waitFor();
 check("proxy-host list shows when Anubis is enabled", (await page.getByText("Anubis enabled").count()) === 1);
 await page.getByRole("button", { name: "Add Proxy Host" }).click();
