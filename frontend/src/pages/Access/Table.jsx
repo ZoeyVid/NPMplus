@@ -62,6 +62,18 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 			header: intl.formatMessage({ id: "column.access" }),
 			cell: (info) => <T id="access-list.access-count" data={{ count: info.getValue() }} />,
 		}),
+		columnHelper.accessor((row) => row.npmplusGeoCountries.length, {
+			id: "npmplusGeoCountries",
+			header: intl.formatMessage({ id: "column.countries" }),
+			cell: (info) =>
+				info.row.original.npmplusGeoMode === "deny" && info.getValue() === 0 ? (
+					<T id="disabled" />
+				) : (
+					<>
+						<T id={`access-list.geo.${info.row.original.npmplusGeoMode}list`} /> ({info.getValue()})
+					</>
+				),
+		}),
 		columnHelper.accessor((row) => row.satisfyAny, {
 			id: "satisfyAny",
 			header: intl.formatMessage({ id: "column.satisfy" }),
