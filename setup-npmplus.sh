@@ -504,11 +504,35 @@ COMPOSE=/opt/npmplus/compose.yaml
 /usr/local/sbin/npmplus-boot-guard apply
 timeout --kill-after=5s 30s docker compose -f "$COMPOSE" up -d crowdsec
 /usr/local/sbin/npmplus-wait-for-crowdsec-lapi
-systemctl is-active --quiet crowdsec-firewall-bouncer.service
+# The bouncer unit can still be activating when this script runs, and the host
+# bouncer installs its crowdsec-blacklists rules asynchronously after that, so
+# wait for both readiness signals instead of probing them once: under set -e a
+# single early probe aborts protected startup ("control process exited").
+for _ in $(seq 1 120); do
+	systemctl is-active --quiet crowdsec-firewall-bouncer.service && break
+	sleep 1
+done
+if ! systemctl is-active --quiet crowdsec-firewall-bouncer.service; then
+	echo "npmplus: crowdsec-firewall-bouncer.service not active within 120s; boot guard remains active" >&2
+	exit 1
+fi
 
-rules=$(iptables-save)
-grep -Eq '^-A INPUT .*--match-set crowdsec-blacklists src.* -j (DROP|REJECT)$' <<<"$rules"
-grep -Eq '^-A FORWARD .*--match-set crowdsec-blacklists src.* -j (DROP|REJECT)$' <<<"$rules"
+wait_bouncer_rules() { # $1 = chain (INPUT|FORWARD), $2 = budget in seconds
+	local chain="$1" budget="$2" deadline rules
+	deadline=$((SECONDS + budget))
+	while :; do
+		rules=$(iptables-save)
+		if grep -Eq "^-A ${chain} .*--match-set crowdsec-blacklists src.* -j (DROP|REJECT)\$" <<<"$rules"; then
+			return 0
+		fi
+		((SECONDS < deadline)) || break
+		sleep 1
+	done
+	echo "npmplus: crowdsec-blacklists ${chain} rules were not installed within ${budget}s; boot guard remains active" >&2
+	return 1
+}
+wait_bouncer_rules INPUT 120
+wait_bouncer_rules FORWARD 120
 # The v0.0.25 bouncer reports READY after starting its decision-stream goroutine.
 # Keep listeners closed for a short initial-stream grace period, then prove the
 # rules remain installed.
