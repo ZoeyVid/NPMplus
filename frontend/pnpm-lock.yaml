@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@tabler/core':
-        specifier: 1.8.4
-        version: 1.8.4
+        specifier: 1.8.5
+        version: 1.8.5
       '@tabler/icons-react':
         specifier: 3.60.0
         version: 3.60.0(react@19.3.1)
@@ -195,8 +195,8 @@ importers:
         specifier: 5.108.9
         version: 5.108.9(@types/react@19.3.3)(react@19.3.1)
       '@tanstack/react-table':
-        specifier: 9.3.1
-        version: 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 9.3.3
+        version: 9.3.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx:
         specifier: 2.1.1
         version: 2.1.1
@@ -683,8 +683,8 @@ packages:
     resolution: {integrity: sha512-qMx1nOrzoB+PF+pzb26Q4Tc2sOlrx9Ba2UBNX9hB31Omrq+QoZ2Gly0KLrQWw4Of1AQ4J9lnD+XOdwOdcdXqqw==}
     engines: {node: '>=12.20.0'}
 
-  '@tabler/core@1.8.4':
-    resolution: {integrity: sha512-y/61hTN7VN3X6qTa1n17ZqCEcbAQleN1p3yrbNW8VmRV0pgM+GzV74lVz0Yfs4rjrubWFO4WTn8XzQxJNLpqww==}
+  '@tabler/core@1.8.5':
+    resolution: {integrity: sha512-tdAwYIlhDIFzUwJnTmLxNWZBKk1148Nh0WCrNxuBn2wvSTyahMZW0ugaMo4CBfH1Uxa7CBH1FNdrcmZDDww3yQ==}
     engines: {node: '>=20'}
     peerDependencies:
       vanilla-calendar-pro: ^3.3.2
@@ -722,8 +722,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@tanstack/react-table@9.3.1':
-    resolution: {integrity: sha512-E6Ya5TnY6EaGyZYIUqig/29Lr/gJSAubQkLJFqiWkUl5nRCr0Xr9hvJot+NiRTtG+TzGxHTiqUW3bnLtQxlHug==}
+  '@tanstack/react-table@9.3.3':
+    resolution: {integrity: sha512-eq9AUuDL2TdiMai3GoisZC/T/Vcr6AUNpI31AXeiF4nq2BfX47cFAXygsp3SB16//F1l1TcPYHLoBFqTC9zXqw==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
@@ -737,8 +737,8 @@ packages:
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
 
-  '@tanstack/table-core@9.3.1':
-    resolution: {integrity: sha512-zQvlxSNi2qGM3L4jh85Z6hqMfdIR5qOfD9KHOU32nuKFJGN0RlJ7UvV1lsPb1fPVhpFYI0VP3jJGxLdLDpTKjQ==}
+  '@tanstack/table-core@9.3.3':
+    resolution: {integrity: sha512-8otYA5iJCimwFp6b/gnZDPCgK8JMAfU6NM3tlAx4Oj25DX6tDQPICdXppD3OHS0Rjj+ILxpO3FFzkb6rDBsi1Q==}
     engines: {node: '>=20'}
 
   '@tanstack/virtual-core@3.17.8':
@@ -2460,7 +2460,7 @@ snapshots:
     dependencies:
       apg-lite: 1.0.8
 
-  '@tabler/core@1.8.4':
+  '@tabler/core@1.8.5':
     dependencies:
       '@popperjs/core': 2.11.8
 
@@ -2489,10 +2489,10 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  '@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-table@9.3.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/react-store': 0.11.4(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/table-core': 9.3.1
+      '@tanstack/table-core': 9.3.3
       react: 19.3.1
     transitivePeerDependencies:
       - '@types/react'
@@ -2506,7 +2506,7 @@ snapshots:
 
   '@tanstack/store@0.11.3': {}
 
-  '@tanstack/table-core@9.3.1':
+  '@tanstack/table-core@9.3.3':
     dependencies:
       '@tanstack/store': 0.11.3
 
