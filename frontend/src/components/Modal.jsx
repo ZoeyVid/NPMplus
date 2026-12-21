@@ -1,7 +1,7 @@
 import cn from "clsx";
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "src/components/Button";
-import { T } from "src/locale";
+import { intl, T } from "src/locale";
 
 const ModalContext = createContext(undefined);
 
@@ -85,7 +85,14 @@ Modal.Header = ({ children }) => {
 	return (
 		<div className="modal-header">
 			<div className="modal-title h4">{children}</div>
-			{close && <button type="button" className="btn-close" onClick={close} />}
+			{close && (
+				<button
+					type="button"
+					className="btn-close"
+					aria-label={intl.formatMessage({ id: "action.close" })}
+					onClick={close}
+				/>
+			)}
 		</div>
 	);
 };

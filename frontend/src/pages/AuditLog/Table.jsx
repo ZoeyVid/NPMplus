@@ -50,6 +50,9 @@ export default function Table({ data, isFetching, onSelectItem }) {
 			id: "ip",
 			header: intl.formatMessage({ id: "audit-log.ip" }),
 			cell: (info) => info.getValue() || "-",
+			meta: {
+				className: "d-none d-sm-table-cell",
+			},
 		}),
 		columnHelper.display({
 			id: "details",
