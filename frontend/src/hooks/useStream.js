@@ -17,6 +17,7 @@ const fetchStream = (id) => {
 			npmplusProxyTls: false,
 			npmplusAdvancedConfig: "",
 			npmplusGroup: "",
+			npmplusNotes: "",
 			npmplusMtlsCertificateId: null,
 			npmplusMtlsVerifyClientOptional: false,
 			enabled: true,

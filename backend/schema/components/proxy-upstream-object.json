@@ -24,6 +24,7 @@
 		"nginx_online",
 		"nginx_err",
 		"npmplus_group",
+		"npmplus_notes",
 		"proxy_host_count",
 		"servers"
 	],
@@ -153,6 +154,9 @@
 		},
 		"npmplus_group": {
 			"$ref": "../common.json#/properties/npmplus_group"
+		},
+		"npmplus_notes": {
+			"$ref": "../common.json#/properties/npmplus_notes"
 		},
 		"proxy_host_count": {
 			"type": "integer",
