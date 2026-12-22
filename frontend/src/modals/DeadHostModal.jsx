@@ -9,6 +9,7 @@ import {
 	Loading,
 	Modal,
 	NginxConfigField,
+	NotesField,
 	SSLCertificateField,
 	SSLOptionsFields,
 	showModal,
@@ -79,6 +80,7 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 						hstsEnabled: data?.hstsEnabled,
 						hstsSubdomains: data?.hstsSubdomains,
 						npmplusGroup: data?.npmplusGroup,
+						npmplusNotes: data?.npmplusNotes,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 					}}
@@ -103,6 +105,12 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 											<li className="nav-item">
 												<a href="#tab-ssl" className="nav-link" data-bs-toggle="tab">
 													<T id="column.ssl" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 											<li className="nav-item ms-auto">
@@ -134,6 +142,9 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 												/>
 
 												<SSLOptionsFields color="bg-red" />
+											</div>
+											<div className="tab-pane" id="tab-notes">
+												<NotesField />
 											</div>
 											<div className="tab-pane" id="tab-advanced">
 												<NginxConfigField />
