@@ -1,3 +1,4 @@
+import net from "node:net";
 import Ajv from "ajv/dist/2020.js";
 import errs from "../error.js";
 
@@ -6,6 +7,11 @@ const ajv = new Ajv({
 	allowUnionTypes: true,
 	strict: false,
 	coerceTypes: true,
+});
+
+ajv.addFormat("ip-range", (value) => {
+	const [ip, prefix = 0] = value.split("/");
+	return net.isIP(ip) !== 0 && Number(prefix) <= (net.isIPv4(ip) ? 32 : 128);
 });
 
 const untrimmedPaths = new Set([

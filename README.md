@@ -87,7 +87,7 @@ NPMplus can generate and automatically rotate ECH keys: fill `/opt/npmplus/tls/e
 - CrowdSec, AppSec WAF, and firewall-bouncer protection that fails closed, with per-host AppSec switches and protected startup keeping public ports closed until CrowdSec enforcement and service health are proven.
 - Optional Cloudflare-only origin filtering, Anubis bot protection and honeypot bans, Caddy redirects, and a recommended UFW set: 443/tcp+udp public, SSH and the admin UI restricted to the private LAN.
 - Safe monthly updates with automatic rollback, daily backups, and CrowdSec credential healing, plus hardened auxiliary containers (read-only root filesystems, dropped capabilities, `no-new-privileges`) and daily container CVE monitoring.
-- Proxy hosts, redirects, streams, access lists, certificates from Let's Encrypt or another ACME authority, HTTP/3, modern TLS, mTLS, OIDC, `auth_request`, and load balancing.
+- Proxy hosts, redirects, streams, access lists, [geoblocking](docs/geoblocking.md), certificates from Let's Encrypt or another ACME authority, HTTP/3, modern TLS, mTLS, OIDC, `auth_request`, and load balancing.
 - A CrowdSec and Anubis security dashboard with a paginated **Attackers** view, AppSec WAF monitoring, per-host attack evidence, local bans with exact-decision unban, and audit logging. See [investigating observed attackers](docs/attacker-investigation.md) and [attack evidence and limits](docs/security-telemetry.md#attack-evidence-details).
 - Security headers, strict browser policy, protected session cookies, server-side logout revocation, Argon2id password hashing, rate limits, and single-use login challenges.
 
