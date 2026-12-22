@@ -1,5 +1,6 @@
 import { decodeJwt } from "jose";
 import Access from "../lib/access.js";
+import { hash } from "../lib/argon2.js";
 import errs from "../lib/error.js";
 import authModel from "../models/auth.js";
 import sessionModel from "../models/session.js";
@@ -30,12 +31,14 @@ export default {
 			.first();
 
 		if (!user) {
+			await hash(data.secret);
 			throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");
 		}
 
 		const auth = await authModel.query().where("user_id", user.id).andWhere("type", "password").first();
 
 		if (!auth) {
+			await hash(data.secret);
 			throw new errs.PermissionError("Invalid email or password", "error.invalid-auth");
 		}
 
