@@ -20,6 +20,9 @@ workflows:
         - 'actions/upload-artifact@v4.6.2'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'github/codeql-action@v4.35.5'
+    '.github/workflows/crowdsec-version-check.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'peter-evans/create-pull-request@v8.1.4'
     '.github/workflows/dependency-updates.yml':
         - 'actions/checkout@v7.0.1'
         - 'peter-evans/create-pull-request@v8.1.3'

@@ -818,3 +818,25 @@ Existing upstream exception dates remain October 4; they are historical records,
 not permission to suppress deployed-image findings. NPMplus packaging exceptions
 also keep that expiry. Runtime Certbot DNS plugins and pinned pip remain intact.
 No RC tag is moved and no release is created by this installer change.
+
+## CrowdSec v1.8.3 rebuild and automated version check (2026-12-22)
+
+Issue 141 reported the bundled CrowdSec image outdated at v1.8.1. The security
+image now rebuilds CrowdSec v1.8.3 at its immutable release commit on the
+golang 1.27.5-alpine3.24 builder. The upstream go directive (1.27.3) is a floor, not a target: 1.27.5 carries the patched stdlib for the CVE-2026-97044..97054 series that a 1.27.3 toolchain still ships.
+The v1.8.1-era PostgreSQL driver patch is retired: v1.8.3 ships the maintained
+pgx/v5 standard-library driver natively, so the end-of-life pgproto3/v2
+protocol no longer enters the build. The malformed-field parser regression and
+the real-PostgreSQL concurrency test are retained unchanged.
+
+The CVE floors are retained and the grpc and kin-openapi floors follow the
+v1.8.3 graph at v1.85.0 and v0.153.0, each at the maximum of floor and
+upstream requirement. Digest pinning, the no-exceptions candidate scan,
+rollback by merge revert, and the installer's floating crowdsec channel are
+unchanged.
+
+A daily version-check workflow resolves the latest stable CrowdSec release,
+fails closed on pre-release tags and non-forward candidates, and opens a pull
+request carrying the mechanical pin bump. Dependency-floor re-evaluation,
+builder jumps and documentation updates stay human-reviewed before merge; the
+generated pull request never merges itself.
