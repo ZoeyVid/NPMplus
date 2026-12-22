@@ -268,7 +268,7 @@ const internalNginx = {
 					}
 				}
 				if (location.enabled === false) continue;
-				if (location.path === "/.well-known/acme-challenge/" && ["", "^~"].includes(location.location_type)) {
+				if (location.path === "/.well-known/acme-challenge/" && location.location_type === "^~") {
 					host.custom_acme_challenge_location = true;
 				}
 				const provider =

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { toAsciiDomain } from "../lib/helpers.js";
 import deadHostModel from "../models/dead_host.js";
 import proxyHostModel from "../models/proxy_host.js";
@@ -110,6 +111,18 @@ const internalHost = {
 				access.canAdmin();
 			}
 		}
+		const acmeLocations = [];
+		for (const location of data.locations ?? []) {
+			if (location.path.startsWith("/.well-known/acme-challenge/")) acmeLocations.push(location);
+		}
+		const existingAcmeLocations = [];
+		for (const { id, proxy_host_id, access_lists, ...location } of existingData.locations ?? []) {
+			if (location.path.startsWith("/.well-known/acme-challenge/")) {
+				location.npmplus_access_list_ids = access_lists.map((accessList) => accessList.id);
+				existingAcmeLocations.push(location);
+			}
+		}
+		if (!isDeepStrictEqual(acmeLocations, existingAcmeLocations)) access.can("certificates:manage");
 		for (const domain of data.domain_names ?? []) {
 			if (domain.startsWith("~") && !existingData.domain_names?.includes(domain)) access.canAdmin();
 		}
