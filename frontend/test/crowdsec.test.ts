@@ -10,8 +10,10 @@ import {
 	appsecStatus,
 	appsecTrafficAvailable,
 	boundedCount,
+	clampWindowHours,
 	crsStatus,
 	notificationPlan,
+	WINDOW_OPTIONS,
 } from "../src/pages/Crowdsec/shared.ts";
 import { attackMixSegments, decisionTarget } from "../src/pages/Crowdsec/utils.ts";
 
@@ -196,4 +198,30 @@ it("every CRS control affordance has an English label", () => {
 it("a spike outranks an ongoing ban count", () => {
 	const both = notificationPlan([{ type: "active-bans" }, { type: "attack-spike" }], false, () => false);
 	assert.equal(both.announce, "attack-spike");
+});
+
+it("window hours clamp to the offered spans and fall back to the default", () => {
+	assert.deepEqual([...WINDOW_OPTIONS], [1, 6, 24, 168]);
+	assert.equal(clampWindowHours("24"), 24);
+	assert.equal(clampWindowHours(168), 168);
+	assert.equal(clampWindowHours("6"), 6);
+	assert.equal(clampWindowHours(""), 24);
+	assert.equal(clampWindowHours("nonsense"), 24);
+	assert.equal(clampWindowHours("999"), 24);
+});
+
+it("every new CrowdSec affordance has an English label", () => {
+	// manual ban toasts, captcha gating and the language picker render these
+	// ids directly; a missing key would surface as a raw id in the UI
+	const file = new URL("../translations/ui/en.json", import.meta.url);
+	const messages = JSON.parse(readFileSync(file, "utf8")) as Record<string, string>;
+	for (const key of [
+		"action.choose-language",
+		"crowdsec.ban-action.captcha-disabled",
+		"crowdsec.ban-action.captcha-help",
+		"crowdsec.ban-created",
+		"crowdsec.captcha-unavailable",
+		"crowdsec.unban-created",
+	])
+		assert.ok(messages[key], `${key} has no English label`);
 });
