@@ -10,6 +10,7 @@ import {
 	Loading,
 	Modal,
 	NginxConfigField,
+	NotesField,
 	SSLCertificateField,
 	SSLOptionsFields,
 	showModal,
@@ -101,6 +102,7 @@ const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 						// Advanced tab
 						advancedConfig: isClone && !currentUser?.npmplusIsAdmin ? "" : data?.advancedConfig,
 						npmplusGroup: data?.npmplusGroup,
+						npmplusNotes: data?.npmplusNotes,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 					}}
@@ -125,6 +127,12 @@ const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 											<li className="nav-item">
 												<a href="#tab-ssl" className="nav-link" data-bs-toggle="tab">
 													<T id="column.ssl" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 											<li className="nav-item ms-auto">
@@ -284,6 +292,9 @@ const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 												/>
 
 												<SSLOptionsFields color="bg-yellow" />
+											</div>
+											<div className="tab-pane" id="tab-notes">
+												<NotesField />
 											</div>
 											<div className="tab-pane" id="tab-advanced">
 												<NginxConfigField />
