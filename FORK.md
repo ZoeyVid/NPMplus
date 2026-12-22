@@ -823,7 +823,7 @@ No RC tag is moved and no release is created by this installer change.
 
 Issue 141 reported the bundled CrowdSec image outdated at v1.8.1. The security
 image now rebuilds CrowdSec v1.8.3 at its immutable release commit on the
-golang 1.27.3-alpine3.24 builder, which satisfies the upstream go directive.
+golang 1.27.5-alpine3.24 builder. The upstream go directive (1.27.3) is a floor, not a target: 1.27.5 carries the patched stdlib for the CVE-2026-97044..97054 series that a 1.27.3 toolchain still ships.
 The v1.8.1-era PostgreSQL driver patch is retired: v1.8.3 ships the maintained
 pgx/v5 standard-library driver natively, so the end-of-life pgproto3/v2
 protocol no longer enters the build. The malformed-field parser regression and

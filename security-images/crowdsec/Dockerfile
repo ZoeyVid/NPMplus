@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1.27.1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
-FROM golang:1.27.3-alpine3.24@sha256:fa3d596898d9f126af7c01d14ee7597bab3f39cccf392ef36b69fe77cd681f18 AS builder
+# Builder floor: upstream's go directive (1.27.3) is a minimum, not a
+# target. 1.27.5 carries the patched stdlib for the CVE-2026-97044..97054
+# series that a 1.27.3 toolchain still ships.
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
 
 ARG CROWDSEC_COMMIT=8a7a177463d6e2a4505eed6e83a624c68319edd7
 ARG RE2_COMMIT=241e2e430836e80f93d704d1f06cd3e7fe3100f5

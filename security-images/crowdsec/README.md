@@ -2,7 +2,7 @@
 
 This build retains CrowdSec v1.8.3 at its immutable release commit and the official
 image's entrypoint, staged configuration, detection agent, LAPI, AppSec and every
-notification plugin. It rebuilds with Go 1.27.3, gRPC 1.85.0 and x/crypto 0.60.0,
+notification plugin. It rebuilds with Go 1.27.5, gRPC 1.85.0 and x/crypto 0.60.0,
 updates Alpine packages, and separately rebuilds yq 4.50.1 against the same
 x/net 0.64.0 and x/text 0.44.0 floors that clear CVE-2026-97044, CVE-2026-97047
 and the Go 1.26.11 standard-library advisories; a klauspost/compress v1.20.2
