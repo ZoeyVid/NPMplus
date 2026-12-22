@@ -8,6 +8,7 @@ import {
 	Loading,
 	Modal,
 	NginxConfigField,
+	NotesField,
 	SSLCertificateField,
 	SSLOptionsFields,
 	showModal,
@@ -99,6 +100,7 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 						npmplusAdvancedConfig:
 							isClone && !currentUser?.npmplusIsAdmin ? "" : data?.npmplusAdvancedConfig,
 						npmplusGroup: data?.npmplusGroup,
+						npmplusNotes: data?.npmplusNotes,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 						npmplusName: data?.npmplusName,
@@ -129,6 +131,12 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 													data-bs-toggle={values.udpForwarding ? undefined : "tab"}
 												>
 													<T id="column.ssl" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 											<li className="nav-item ms-auto">
@@ -432,6 +440,9 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 												/>
 
 												<SSLOptionsFields color="bg-blue" forHttp={false} />
+											</div>
+											<div className="tab-pane" id="tab-notes">
+												<NotesField />
 											</div>
 											<div className="tab-pane" id="tab-advanced">
 												<NginxConfigField

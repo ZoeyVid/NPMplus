@@ -2,7 +2,7 @@ import { IconArrowDown, IconArrowUp, IconX } from "@tabler/icons-react";
 import cn from "clsx";
 import { ErrorMessage, Field, FieldArray, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert, Button, CodeBlock, GroupField, Loading, Modal, showModal } from "src/components";
+import { Alert, Button, CodeBlock, GroupField, Loading, Modal, NotesField, showModal } from "src/components";
 import { useGroupSuggestions, useSetUpstream, useUpstream, useUpstreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
@@ -107,6 +107,7 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 							stickySamesite: data?.stickySamesite,
 						}),
 						npmplusGroup: data?.npmplusGroup,
+						npmplusNotes: data?.npmplusNotes,
 						servers: data?.servers.length
 							? data.servers
 									.filter(
@@ -147,6 +148,12 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 											<li className="nav-item">
 												<a href="#tab-servers" className="nav-link" data-bs-toggle="tab">
 													<T id="upstream.servers" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 										</ul>
@@ -845,6 +852,9 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 														</>
 													)}
 												</FieldArray>
+											</div>
+											<div className="tab-pane" id="tab-notes">
+												<NotesField />
 											</div>
 										</fieldset>
 									</div>

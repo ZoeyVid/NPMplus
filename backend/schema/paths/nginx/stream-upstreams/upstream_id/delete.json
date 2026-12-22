@@ -45,6 +45,7 @@
 								"nginx_online": true,
 								"nginx_err": "",
 								"npmplus_group": "",
+								"npmplus_notes": "",
 								"stream_count": 0,
 								"servers": [
 									{

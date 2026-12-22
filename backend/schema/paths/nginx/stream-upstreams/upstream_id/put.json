@@ -61,6 +61,9 @@
 						"npmplus_group": {
 							"$ref": "../../../../components/stream-upstream-object.json#/properties/npmplus_group"
 						},
+						"npmplus_notes": {
+							"$ref": "../../../../components/stream-upstream-object.json#/properties/npmplus_notes"
+						},
 						"servers": {
 							"$ref": "../../../../components/stream-upstream-object.json#/properties/servers"
 						}
@@ -107,6 +110,7 @@
 								"nginx_online": true,
 								"nginx_err": "",
 								"npmplus_group": "",
+								"npmplus_notes": "",
 								"stream_count": 0,
 								"servers": [
 									{

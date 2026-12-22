@@ -11,7 +11,14 @@ import {
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
-import { EditButton, EmptyData, GravatarFormatter, HasPermission, ValueWithDateFormatter } from "src/components";
+import {
+	EditButton,
+	EmptyData,
+	GravatarFormatter,
+	HasPermission,
+	IdFormatter,
+	ValueWithDateFormatter,
+} from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
 
@@ -88,7 +95,7 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 		columnHelper.accessor((row) => row.id, {
 			id: "id",
 			header: "ID",
-			cell: (info) => info.getValue(),
+			cell: (info) => <IdFormatter id={info.getValue()} notes={info.row.original.npmplusNotes} />,
 			meta: {
 				className: "text-end w-1",
 			},

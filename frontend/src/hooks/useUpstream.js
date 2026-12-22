@@ -24,6 +24,7 @@ const fetchUpstream = (type, id) => {
 			stickySecure: false,
 			stickySamesite: "",
 			npmplusGroup: "",
+			npmplusNotes: "",
 			servers: [],
 		});
 	}

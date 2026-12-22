@@ -107,6 +107,9 @@
 						"npmplus_group": {
 							"$ref": "../../../components/access-list-object.json#/properties/npmplus_group"
 						},
+						"npmplus_notes": {
+							"$ref": "../../../components/access-list-object.json#/properties/npmplus_notes"
+						},
 						"items": {
 							"$ref": "../../../common.json#/properties/access_items"
 						},

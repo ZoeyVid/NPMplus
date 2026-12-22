@@ -254,6 +254,7 @@
 	"nginx-config.placeholder": "# Geben Sie hier Ihre benutzerdefinierte Nginx-Konfiguration auf eigene Gefahr ein!",
 	"no-permission-error": "Sie haben keinen Zugriff, um dies anzuzeigen.",
 	"no-tls": "Kein TLS",
+	"notes": "Notizen",
 	"notfound.action": "Zur Startseite",
 	"notfound.content": "Es tut uns leid, aber die von Ihnen gesuchte Seite wurde nicht gefunden.",
 	"notfound.title": "Ups... Sie haben eine Fehlerseite gefunden",

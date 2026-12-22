@@ -71,6 +71,9 @@
 						"npmplus_group": {
 							"$ref": "../../../components/proxy-upstream-object.json#/properties/npmplus_group"
 						},
+						"npmplus_notes": {
+							"$ref": "../../../components/proxy-upstream-object.json#/properties/npmplus_notes"
+						},
 						"servers": {
 							"$ref": "../../../components/proxy-upstream-object.json#/properties/servers"
 						}
@@ -128,6 +131,7 @@
 								"nginx_online": true,
 								"nginx_err": "",
 								"npmplus_group": "",
+								"npmplus_notes": "",
 								"proxy_host_count": 0,
 								"servers": [
 									{

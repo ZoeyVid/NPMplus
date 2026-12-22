@@ -254,6 +254,7 @@
 	"nginx-config.placeholder": "# Enter your custom Nginx configuration here at your own risk!",
 	"no-permission-error": "You do not have access to view this.",
 	"no-tls": "No TLS",
+	"notes": "Notes",
 	"notfound.action": "Take me home",
 	"notfound.content": "We are sorry but the page you are looking for was not found",
 	"notfound.title": "Oops… You just found an error page",

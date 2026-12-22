@@ -8,6 +8,7 @@ export * from "./GroupField";
 export * from "./KeepSessionsField";
 export * from "./LocationsFields";
 export * from "./NginxConfigField";
+export * from "./NotesField";
 export * from "./SSLCertificateField";
 export * from "./SSLOptionsFields";
 export * from "./UpstreamHostInput";

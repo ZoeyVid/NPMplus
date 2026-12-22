@@ -74,6 +74,9 @@
 						"npmplus_group": {
 							"$ref": "../../../../components/redirection-host-object.json#/properties/npmplus_group"
 						},
+						"npmplus_notes": {
+							"$ref": "../../../../components/redirection-host-object.json#/properties/npmplus_notes"
+						},
 						"npmplus_mtls_certificate_id": {
 							"$ref": "../../../../components/redirection-host-object.json#/properties/npmplus_mtls_certificate_id"
 						},
@@ -120,6 +123,7 @@
 								"npmplus_nginx_online": true,
 								"npmplus_nginx_err": "",
 								"npmplus_group": "",
+								"npmplus_notes": "",
 								"npmplus_mtls_certificate_id": null,
 								"npmplus_mtls_verify_client_optional": false,
 								"npmplus_http3_support": false,

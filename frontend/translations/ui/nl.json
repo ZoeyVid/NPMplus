@@ -254,6 +254,7 @@
 	"nginx-config.placeholder": "# Voer hier je aangepaste Nginx-configuratie in op eigen risico!",
 	"no-permission-error": "Je hebt geen toegang om dit te bekijken.",
 	"no-tls": "Geen TLS",
+	"notes": "Notities",
 	"notfound.action": "Thuis",
 	"notfound.content": "De pagina waar je naar op zoek bent kan niet worden gevonden",
 	"notfound.title": "Oeps… Je hebt een foutpagina gevonden",

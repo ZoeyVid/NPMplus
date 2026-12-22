@@ -254,6 +254,7 @@
 	"nginx-config.placeholder": "# 在此输入您的自定义 Nginx 配置，风险自负！",
 	"no-permission-error": "您无权查看此内容。",
 	"no-tls": "不使用 TLS",
+	"notes": "备注",
 	"notfound.action": "返回首页",
 	"notfound.content": "很抱歉，您要查找的页面未找到",
 	"notfound.title": "糟糕...您刚刚找到了一个错误页面",
