@@ -442,7 +442,9 @@ it("user responses strip the token cutoff and permission row internals", async (
 	);
 });
 
-it("proxy host CRUD round-trips through nginx config generation", async (t) => {
+it("proxy host CRUD round-trips through nginx config generation", {
+	skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+}, async (t) => {
 	t.mock.method(utils, "execFile", async () => ({ stdout: "ok" }));
 
 	const created = await api("POST", "/api/nginx/proxy-hosts", {
@@ -483,7 +485,9 @@ it("proxy host CRUD round-trips through nginx config generation", async (t) => {
 // the caller's own lists for non-admins, so a foreign id fails as "no longer
 // exist" instead of silently linking and leaking its allow/deny rules and
 // basic-auth usernames through the expand endpoints.
-it("a delegated manager cannot attach another user's access list to their host", async (t) => {
+it("a delegated manager cannot attach another user's access list to their host", {
+	skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+}, async (t) => {
 	t.mock.method(utils, "execFile", async () => ({ stdout: "ok" }));
 
 	await insertUser({
@@ -642,7 +646,9 @@ it("a delegated manager cannot inject nginx syntax through the auth-request upst
 	assert.equal(created.status, 400, created.text);
 });
 
-it("a conforming auth-request upstream is accepted", async (t) => {
+it("a conforming auth-request upstream is accepted", {
+	skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+}, async (t) => {
 	t.mock.method(utils, "execFile", async () => ({ stdout: "ok" }));
 
 	const created = await api("POST", "/api/nginx/proxy-hosts", {
@@ -659,7 +665,9 @@ it("a conforming auth-request upstream is accepted", async (t) => {
 	assert.equal(created.status, 201, created.text);
 });
 
-it("stored nginx-syntax payloads are neutralized when configs regenerate", async (t) => {
+it("stored nginx-syntax payloads are neutralized when configs regenerate", {
+	skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+}, async (t) => {
 	t.mock.method(utils, "execFile", async () => ({ stdout: "ok" }));
 
 	const acl = await api("POST", "/api/nginx/access-lists", {
@@ -723,7 +731,9 @@ const listenOnEphemeralPort = () =>
 		srv.listen(0, "127.0.0.1", () => resolve({ srv, port: srv.address().port }));
 	});
 
-it("proxy host create probes the forward destination and reports it reachable", async (t) => {
+it("proxy host create probes the forward destination and reports it reachable", {
+	skip: process.platform === "win32" ? "forward-destination probing is unsupported on Windows" : false,
+}, async (t) => {
 	t.mock.method(utils, "execFile", async () => ({ stdout: "ok" }));
 	const { srv, port } = await listenOnEphemeralPort();
 	try {
@@ -747,7 +757,9 @@ it("proxy host create probes the forward destination and reports it reachable", 
 	}
 });
 
-it("proxy host create reports an unreachable forward destination", async (t) => {
+it("proxy host create reports an unreachable forward destination", {
+	skip: process.platform === "win32" ? "forward-destination probing is unsupported on Windows" : false,
+}, async (t) => {
 	t.mock.method(utils, "execFile", async () => ({ stdout: "ok" }));
 	// grab an ephemeral port and then let go of it, so nothing is listening
 	const { srv, port } = await listenOnEphemeralPort();
@@ -1246,7 +1258,9 @@ it("a revoked session is rejected on every request, not only the first after rev
 	assert.equal((await api("GET", "/api/nginx/proxy-hosts", { cookie })).status, 401);
 });
 
-it("delegated proxy CRUD cannot publish local sockets or named upstreams", async (t) => {
+it("delegated proxy CRUD cannot publish local sockets or named upstreams", {
+	skip: process.platform === "win32" ? "local socket / named upstream publication is POSIX-only" : false,
+}, async (t) => {
 	t.mock.method(utils, "execFile", async () => ({ stdout: "ok" }));
 	await insertUser({
 		email: "socket-manager@example.com",

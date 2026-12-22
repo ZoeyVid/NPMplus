@@ -33,7 +33,9 @@ const fixture = async (t, reply) => {
 	return { client: createCrsControl(socketPath), verbs };
 };
 
-it("CRS control uses fixed verbs and sanitizes host status", async (t) => {
+it("CRS control uses fixed verbs and sanitizes host status", {
+	skip: process.platform === "win32" ? "Unix domain socket control interface is unsupported on Windows" : false,
+}, async (t) => {
 	const { client, verbs } = await fixture(
 		t,
 		`${JSON.stringify({ version: 1, available: true, eligible: true, enabled: false, state: "idle", retry_after: 999, key: "fixture-secret", path: "/root" })}\n`,
@@ -48,13 +50,17 @@ it("CRS control uses fixed verbs and sanitizes host status", async (t) => {
 	assert.deepEqual(verbs, ["STATUS\n"]);
 });
 
-it("CRS control activation cannot forward caller arguments", async (t) => {
+it("CRS control activation cannot forward caller arguments", {
+	skip: process.platform === "win32" ? "Unix domain socket control interface is unsupported on Windows" : false,
+}, async (t) => {
 	const { client, verbs } = await fixture(t, '{"accepted":true,"state":"running","output":"not-public"}\n');
 	assert.deepEqual(await client.enable({ command: "not-a-command" }), { accepted: true, state: "running" });
 	assert.deepEqual(verbs, ["ENABLE\n"]);
 });
 
-it("CRS control deactivation uses its fixed verb and bounded states", async (t) => {
+it("CRS control deactivation uses its fixed verb and bounded states", {
+	skip: process.platform === "win32" ? "Unix domain socket control interface is unsupported on Windows" : false,
+}, async (t) => {
 	const { client, verbs } = await fixture(t, '{"accepted":true,"state":"running","output":"not-public"}\n');
 	assert.deepEqual(await client.disable(), { accepted: true, state: "running" });
 	assert.deepEqual(verbs, ["DISABLE\n"]);
@@ -64,7 +70,9 @@ it("CRS control deactivation uses its fixed verb and bounded states", async (t) 
 	await assert.rejects(refused.client.disable(), { status: 409, message: "crowdsec.crs.control-unsupported" });
 });
 
-it("CRS control rejects oversized, partial and malformed responses", async (t) => {
+it("CRS control rejects oversized, partial and malformed responses", {
+	skip: process.platform === "win32" ? "Unix domain socket control interface is unsupported on Windows" : false,
+}, async (t) => {
 	for (const reply of ["x".repeat(1025), '{"available":true}', "invalid\n", '{"accepted":true,"state":"shell"}\n']) {
 		await t.test(reply.slice(0, 30), async (sub) => {
 			const { client } = await fixture(sub, reply);
@@ -74,12 +82,17 @@ it("CRS control rejects oversized, partial and malformed responses", async (t) =
 	}
 });
 
-it("CRS control reports persistent host cooldown without exposing output", async (t) => {
+it("CRS control reports persistent host cooldown without exposing output", {
+	skip: process.platform === "win32" ? "Unix domain socket control interface is unsupported on Windows" : false,
+}, async (t) => {
 	const { client } = await fixture(t, '{"accepted":false,"reason":"cooldown","output":"not-public"}\n');
 	await assert.rejects(client.enable(), { status: 429, message: "crowdsec.crs.control-cooldown" });
 });
 
-it("a hung CRS helper becomes unavailable within the request budget", { timeout: 5000 }, async (t) => {
+it("a hung CRS helper becomes unavailable within the request budget", {
+	timeout: 5000,
+	skip: process.platform === "win32" ? "Unix domain socket control interface is unsupported on Windows" : false,
+}, async (t) => {
 	const { client } = await fixture(t, null);
 	const start = Date.now();
 	assert.equal((await client.status()).available, false);

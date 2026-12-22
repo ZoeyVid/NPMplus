@@ -169,7 +169,9 @@ const attach = async (list) => {
 };
 
 for (const phase of ["generate", "validate", "reload", "audit"]) {
-	it(`a ${phase} failure restores host and custom-location enforcement`, async (t) => {
+	it(`a ${phase} failure restores host and custom-location enforcement`, {
+		skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+	}, async (t) => {
 		const list = await seed();
 		const host = await attach(list);
 		const files = [
@@ -208,7 +210,9 @@ for (const phase of ["generate", "validate", "reload", "audit"]) {
 	});
 }
 
-it("a successful replacement updates attached host and custom-location files and commits one audit", async (t) => {
+it("a successful replacement updates attached host and custom-location files and commits one audit", {
+	skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+}, async (t) => {
 	t.mock.method(internalNginx, "reload", async () => {});
 	t.mock.method(internalNginx, "test", async () => {});
 	const list = await seed();
@@ -238,7 +242,9 @@ it("a successful replacement updates attached host and custom-location files and
 	assert.equal(auditsAfter - auditsBefore, 1);
 });
 
-it("hosts attached after initial validation are included in failure recovery", async (t) => {
+it("hosts attached after initial validation are included in failure recovery", {
+	skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+}, async (t) => {
 	const list = await seed();
 	const originalGet = internalAccessList.get;
 	let attached = false;

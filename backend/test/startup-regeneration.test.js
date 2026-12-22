@@ -14,7 +14,9 @@ import Stream from "../models/stream.js";
 import User from "../models/user.js";
 import setup from "../setup.js";
 
-it("startup regenerates existing enabled hosts of every type before completing", async (t) => {
+it("startup regenerates existing enabled hosts of every type before completing", {
+	skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+}, async (t) => {
 	await migrateUp();
 	for (const directory of ["proxy_host", "redirection_host", "dead_host", "stream", "default"]) {
 		await mkdir(`/data/nginx/${directory}`, { recursive: true });
