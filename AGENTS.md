@@ -54,7 +54,13 @@ VM user `npmplus`). All findings fixed in 6 commits `14bdc4fa..168ee481`:
    Merge myself once CI green (standing order).
 3. After merge: release flow per FORK.md (develop image build), then visual
    eval refresh + functional verification on the merged build.
-4. Dependency vulns — DEFERRED to renovate/7-day quarantine per FORK.md.
+4. ~~Dependency vulns~~ **DONE 2026-12-22 (PR #135 merged 291cb307)**: security
+   dep bumps — minimatch to 11.0.13 (frontend override floor; CVE-2026-140006 +
+   CVE-2026-140008) and mysql2 to 3.25.0 (backend direct; CVE-2026-139877, which
+   surfaced via the build-pr Trivy image scan, not Dependabot). Both minimatch
+   alerts now fixed; 0 open. Quarantine-respecting picks: minimatch 11.0.13 =
+   latest mature (aligns front+back); mysql2 3.25.0 = minimal fix (3.27.0 still
+   ~6h inside the 7-day window). Full CI green; merge-commit convention like #134.
 
 ### Windows-only — environmental, pass on Linux CI (NOT defects)
 - CRS tests (Unix-domain sockets) · `installer-recovery.py` (bash/tar/flock/
