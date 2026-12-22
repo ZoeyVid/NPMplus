@@ -1,3 +1,18 @@
+// ---------------------------------------------------------------------------
+// Modal systems — which to use where:
+//
+// 1. PREFERRED (native <dialog>): this file. `showModal(Comp, props)` opens a
+//    modal rendered by <ModalProvider>; <Modal> + <Modal.Header> build the
+//    chrome. Gives context-based close, backdrop/static-backdrop handling and
+//    dirty-form "unsaved changes" guarding. Use it for confirmation/action
+//    modals and for every new modal.
+//
+// 2. LEGACY EXCEPTION (react-bootstrap Modal): a few CrowdSec dashboard
+//    drill-downs render react-bootstrap's <Modal> directly instead of going
+//    through showModal — KpiDetailsModal.tsx and CrsControl.tsx. Converging
+//    them onto the native system is possible but deferred (large, working
+//    components, no behavior bug). Do not add new react-bootstrap modals.
+// ---------------------------------------------------------------------------
 import cn from "clsx";
 import { createContext, use, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "src/components/Button";
