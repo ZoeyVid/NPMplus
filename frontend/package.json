@@ -28,7 +28,7 @@
 		"swagger-ui-react": "5.36.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
+		"@biomejs/biome": "2.6.12",
 		"@vitejs/plugin-react": "6.3.1",
 		"vite": "8.4.5"
 	}
