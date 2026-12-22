@@ -23,7 +23,7 @@ const fetchUpstream = (type, id) => {
 			stickyHttponly: false,
 			stickySecure: false,
 			stickySamesite: "",
-			npmplusDirectory: "",
+			npmplusGroup: "",
 			servers: [],
 		});
 	}

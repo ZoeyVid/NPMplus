@@ -50,7 +50,7 @@
 									"random_two": false,
 									"nginx_online": true,
 									"nginx_err": "",
-									"npmplus_directory": "",
+									"npmplus_group": "",
 									"stream_count": 0,
 									"servers": [
 										{

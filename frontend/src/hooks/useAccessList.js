@@ -14,6 +14,7 @@ const fetchAccessList = (id) => {
 			npmplusGeoMode: "deny",
 			npmplusGeoCountries: [],
 			npmplusGeoStatus: 444,
+			npmplusGroup: "",
 			items: [],
 			clients: [],
 		});

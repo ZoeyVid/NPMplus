@@ -2,8 +2,8 @@ import { IconArrowDown, IconArrowUp, IconX } from "@tabler/icons-react";
 import cn from "clsx";
 import { ErrorMessage, Field, FieldArray, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert, Button, CodeBlock, DirectoryField, Loading, Modal, showModal } from "src/components";
-import { useDirectorySuggestions, useSetUpstream, useUpstream, useUpstreams, useUser } from "src/hooks";
+import { Alert, Button, CodeBlock, GroupField, Loading, Modal, showModal } from "src/components";
+import { useGroupSuggestions, useSetUpstream, useUpstream, useUpstreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
@@ -28,7 +28,7 @@ const showUpstreamModal = (type, id, isClone) => {
 const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useUpstream(type, id);
 	const { data: allUpstreams } = useUpstreams(type);
-	const suggestions = useDirectorySuggestions(allUpstreams);
+	const suggestions = useGroupSuggestions(allUpstreams);
 	const { mutateAsync: setUpstream } = useSetUpstream(type);
 	const { data: currentUser } = useUser("me");
 	const object = `${type}-upstream`;
@@ -106,7 +106,7 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 							stickySecure: data?.stickySecure,
 							stickySamesite: data?.stickySamesite,
 						}),
-						npmplusDirectory: data?.npmplusDirectory,
+						npmplusGroup: data?.npmplusGroup,
 						servers: data?.servers.length
 							? data.servers
 									.filter(
@@ -566,9 +566,9 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="upstream.directory"
-															datalistId={`directory-suggestions-${type}-upstream`}
+														<GroupField
+															labelId="upstream.group"
+															datalistId={`group-suggestions-${type}-upstream`}
 															suggestions={suggestions}
 														/>
 													</div>

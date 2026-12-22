@@ -82,8 +82,8 @@
 						"sticky_samesite": {
 							"$ref": "../../../../components/proxy-upstream-object.json#/properties/sticky_samesite"
 						},
-						"npmplus_directory": {
-							"$ref": "../../../../components/proxy-upstream-object.json#/properties/npmplus_directory"
+						"npmplus_group": {
+							"$ref": "../../../../components/proxy-upstream-object.json#/properties/npmplus_group"
 						},
 						"servers": {
 							"$ref": "../../../../components/proxy-upstream-object.json#/properties/servers"
@@ -138,7 +138,7 @@
 								"sticky_samesite": "",
 								"nginx_online": true,
 								"nginx_err": "",
-								"npmplus_directory": "",
+								"npmplus_group": "",
 								"proxy_host_count": 0,
 								"servers": [
 									{

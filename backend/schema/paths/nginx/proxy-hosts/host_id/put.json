@@ -107,8 +107,8 @@
 						"npmplus_location_config": {
 							"$ref": "../../../../components/proxy-host-object.json#/properties/npmplus_location_config"
 						},
-						"npmplus_directory": {
-							"$ref": "../../../../components/proxy-host-object.json#/properties/npmplus_directory"
+						"npmplus_group": {
+							"$ref": "../../../../components/proxy-host-object.json#/properties/npmplus_group"
 						},
 						"npmplus_mtls_certificate_id": {
 							"$ref": "../../../../components/proxy-host-object.json#/properties/npmplus_mtls_certificate_id"
@@ -172,7 +172,7 @@
 								"npmplus_location_config": "",
 								"npmplus_nginx_online": true,
 								"npmplus_nginx_err": "",
-								"npmplus_directory": "",
+								"npmplus_group": "",
 								"npmplus_mtls_certificate_id": null,
 								"npmplus_mtls_verify_client_optional": false,
 								"npmplus_mtls_bypass_auth_request": false,

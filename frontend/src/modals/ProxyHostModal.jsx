@@ -8,8 +8,8 @@ import {
 	Button,
 	CodeBlock,
 	createUiLocation,
-	DirectoryField,
 	DomainNamesField,
+	GroupField,
 	Loading,
 	LocationsFields,
 	Modal,
@@ -19,7 +19,7 @@ import {
 	showModal,
 	UpstreamHostInput,
 } from "src/components";
-import { useDirectorySuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
+import { useGroupSuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateNumber, validateUpstreamUrl } from "src/modules/Validations";
@@ -35,7 +35,7 @@ const requestBufferingTitle = ({ npmplusDisableCrowdsecAppsec, forwardScheme }) 
 const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useProxyHost(id);
 	const { data: allProxyHosts } = useProxyHosts();
-	const suggestions = useDirectorySuggestions(allProxyHosts);
+	const suggestions = useGroupSuggestions(allProxyHosts);
 	const { mutateAsync: setProxyHost } = useSetProxyHost();
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("proxyHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
@@ -70,7 +70,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 			// Advanced tab
 			advancedConfig: stripAdminConfig ? "" : data?.advancedConfig,
 			npmplusLocationConfig: stripAdminConfig ? "" : data?.npmplusLocationConfig,
-			npmplusDirectory: data?.npmplusDirectory,
+			npmplusGroup: data?.npmplusGroup,
 			npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 			npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 			npmplusMtlsBypassAuthRequest: data?.npmplusMtlsBypassAuthRequest,
@@ -744,9 +744,9 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 												<NginxConfigField />
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="proxy-host.directory"
-															datalistId="directory-suggestions-proxy"
+														<GroupField
+															labelId="proxy-host.group"
+															datalistId="group-suggestions-proxy"
 															suggestions={suggestions}
 														/>
 													</div>

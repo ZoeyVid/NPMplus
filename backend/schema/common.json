@@ -141,8 +141,8 @@
 			"readOnly": true,
 			"example": ""
 		},
-		"npmplus_directory": {
-			"description": "Directory to group this host in the UI",
+		"npmplus_group": {
+			"description": "Group of this entry in the UI",
 			"type": "string",
 			"maxLength": 255,
 			"default": "",

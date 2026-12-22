@@ -4,7 +4,7 @@ import {
 	Alert,
 	Button,
 	CodeBlock,
-	DirectoryField,
+	GroupField,
 	Loading,
 	Modal,
 	NginxConfigField,
@@ -13,7 +13,7 @@ import {
 	showModal,
 	UpstreamHostInput,
 } from "src/components";
-import { useDirectorySuggestions, useSetStream, useStream, useStreams, useUser } from "src/hooks";
+import { useGroupSuggestions, useSetStream, useStream, useStreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateString } from "src/modules/Validations";
@@ -42,7 +42,7 @@ const udpOnlyValues = ({
 const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useStream(id);
 	const { data: allStreams } = useStreams();
-	const suggestions = useDirectorySuggestions(allStreams);
+	const suggestions = useGroupSuggestions(allStreams);
 	const { mutateAsync: setStream } = useSetStream();
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("streams", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
@@ -98,7 +98,7 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 						certificateId: data?.certificateId,
 						npmplusAdvancedConfig:
 							isClone && !currentUser?.npmplusIsAdmin ? "" : data?.npmplusAdvancedConfig,
-						npmplusDirectory: data?.npmplusDirectory,
+						npmplusGroup: data?.npmplusGroup,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 						npmplusDescription: data?.npmplusDescription,
@@ -441,9 +441,9 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="stream.directory"
-															datalistId="directory-suggestions-stream"
+														<GroupField
+															labelId="stream.group"
+															datalistId="group-suggestions-stream"
 															suggestions={suggestions}
 														/>
 													</div>

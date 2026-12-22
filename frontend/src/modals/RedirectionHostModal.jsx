@@ -5,8 +5,8 @@ import {
 	Alert,
 	Button,
 	CodeBlock,
-	DirectoryField,
 	DomainNamesField,
+	GroupField,
 	Loading,
 	Modal,
 	NginxConfigField,
@@ -15,7 +15,7 @@ import {
 	showModal,
 } from "src/components";
 import {
-	useDirectorySuggestions,
+	useGroupSuggestions,
 	useRedirectionHost,
 	useRedirectionHosts,
 	useSetRedirectionHost,
@@ -34,7 +34,7 @@ const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useRedirectionHost(id);
 	const { mutateAsync: setRedirectionHost } = useSetRedirectionHost();
 	const { data: allRedirectionHosts } = useRedirectionHosts();
-	const suggestions = useDirectorySuggestions(allRedirectionHosts);
+	const suggestions = useGroupSuggestions(allRedirectionHosts);
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission(
 		"redirectionHosts",
@@ -100,7 +100,7 @@ const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 						hstsSubdomains: data?.hstsSubdomains,
 						// Advanced tab
 						advancedConfig: isClone && !currentUser?.npmplusIsAdmin ? "" : data?.advancedConfig,
-						npmplusDirectory: data?.npmplusDirectory,
+						npmplusGroup: data?.npmplusGroup,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 					}}
@@ -289,9 +289,9 @@ const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 												<NginxConfigField />
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="redirection-host.directory"
-															datalistId="directory-suggestions-redirection"
+														<GroupField
+															labelId="redirection-host.group"
+															datalistId="group-suggestions-redirection"
 															suggestions={suggestions}
 														/>
 													</div>
