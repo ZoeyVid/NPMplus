@@ -26,6 +26,7 @@ class Stream extends Model {
 
 		this.npmplus_advanced_config ??= "";
 		this.npmplus_nginx_err ??= "";
+		this.npmplus_notes ??= "";
 	}
 
 	$beforeUpdate() {

@@ -28,6 +28,7 @@ class RedirectionHost extends Model {
 
 		this.advanced_config ??= "";
 		this.npmplus_nginx_err ??= "";
+		this.npmplus_notes ??= "";
 	}
 
 	$beforeUpdate() {
