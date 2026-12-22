@@ -43,11 +43,22 @@ const internalAccessList = {
 			throw new errs.ValidationError("Access list usernames need to be unique");
 		}
 		validatePasswordBytes(data.items);
+		if (
+			(data.npmplus_geo_mode === "allow" || data.npmplus_geo_countries?.length > 0) &&
+			process.env.GEOIP_COUNTRY !== "true"
+		) {
+			throw new errs.ValidationError(
+				"Geoblocking requires /data/geoip/GeoLite2-Country.mmdb, place it there and restart NPMplus",
+			);
+		}
 
 		const row = await accessListModel.query().insertAndFetch({
 			name: data.name,
 			satisfy_any: data.satisfy_any,
 			pass_auth: data.pass_auth,
+			npmplus_geo_mode: data.npmplus_geo_mode,
+			npmplus_geo_countries: data.npmplus_geo_countries,
+			npmplus_geo_status: data.npmplus_geo_status,
 			owner_user_id: access.token.getUserId(1),
 		});
 
@@ -135,10 +146,23 @@ const internalAccessList = {
 					{ message_i18n: "error.access.password-required" },
 				);
 			}
+			if (
+				((data.npmplus_geo_mode ?? row.npmplus_geo_mode) === "allow" ||
+					(data.npmplus_geo_countries ?? row.npmplus_geo_countries ?? []).length > 0) &&
+				process.env.GEOIP_COUNTRY !== "true"
+			) {
+				throw new errs.ValidationError(
+					"Geoblocking requires /data/geoip/GeoLite2-Country.mmdb, place it there and restart NPMplus",
+				);
+			}
 			const patch = {};
 			if (typeof data.name !== "undefined" && data.name) patch.name = data.name;
 			if (typeof data.satisfy_any !== "undefined") patch.satisfy_any = data.satisfy_any;
 			if (typeof data.pass_auth !== "undefined") patch.pass_auth = data.pass_auth;
+			if (typeof data.npmplus_geo_mode !== "undefined") patch.npmplus_geo_mode = data.npmplus_geo_mode;
+			if (typeof data.npmplus_geo_countries !== "undefined")
+				patch.npmplus_geo_countries = data.npmplus_geo_countries;
+			if (typeof data.npmplus_geo_status !== "undefined") patch.npmplus_geo_status = data.npmplus_geo_status;
 			const newItems = [];
 			for (const item of data.items || []) {
 				if (item.password)

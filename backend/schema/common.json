@@ -294,7 +294,14 @@
 				],
 				"properties": {
 					"address": {
-						"$ref": "#/properties/address"
+						"anyOf": [
+							{
+								"$ref": "#/properties/address"
+							},
+							{
+								"enum": ["all", "unix:"]
+							}
+						]
 					},
 					"directive": {
 						"$ref": "#/properties/directive"

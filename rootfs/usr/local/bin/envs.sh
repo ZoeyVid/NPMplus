@@ -253,6 +253,13 @@ if [ -n "$NGINX_LOAD_GEOIP2_MODULE" ]; then
 fi
 
 #tmp
+if [ -n "$(find /data/etc/goaccess/geoip /data/goaccess/geoip -name "*.mmdb" 2> /dev/null)" ]; then
+    mkdir -vp /data/geoip
+    echo "All geoip databases (and the geoipupdate path) need to be moved to geoip inside the mounted data folder!"
+    sleep inf
+fi
+
+#tmp
 if [ -n "$NGINX_LOAD_OPENAPPSEC_ATTACHMENT_MODULE" ]; then
     echo "NGINX_LOAD_OPENAPPSEC_ATTACHMENT_MODULE env is not supported. The module was removed."
     sleep inf
@@ -658,19 +665,21 @@ if ! echo "$GOA" | grep -q "^true$\|^false$"; then
 fi
 
 if echo "$GOACLA" | grep -vq "geoip-database"; then
-    if [ -s /data/etc/goaccess/geoip/GeoLite2-City.mmdb ] || [ -s /data/etc/goaccess/geoip/GeoLite2-Country.mmdb ]|| [ -s /data/etc/goaccess/geoip/GeoLite2-ASN.mmdb ]; then
-        echo "All goaccess geoip databases need to be moved from etc/goaccess/geoip to goaccess/geoip inside the mounted data folder!"
-        sleep inf
+    if [ -s /data/geoip/GeoLite2-City.mmdb ]; then
+        export GOACLA="$GOACLA --geoip-database=/data/geoip/GeoLite2-City.mmdb"
     fi
-    if [ -s /data/goaccess/geoip/GeoLite2-City.mmdb ]; then
-        export GOACLA="$GOACLA --geoip-database=/data/goaccess/geoip/GeoLite2-City.mmdb"
+    if [ -s /data/geoip/GeoLite2-Country.mmdb ]; then
+        export GOACLA="$GOACLA --geoip-database=/data/geoip/GeoLite2-Country.mmdb"
     fi
-    if [ -s /data/goaccess/geoip/GeoLite2-Country.mmdb ]; then
-        export GOACLA="$GOACLA --geoip-database=/data/goaccess/geoip/GeoLite2-Country.mmdb"
+    if [ -s /data/geoip/GeoLite2-ASN.mmdb ]; then
+        export GOACLA="$GOACLA --geoip-database=/data/geoip/GeoLite2-ASN.mmdb"
     fi
-    if [ -s /data/goaccess/geoip/GeoLite2-ASN.mmdb ]; then
-        export GOACLA="$GOACLA --geoip-database=/data/goaccess/geoip/GeoLite2-ASN.mmdb"
-    fi
+fi
+
+if [ -s /data/geoip/GeoLite2-Country.mmdb ]; then
+    export GEOIP_COUNTRY="true"
+else
+    export GEOIP_COUNTRY="false"
 fi
 
 if [ -n "$GOACLA" ] && ! echo "$GOACLA" | grep -q "^-[a-zA-Z0-9 =/_.-]\+$"; then

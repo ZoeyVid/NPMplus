@@ -21,5 +21,5 @@ jobs:
           check_hidden: true
           # These animated SVGs embed raster frames as base64. Random binary
           # runs trip the dictionary, but there is no prose to spellcheck.
-          skip: pnpm-lock.yaml,./frontend/translations,./frontend/public/images/crowdsec-logo-animated.svg,./docs/animated-logo.svg,./rootfs/usr/local/nginx/conf/mime.types
+          skip: pnpm-lock.yaml,./frontend/translations,./frontend/public/images/crowdsec-logo-animated.svg,./docs/animated-logo.svg,./frontend/src/modules/country-list.json,./rootfs/usr/local/nginx/conf/mime.types
           ignore_words_list: afterAll,alog,clen,hasTable,Nd
