@@ -25,8 +25,12 @@ export default function TableWrapper() {
 
 	let filtered = null;
 	if (search) {
-		filtered = data?.filter((item) => item.name.toLowerCase().includes(search));
+		filtered = data?.filter(
+			(item) => item.name.toLowerCase().includes(search) || item.npmplusGroup.toLowerCase().includes(search),
+		);
 	}
+
+	const displayedLists = filtered ?? data ?? [];
 
 	return (
 		<div className="card mt-4">
@@ -72,7 +76,9 @@ export default function TableWrapper() {
 					</div>
 				</div>
 				<Table
-					data={filtered ?? data ?? []}
+					data={displayedLists}
+					groupBy={displayedLists.some((item) => item.npmplusGroup) ? (item) => item.npmplusGroup : undefined}
+					renderGroupLabel={(key) => (key === "" ? <T id="access-list.no-group" /> : key)}
 					isFetching={isFetching}
 					isFiltered={search}
 					onEdit={(id) => showAccessListModal(id)}

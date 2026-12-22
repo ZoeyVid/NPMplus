@@ -27,7 +27,7 @@ const features = tableFeatures({
 	},
 });
 
-export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, onNew }) {
+export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, onNew, groupBy, renderGroupLabel }) {
 	const columnHelper = createColumnHelper();
 	const columns = [
 		columnHelper.accessor((row) => row.owner?.name, {
@@ -158,6 +158,8 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 		<TableLayout
 			tableInstance={tableInstance}
 			isFiltered={isFiltered}
+			groupBy={groupBy}
+			renderGroupLabel={renderGroupLabel}
 			emptyState={
 				<EmptyData
 					object="access-list"
