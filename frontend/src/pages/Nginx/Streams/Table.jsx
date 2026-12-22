@@ -78,11 +78,11 @@ export default function Table({
 				return <ValueWithDateFormatter value={value.incomingPort} createdOn={value.createdOn} />;
 			},
 		}),
-		columnHelper.accessor((row) => row.npmplusDescription, {
-			id: "npmplusDescription",
-			header: intl.formatMessage({ id: "column.description" }),
+		columnHelper.accessor((row) => row.npmplusName, {
+			id: "npmplusName",
+			header: intl.formatMessage({ id: "column.name" }),
 			cell: (info) => {
-				const value = info.row.original.npmplusDescription;
+				const value = info.row.original.npmplusName;
 				return value || <span className="text-secondary">—</span>;
 			},
 		}),
