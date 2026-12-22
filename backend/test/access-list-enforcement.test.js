@@ -20,7 +20,9 @@ it("Basic Auth-only selections do not invent an IP policy", () => {
 	assert.deepEqual(acl.buildAclFile([allow]).clients, allow.clients);
 });
 
-it("deny-only policy renders in both the host and a custom location", async () => {
+it("deny-only policy renders in both the host and a custom location", {
+	skip: process.platform === "win32" ? "nginx config generation requires POSIX paths (ENOENT on Windows)" : false,
+}, async () => {
 	await mkdir("/data/nginx/proxy_host", { recursive: true });
 	await internalNginx.generateConfig("proxy_host", {
 		id: 71,
