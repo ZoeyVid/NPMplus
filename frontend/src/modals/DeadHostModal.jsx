@@ -4,8 +4,8 @@ import {
 	Alert,
 	Button,
 	CodeBlock,
-	DirectoryField,
 	DomainNamesField,
+	GroupField,
 	Loading,
 	Modal,
 	NginxConfigField,
@@ -13,7 +13,7 @@ import {
 	SSLOptionsFields,
 	showModal,
 } from "src/components";
-import { useDeadHost, useDeadHosts, useDirectorySuggestions, useSetDeadHost, useUser } from "src/hooks";
+import { useDeadHost, useDeadHosts, useGroupSuggestions, useSetDeadHost, useUser } from "src/hooks";
 import { T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid } from "src/modules/Validations";
@@ -27,7 +27,7 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useDeadHost(id);
 	const { mutateAsync: setDeadHost } = useSetDeadHost();
 	const { data: allDeadHosts } = useDeadHosts();
-	const suggestions = useDirectorySuggestions(allDeadHosts);
+	const suggestions = useGroupSuggestions(allDeadHosts);
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("deadHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
@@ -78,7 +78,7 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 						npmplusHttp3Support: data?.npmplusHttp3Support,
 						hstsEnabled: data?.hstsEnabled,
 						hstsSubdomains: data?.hstsSubdomains,
-						npmplusDirectory: data?.npmplusDirectory,
+						npmplusGroup: data?.npmplusGroup,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 					}}
@@ -139,9 +139,9 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 												<NginxConfigField />
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="dead-host.directory"
-															datalistId="directory-suggestions-dead"
+														<GroupField
+															labelId="dead-host.group"
+															datalistId="group-suggestions-dead"
 															suggestions={suggestions}
 														/>
 													</div>
