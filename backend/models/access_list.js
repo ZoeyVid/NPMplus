@@ -18,6 +18,8 @@ class AccessList extends Model {
 	$beforeInsert() {
 		this.created_on = now();
 		this.modified_on = now();
+
+		this.npmplus_notes ??= "";
 	}
 
 	$beforeUpdate() {
