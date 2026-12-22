@@ -14,7 +14,7 @@ const fetchRedirectionHost = (id) => {
 			certificateId: null,
 			sslForced: false,
 			advancedConfig: "",
-			npmplusDirectory: "",
+			npmplusGroup: "",
 			npmplusMtlsCertificateId: null,
 			npmplusMtlsVerifyClientOptional: false,
 			npmplusHttp3Support: false,

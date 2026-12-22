@@ -15,7 +15,7 @@
 		"random_two",
 		"nginx_online",
 		"nginx_err",
-		"npmplus_directory",
+		"npmplus_group",
 		"stream_count",
 		"servers"
 	],
@@ -91,8 +91,8 @@
 			"type": "string",
 			"example": ""
 		},
-		"npmplus_directory": {
-			"$ref": "../common.json#/properties/npmplus_directory"
+		"npmplus_group": {
+			"$ref": "../common.json#/properties/npmplus_group"
 		},
 		"stream_count": {
 			"type": "integer",
