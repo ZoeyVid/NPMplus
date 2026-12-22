@@ -117,6 +117,7 @@
 	"column.http-code": "HTTP 狀態碼",
 	"column.incoming-port": "連入連接埠",
 	"column.name": "名稱",
+	"column.owner": "擁有者",
 	"column.protocol": "通訊協定",
 	"column.provider": "服務供應商",
 	"column.roles": "角色",
