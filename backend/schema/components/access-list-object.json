@@ -13,6 +13,7 @@
 		"npmplus_geo_countries",
 		"npmplus_geo_status",
 		"npmplus_group",
+		"npmplus_notes",
 		"proxy_host_count"
 	],
 	"properties": {
@@ -77,6 +78,9 @@
 		},
 		"npmplus_group": {
 			"$ref": "../common.json#/properties/npmplus_group"
+		},
+		"npmplus_notes": {
+			"$ref": "../common.json#/properties/npmplus_notes"
 		},
 		"proxy_host_count": {
 			"type": "integer",
