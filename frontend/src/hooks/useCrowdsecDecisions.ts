@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	type CrowdsecAlertContext,
+	type CrowdsecCaptchaStatus,
 	type CrowdsecDecisionPage,
 	type CrowdsecDecisionParams,
 	getCrowdsecAlerts,
+	getCrowdsecCaptchaStatus,
 	getCrowdsecDecisions,
 	unbanCrowdsecDecision,
 } from "src/api/backend";
@@ -46,4 +48,14 @@ const useUnbanCrowdsecDecision = () => {
 	});
 };
 
-export { useCrowdsecAlerts, useCrowdsecDecisions, useUnbanCrowdsecDecision };
+// captcha availability is a deployment property (CROWDSEC_CAPTCHA_ENABLED plus
+// a configured Recaptcha site key), not per-request state; cache it long
+const useCrowdsecCaptchaStatus = () =>
+	useQuery<CrowdsecCaptchaStatus, Error>({
+		queryKey: ["crowdsec-captcha-status"],
+		queryFn: ({ signal }) => getCrowdsecCaptchaStatus(signal),
+		staleTime: 10 * 60 * 1000,
+		retry: false,
+	});
+
+export { useCrowdsecAlerts, useCrowdsecCaptchaStatus, useCrowdsecDecisions, useUnbanCrowdsecDecision };
