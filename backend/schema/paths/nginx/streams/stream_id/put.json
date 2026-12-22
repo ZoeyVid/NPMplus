@@ -80,8 +80,8 @@
 						"npmplus_advanced_config": {
 							"$ref": "../../../../components/stream-object.json#/properties/npmplus_advanced_config"
 						},
-						"npmplus_directory": {
-							"$ref": "../../../../components/stream-object.json#/properties/npmplus_directory"
+						"npmplus_group": {
+							"$ref": "../../../../components/stream-object.json#/properties/npmplus_group"
 						},
 						"npmplus_mtls_certificate_id": {
 							"$ref": "../../../../components/stream-object.json#/properties/npmplus_mtls_certificate_id"
@@ -120,7 +120,7 @@
 								"npmplus_description": "",
 								"npmplus_nginx_online": true,
 								"npmplus_nginx_err": "",
-								"npmplus_directory": "",
+								"npmplus_group": "",
 								"npmplus_mtls_certificate_id": null,
 								"npmplus_mtls_verify_client_optional": false,
 								"enabled": true,
