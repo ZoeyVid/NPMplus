@@ -7,13 +7,14 @@ import {
 	Alert,
 	BasicAuthFields,
 	Button,
+	GroupField,
 	Loading,
 	Modal,
 	showModal,
 	toClientRows,
 	toItemRows,
 } from "src/components";
-import { useAccessList, useSetAccessList, useUser } from "src/hooks";
+import { useAccessList, useAccessLists, useGroupSuggestions, useSetAccessList, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
@@ -26,6 +27,8 @@ const showAccessListModal = (id) => {
 const AccessListModal = ({ id, remove, close, formRef }) => {
 	const { data, isPending, error } = useAccessList(id);
 	const { mutateAsync: setAccessList } = useSetAccessList();
+	const { data: allAccessLists } = useAccessLists();
+	const suggestions = useGroupSuggestions(allAccessLists);
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("accessLists", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
@@ -110,6 +113,7 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 						npmplusGeoMode: data?.npmplusGeoMode,
 						npmplusGeoCountries: data?.npmplusGeoCountries,
 						npmplusGeoStatus: data?.npmplusGeoStatus,
+						npmplusGroup: data?.npmplusGroup,
 						items: toItemRows(data?.items),
 						clients: toClientRows(data?.clients),
 					}}
@@ -227,6 +231,11 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 														</div>
 													</div>
 												</div>
+												<GroupField
+													labelId="access-list.group"
+													datalistId="group-suggestions-access"
+													suggestions={suggestions}
+												/>
 											</div>
 											<div className="tab-pane" id="tab-auth">
 												<BasicAuthFields />
