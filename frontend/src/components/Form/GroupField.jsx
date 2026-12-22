@@ -1,10 +1,10 @@
 import { Field } from "formik";
 import { T } from "src/locale";
 
-export function DirectoryField({
+export function GroupField({
 	labelId,
 	datalistId,
-	name = "npmplusDirectory",
+	name = "npmplusGroup",
 	suggestions,
 	placeholder = "eg: Production, Staging",
 }) {
@@ -26,8 +26,8 @@ export function DirectoryField({
 					/>
 
 					<datalist id={datalistId}>
-						{suggestions.map((dir) => (
-							<option key={dir} value={dir} />
+						{suggestions.map((group) => (
+							<option key={group} value={group} />
 						))}
 					</datalist>
 				</div>
