@@ -21,7 +21,7 @@ const fetchStream = (id) => {
 			npmplusMtlsVerifyClientOptional: false,
 			enabled: true,
 			certificateId: null,
-			npmplusDescription: "",
+			npmplusName: "",
 		});
 	}
 	return getStream(id);
