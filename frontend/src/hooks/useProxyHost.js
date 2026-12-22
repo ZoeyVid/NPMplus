@@ -17,7 +17,7 @@ const fetchProxyHost = (id) => {
 			sslForced: false,
 			advancedConfig: "",
 			npmplusLocationConfig: "",
-			npmplusDirectory: "",
+			npmplusGroup: "",
 			npmplusMtlsCertificateId: null,
 			npmplusMtlsVerifyClientOptional: false,
 			npmplusMtlsBypassAuthRequest: false,

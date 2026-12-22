@@ -44,8 +44,8 @@
 						"random_two": {
 							"$ref": "../../../components/stream-upstream-object.json#/properties/random_two"
 						},
-						"npmplus_directory": {
-							"$ref": "../../../components/stream-upstream-object.json#/properties/npmplus_directory"
+						"npmplus_group": {
+							"$ref": "../../../components/stream-upstream-object.json#/properties/npmplus_group"
 						},
 						"servers": {
 							"$ref": "../../../components/stream-upstream-object.json#/properties/servers"
@@ -95,7 +95,7 @@
 								"random_two": false,
 								"nginx_online": true,
 								"nginx_err": "",
-								"npmplus_directory": "",
+								"npmplus_group": "",
 								"stream_count": 0,
 								"servers": [
 									{
