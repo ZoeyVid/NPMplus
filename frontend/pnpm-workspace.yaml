@@ -2,7 +2,7 @@ minimumReleaseAge: 10080
 overrides:
   'source-map-js@<1.2.2': 1.2.2 # CVE-2026-93749
   'decode-uri-component@<0.5.1': 0.5.1 # GHSA-qr28-fpjm-wq7f
-  'minimatch@<11.0.1': 11.0.1 # GHSA-g3hv-75wg-m249
+  'minimatch@<11.0.13': 11.0.13 # CVE-2026-140006, CVE-2026-140008
 # Exact versions already present in the reviewed lockfile when quarantine was enabled.
 minimumReleaseAgeExclude:
   - '@jridgewell/sourcemap-codec@1.6.0'
