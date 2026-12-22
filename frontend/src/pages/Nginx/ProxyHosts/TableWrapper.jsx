@@ -40,6 +40,10 @@ export default function TableWrapper() {
 		}
 	};
 
+	const isOwnHost = (host) =>
+		host?.enabled &&
+		host.domainNames.some((domain) => URL.parse(`http://${domain}`)?.hostname === location.hostname);
+
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter((item) => {
@@ -71,12 +75,26 @@ export default function TableWrapper() {
 					await deleteProxyHost(id);
 					showObjectSuccess("proxy-host", "deleted");
 				},
-				children: <T id="object.delete.content" tData={{ object: "proxy-host" }} />,
+				children: isOwnHost(host) ? (
+					<T id="proxy-host.self-warning" />
+				) : (
+					<T id="object.delete.content" tData={{ object: "proxy-host" }} />
+				),
 				subject: host?.domainNames.join(", "),
 				details: host && forwardSummary(host),
 			});
 		},
-		onDisableToggle: handleDisableToggle,
+		onDisableToggle: (id, enabled) => {
+			const host = data?.find((item) => item.id === id);
+			if (!isOwnHost(host)) return handleDisableToggle(id, enabled);
+			showDeleteConfirmModal({
+				tTitle: "action.disable",
+				onConfirm: () => handleDisableToggle(id, enabled),
+				children: <T id="proxy-host.self-warning" />,
+				subject: host.domainNames.join(", "),
+				details: forwardSummary(host, upstreams),
+			});
+		},
 		onNew: () => showProxyHostModal("new"),
 	};
 
