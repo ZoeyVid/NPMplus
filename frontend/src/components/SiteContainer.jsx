@@ -17,6 +17,7 @@ const titles = {
 	"/nginx/streams": "streams",
 	"/nginx/proxy-upstreams": "proxy-upstreams",
 	"/nginx/stream-upstreams": "stream-upstreams",
+	"/crowdsec": "CrowdSec",
 	"/swagger": "API",
 };
 

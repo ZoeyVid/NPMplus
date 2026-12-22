@@ -1,9 +1,12 @@
 import cn from "clsx";
-import { createContext, use, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, use, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "src/components/Button";
 import { intl, T } from "src/locale";
 
 const ModalContext = createContext(undefined);
+// links a dialog to its visible title so screen readers announce what the
+// dialog is for; the native <dialog> element carries the dialog semantics
+const TitleIdContext = createContext(undefined);
 
 let modals = [];
 let nextKey = 0;
@@ -27,6 +30,7 @@ const showModal = (Comp, props) => {
 
 function Modal({ locked, backdrop, size, scrollable, centered, children }) {
 	const ref = useRef(null);
+	const titleId = useId();
 	const pointerDownOnBackdrop = useRef(false);
 	const [open, setOpen] = useState(false);
 	const close = locked ? undefined : use(ModalContext);
@@ -41,6 +45,7 @@ function Modal({ locked, backdrop, size, scrollable, centered, children }) {
 	return (
 		<dialog
 			ref={ref}
+			aria-labelledby={titleId}
 			className="modal p-0 m-0 border-0 bg-transparent mw-100 mh-100 text-reset d-block"
 			tabIndex={-1}
 			onKeyDown={(e) => {
@@ -73,7 +78,9 @@ function Modal({ locked, backdrop, size, scrollable, centered, children }) {
 				)}
 			>
 				<div className="modal-content">
-					<ModalContext value={close}>{open && children}</ModalContext>
+					<TitleIdContext value={titleId}>
+						<ModalContext value={close}>{open && children}</ModalContext>
+					</TitleIdContext>
 				</div>
 			</div>
 		</dialog>
@@ -82,9 +89,12 @@ function Modal({ locked, backdrop, size, scrollable, centered, children }) {
 
 Modal.Header = ({ children }) => {
 	const close = use(ModalContext);
+	const titleId = use(TitleIdContext);
 	return (
 		<div className="modal-header">
-			<div className="modal-title h4">{children}</div>
+			<div id={titleId} className="modal-title h4">
+				{children}
+			</div>
 			{close && (
 				<button
 					type="button"
