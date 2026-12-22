@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import it from "node:test";
 import {
+	attachManualBanReasons,
 	crowdsecAlertTarget,
 	filterCrowdsecAlerts,
 	isBlocklistSyncAlert,
+	manualBanTypeAvailable,
 	normalizeCrowdsecAlerts,
 	normalizeCrowdsecDecisions,
 	parseCrowdsecDecisionId,
@@ -493,4 +495,48 @@ it("preserves bounded AppSec rule evidence without query credentials or payloads
 	assert.equal(bounded.events.length, 10);
 	assert.equal(bounded.events[0].meta.length, 32);
 	assert.equal(bounded.events[0].meta[0].value.length, 512);
+});
+
+it("manual ban reasons are joined from newest-first alerts and skip non-manual decisions", () => {
+	const decisions = [
+		{ id: 1, scope: "Ip", value: "192.0.2.10", scenario: "manual/web-ui", simulated: false },
+		{ id: 2, scope: "Ip", value: "198.51.100.7", scenario: "http-probing", simulated: false },
+	];
+	const alerts = [
+		{
+			scenario: "manual/web-ui",
+			message: "Manual ban from NPMplus: repeated scans",
+			source: { scope: "Ip", value: "192.0.2.10" },
+		},
+	];
+	const joined = attachManualBanReasons(decisions, alerts);
+	assert.equal(joined[0].reason, "repeated scans");
+	assert.equal(joined[1].reason, undefined);
+	// the input list is never mutated: readers keep the plain contract shape
+	assert.equal("reason" in decisions[0], false);
+});
+
+it("manual ban reason join tolerates missing alerts and keeps the newest reason per target", () => {
+	const decisions = [{ id: 1, scope: "range", value: "192.0.2.0/24", scenario: "manual/web-ui" }];
+	assert.equal(attachManualBanReasons(decisions, []).length, 1);
+	assert.equal(attachManualBanReasons(decisions, undefined)[0].reason, undefined);
+	const alerts = [
+		{
+			scenario: "manual/web-ui",
+			message: "Manual ban from NPMplus: newest",
+			source: { scope: "Range", value: "192.0.2.0/24" },
+		},
+		{
+			scenario: "manual/web-ui",
+			message: "Manual ban from NPMplus: older",
+			source: { scope: "range", value: "192.0.2.0/24" },
+		},
+	];
+	assert.equal(attachManualBanReasons(decisions, alerts)[0].reason, "newest");
+});
+
+it("captcha manual bans are offered only when the deployment declares a Recaptcha key", () => {
+	assert.equal(manualBanTypeAvailable("ban", false), true);
+	assert.equal(manualBanTypeAvailable("captcha", false), false);
+	assert.equal(manualBanTypeAvailable("captcha", true), true);
 });
