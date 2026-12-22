@@ -19,6 +19,7 @@ import {
 	EmptyData,
 	GravatarFormatter,
 	HasPermission,
+	IdFormatter,
 	StatusFormatter,
 } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
@@ -162,7 +163,7 @@ export default function Table({
 		columnHelper.accessor((row) => row.id, {
 			id: "id",
 			header: "ID",
-			cell: (info) => info.getValue(),
+			cell: (info) => <IdFormatter id={info.getValue()} notes={info.row.original.npmplusNotes} />,
 			meta: {
 				className: "text-end w-1",
 			},
