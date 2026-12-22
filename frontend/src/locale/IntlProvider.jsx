@@ -1,11 +1,6 @@
 import { createIntl } from "react-intl";
 import localeList from "translations/lang-list.json" with { type: "json" };
 
-const uiFiles = import.meta.glob("../../translations/ui/*.json", {
-	eager: true,
-	import: "default",
-});
-
 const localeOptions = ["en", ...Object.keys(localeList).filter((locale) => locale !== "en" && !localeList[locale].rtl)];
 
 const storedLocale = window.localStorage.getItem("locale");
@@ -13,13 +8,19 @@ const currentLocale = localeOptions.includes(storedLocale) ? storedLocale : "en"
 
 document.documentElement.lang = currentLocale;
 
+// Load only the messages this user needs: English is the always-present
+// fallback, plus the active locale. Every other locale becomes an on-demand
+// chunk fetched only when changeLocale() reloads into it, so startup no longer
+// pulls in all 27 translation files (the eager glob produced a ~512 kB chunk).
+const enMessages = (await import("../../translations/ui/en.json")).default;
+const activeMessages =
+	currentLocale === "en" ? {} : (await import(`../../translations/ui/${currentLocale}.json`)).default;
+
 const intl = createIntl({
 	locale: currentLocale,
 	messages: {
-		...uiFiles["../../translations/ui/en.json"],
-		...Object.fromEntries(
-			Object.entries(uiFiles[`../../translations/ui/${currentLocale}.json`]).filter(([, value]) => value),
-		),
+		...enMessages,
+		...Object.fromEntries(Object.entries(activeMessages).filter(([, value]) => value)),
 	},
 });
 
