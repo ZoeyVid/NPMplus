@@ -246,13 +246,13 @@ const CrowdsecDashboard = () => {
 										setWindowHours(clampWindowHours(event.target.value));
 										setPage(1);
 									}}
-									>
+								>
 									{WINDOW_OPTIONS.map((hours) => (
 										<option key={hours} value={hours}>
 											{hours >= 168 ? `${hours / 24}d` : `${hours}h`}
 										</option>
 									))}
-									</select>
+								</select>
 								<Button
 									actionType="secondary"
 									variant="outline"
