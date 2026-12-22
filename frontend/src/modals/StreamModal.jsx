@@ -101,7 +101,7 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 						npmplusGroup: data?.npmplusGroup,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
-						npmplusDescription: data?.npmplusDescription,
+						npmplusName: data?.npmplusName,
 					}}
 					onSubmit={onSubmit}
 				>
@@ -174,19 +174,19 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 														</div>
 													)}
 												</Field>
-												<Field name="npmplusDescription">
+												<Field name="npmplusName">
 													{({ field }) => (
 														<div className="mb-3">
-															<label className="form-label" htmlFor="npmplusDescription">
-																<T id="stream.description" />
+															<label className="form-label" htmlFor="npmplusName">
+																<T id="stream.name" />
 															</label>
 															<input
-																id="npmplusDescription"
+																id="npmplusName"
 																type="text"
 																maxLength={255}
 																className="form-control"
 																placeholder={intl.formatMessage({
-																	id: "stream.description.placeholder",
+																	id: "stream.name.placeholder",
 																})}
 																{...field}
 															/>

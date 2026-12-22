@@ -89,8 +89,8 @@
 						"npmplus_mtls_verify_client_optional": {
 							"$ref": "../../../../components/stream-object.json#/properties/npmplus_mtls_verify_client_optional"
 						},
-						"npmplus_description": {
-							"$ref": "../../../../components/stream-object.json#/properties/npmplus_description"
+						"npmplus_name": {
+							"$ref": "../../../../components/stream-object.json#/properties/npmplus_name"
 						}
 					}
 				}
@@ -117,7 +117,7 @@
 								"npmplus_proxy_protocol_forwarding": 0,
 								"npmplus_proxy_tls": false,
 								"npmplus_advanced_config": "",
-								"npmplus_description": "",
+								"npmplus_name": "",
 								"npmplus_nginx_online": true,
 								"npmplus_nginx_err": "",
 								"npmplus_group": "",

@@ -42,7 +42,7 @@ export default function TableWrapper() {
 			return (
 				`${item.incomingPort}`.includes(search) ||
 				forwardingSummary(item, upstreams).toLowerCase().includes(search) ||
-				item.npmplusDescription?.toLowerCase().includes(search) ||
+				item.npmplusName?.toLowerCase().includes(search) ||
 				group.includes(search)
 			);
 		});
@@ -69,7 +69,7 @@ export default function TableWrapper() {
 				},
 				children: <T id="object.delete.content" tData={{ object: "stream" }} />,
 				subject: stream ? `${stream.incomingPort} → ${forwardingSummary(stream, upstreams)}` : null,
-				details: stream?.npmplusDescription,
+				details: stream?.npmplusName,
 			});
 		},
 		onDisableToggle: handleDisableToggle,
