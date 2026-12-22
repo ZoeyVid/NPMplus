@@ -40,17 +40,17 @@ export default function TableWrapper() {
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter((item) => {
-			const directory = item.npmplusDirectory.toLowerCase();
+			const group = item.npmplusGroup.toLowerCase();
 			return (
 				item.domainNames.some((domain) => domain.toLowerCase().includes(search)) ||
 				item.forwardDomainName.toLowerCase().includes(search) ||
-				directory.includes(search)
+				group.includes(search)
 			);
 		});
 	}
 
 	const displayedHosts = filtered ?? data ?? [];
-	const groupingActive = displayedHosts.some((item) => item.npmplusDirectory);
+	const groupingActive = displayedHosts.some((item) => item.npmplusGroup);
 
 	const sharedTableProps = {
 		isFiltered: search,
@@ -124,8 +124,8 @@ export default function TableWrapper() {
 				</div>
 				<Table
 					data={displayedHosts}
-					groupBy={groupingActive ? (item) => item.npmplusDirectory : undefined}
-					renderGroupLabel={(key) => (key === "" ? <T id="redirection-host.no-directory" /> : key)}
+					groupBy={groupingActive ? (item) => item.npmplusGroup : undefined}
+					renderGroupLabel={(key) => (key === "" ? <T id="redirection-host.no-group" /> : key)}
 					{...sharedTableProps}
 				/>
 			</div>

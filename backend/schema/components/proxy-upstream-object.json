@@ -23,7 +23,7 @@
 		"sticky_samesite",
 		"nginx_online",
 		"nginx_err",
-		"npmplus_directory",
+		"npmplus_group",
 		"proxy_host_count",
 		"servers"
 	],
@@ -151,8 +151,8 @@
 			"type": "string",
 			"example": ""
 		},
-		"npmplus_directory": {
-			"$ref": "../common.json#/properties/npmplus_directory"
+		"npmplus_group": {
+			"$ref": "../common.json#/properties/npmplus_group"
 		},
 		"proxy_host_count": {
 			"type": "integer",
