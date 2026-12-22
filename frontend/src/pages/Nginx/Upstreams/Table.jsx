@@ -56,6 +56,7 @@ export default function Table({
 	const columns = [
 		columnHelper.accessor((row) => row.owner?.name, {
 			id: "owner",
+			header: intl.formatMessage({ id: "column.owner" }),
 			cell: (info) => {
 				const value = info.row.original.owner;
 				return (

@@ -117,6 +117,7 @@
 	"column.http-code": "HTTP-code",
 	"column.incoming-port": "Inkomende poort",
 	"column.name": "Naam",
+	"column.owner": "Eigenaar",
 	"column.protocol": "Protocol",
 	"column.provider": "Aanbieder",
 	"column.roles": "Rollen",

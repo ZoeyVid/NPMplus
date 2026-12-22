@@ -117,6 +117,7 @@
 	"column.http-code": "HTTP Code",
 	"column.incoming-port": "Incoming Port",
 	"column.name": "Name",
+	"column.owner": "Owner",
 	"column.protocol": "Protocol",
 	"column.provider": "Provider",
 	"column.roles": "Roles",

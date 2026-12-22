@@ -55,6 +55,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 	const columns = [
 		columnHelper.accessor((row) => row.owner?.name, {
 			id: "owner",
+			header: intl.formatMessage({ id: "column.owner" }),
 			cell: (info) => {
 				const value = info.row.original.owner;
 				return (

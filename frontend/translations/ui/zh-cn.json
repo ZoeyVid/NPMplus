@@ -117,6 +117,7 @@
 	"column.http-code": "HTTP 状态码",
 	"column.incoming-port": "入站端口",
 	"column.name": "名称",
+	"column.owner": "所有者",
 	"column.protocol": "协议",
 	"column.provider": "提供商",
 	"column.roles": "角色",
