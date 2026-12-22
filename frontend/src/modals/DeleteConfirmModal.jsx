@@ -3,6 +3,7 @@ import { Form, Formik } from "formik";
 import { useState } from "react";
 import { Alert, Button, Modal, showModal } from "src/components";
 import { T } from "src/locale";
+import { resolveConfirmContent } from "./deleteConfirmContent";
 
 const showDeleteConfirmModal = (props) => {
 	showModal(DeleteConfirmModal, props);
@@ -11,6 +12,7 @@ const showDeleteConfirmModal = (props) => {
 const DeleteConfirmModal = ({
 	title,
 	tTitle,
+	confirmLabel,
 	children,
 	subject,
 	details,
@@ -21,6 +23,7 @@ const DeleteConfirmModal = ({
 	formRef,
 }) => {
 	const [error, setError] = useState(null);
+	const confirmContent = resolveConfirmContent(confirmLabel, tTitle);
 
 	const onSubmit = async () => {
 		setError(null);
@@ -58,7 +61,11 @@ const DeleteConfirmModal = ({
 								<T id="cancel" />
 							</Button>
 							<Button type="submit" actionType="primary" className="ms-auto btn-red">
-								<T id={tTitle ?? "action.delete"} />
+								{confirmContent.kind === "node" ? (
+									confirmContent.value
+								) : (
+									<T id={confirmContent.value} />
+								)}
 							</Button>
 						</div>
 					</Form>
