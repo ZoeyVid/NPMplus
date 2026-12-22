@@ -1,0 +1,46 @@
+name: crowdsec-version-check
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  check:
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: resolve the latest stable CrowdSec release
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          bash .github/scripts/crowdsec-version-check.sh check security-images/crowdsec/Dockerfile || status=$?
+          if [ "$status" -gt 1 ]; then
+            exit "$status"
+          fi
+      - name: bump the mechanical pins
+        if: steps.resolve.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BODY_FILE: ${{ runner.temp }}/crowdsec-bump.md
+          NEW_TAG: ${{ steps.resolve.outputs.latest }}
+        run: |
+          bash .github/scripts/crowdsec-version-check.sh bump security-images/crowdsec/Dockerfile "$NEW_TAG"
+      - uses: peter-evans/create-pull-request@v8.1.4
+        if: steps.resolve.outputs.available == 'true'
+        with:
+          signoff: true
+          delete-branch: true
+          commit-message: update CrowdSec security image to ${{ steps.resolve.outputs.latest }}
+          branch: update-crowdsec-version
+          title: update CrowdSec security image to ${{ steps.resolve.outputs.latest }}
+          body-path: ${{ runner.temp }}/crowdsec-bump.md
