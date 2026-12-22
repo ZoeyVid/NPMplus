@@ -13,6 +13,7 @@ const fetchDeadHost = (id) => {
 			sslForced: false,
 			advancedConfig: "",
 			npmplusGroup: "",
+			npmplusNotes: "",
 			npmplusMtlsCertificateId: null,
 			npmplusMtlsVerifyClientOptional: false,
 			npmplusHttp3Support: false,
