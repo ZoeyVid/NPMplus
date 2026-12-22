@@ -307,6 +307,7 @@
 	"proxy-host.forward-host-path": "轉送主機名稱 / IP / 路徑",
 	"proxy-host.global-access-lists": "全域存取清單",
 	"proxy-host.group": "群組",
+	"proxy-host.location-acme-challenge-certificates-only": "只有具備憑證管理權限才能管理 ACME 路徑。",
 	"proxy-host.location-auth-request-upstream-error": "每個驗證請求供應商只能設定一個上游伺服器：若主機已使用該供應商，其路徑無法設定各自的上游伺服器；否則所有啟用該供應商的路徑都必須使用相同的上游伺服器。",
 	"proxy-host.location-no-trailing-slash-warning": "結尾不含斜線的路徑會依位元組前綴而非路徑區段進行比對，可能導致過度比對或路徑遍歷。除非您確實需要前綴比對，否則請加上結尾斜線。",
 	"proxy-host.no-group": "未分組",
