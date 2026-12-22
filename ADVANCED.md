@@ -190,9 +190,23 @@ labels:
 7. Set `ENABLED` to `true`
 8. Use the output of step 5 as `API_KEY`
 9. Save the file
-10. Redeploy the `compose.yaml`
-11. It is recommended to block at the earliest possible point, so if possible set up a firewall bouncer: https://docs.crowdsec.net/u/bouncers/firewall, make sure to also include the docker iptables in the firewall bouncer config
-12. Note that when using crowdsec requests will always be buffered, so setting `proxy_(request_)buffering` to off will not work
+10. Register the admin UI bouncer key — the CrowdSec dashboard reads it, and without it every dashboard request fails with "not wired":
+```bash
+docker exec crowdsec cscli bouncers add npmplus-ui -o raw | sudo tee /opt/npmplus/crowdsec/lapi-ui.key > /dev/null
+sudo chmod 600 /opt/npmplus/crowdsec/lapi-ui.key
+```
+If your `cscli` has no `-o raw` support, run `docker exec crowdsec cscli bouncers add npmplus-ui` and copy the key from the output table.
+11. Register the admin UI machine account — unban and other write actions need it; the machine id must be `npmplus-ui` (the backend default):
+```bash
+docker exec crowdsec cscli machines add npmplus-ui -a -f - 2>&1 | sed -n 's/^password:[[:space:]]*//p' | head -1 | sudo tee /opt/npmplus/crowdsec/lapi-ui-machine.key > /dev/null
+sudo chmod 600 /opt/npmplus/crowdsec/lapi-ui-machine.key
+```
+Ownership is corrected on the next container start (the entrypoint chowns `/data` to PUID/PGID), so redeploy right after.
+12. Redeploy the `compose.yaml`
+13. It is recommended to block at the earliest possible point, so if possible set up a firewall bouncer: https://docs.crowdsec.net/u/bouncers/firewall, make sure to also include the docker iptables in the firewall bouncer config
+14. Note that when using crowdsec requests will always be buffered, so setting `proxy_(request_)buffering` to off will not work
+
+Note: the manual ban form only offers the `captcha` action when the deployment configured a Recaptcha site key for the CrowdSec captcha plugin **and** set `CROWDSEC_CAPTCHA_ENABLED=true` on the NPMplus container. Without the key the captcha plugin fails to load, captcha decisions would be stored but never enforced, so the backend refuses them instead of pretending.
 
 ## Use external PHP-FPM when serving PHP directly
 

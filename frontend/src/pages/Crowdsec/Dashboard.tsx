@@ -30,7 +30,16 @@ import { OverviewSkeleton, TableSkeleton } from "./LoadingSkeleton";
 import Metric from "./Metric";
 import SystemMetrics from "./SystemMetrics";
 import type { DashboardTab, KpiKind } from "./shared";
-import { anubisServiceStatus, appsecStatus, boundedCount, honeypotStatus, notificationPlan } from "./shared";
+import {
+	anubisServiceStatus,
+	appsecStatus,
+	boundedCount,
+	clampWindowHours,
+	honeypotStatus,
+	notificationPlan,
+	WINDOW_HOURS_DEFAULT,
+	WINDOW_OPTIONS,
+} from "./shared";
 import WafMonitoring from "./WafMonitoring";
 
 const AttackMap = lazy(() => import("./AttackMap"));
@@ -63,7 +72,7 @@ const CrowdsecDashboard = () => {
 	const queryClient = useQueryClient();
 	const [tab, setTab] = useState<DashboardTab>("overview");
 	const [kpi, setKpi] = useState<KpiKind | null>(null);
-	const [windowHours, setWindowHours] = useState(24);
+	const [windowHours, setWindowHours] = useState(WINDOW_HOURS_DEFAULT);
 	const [page, setPage] = useState(1);
 	const [attackerRefresh, setAttackerRefresh] = useState(0);
 	const [search, setSearch] = useState("");
@@ -234,14 +243,15 @@ const CrowdsecDashboard = () => {
 									aria-label={intl.formatMessage({ id: "crowdsec.window" })}
 									value={windowHours}
 									onChange={(event) => {
-										setWindowHours(Number(event.target.value));
+										setWindowHours(clampWindowHours(event.target.value));
 										setPage(1);
 									}}
 								>
-									<option value={1}>1h</option>
-									<option value={6}>6h</option>
-									<option value={24}>24h</option>
-									<option value={168}>7d</option>
+									{WINDOW_OPTIONS.map((hours) => (
+										<option key={hours} value={hours}>
+											{hours >= 168 ? `${hours / 24}d` : `${hours}h`}
+										</option>
+									))}
 								</select>
 								<Button
 									actionType="secondary"

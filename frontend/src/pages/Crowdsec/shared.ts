@@ -3,6 +3,16 @@ import type { AnubisStatus, CrowdsecMetrics } from "src/api/backend";
 export type DashboardTab = "attackers" | "overview" | "activity" | "bans" | "waf" | "system";
 export type KpiKind = "attacks" | "local" | "community" | "anubis";
 
+// The overview window select offers exactly these spans; anything else (a
+// hand-edited value, a stale cache) falls back to the default instead of
+// rendering "Past NaN hours" or querying an unbounded window.
+export const WINDOW_OPTIONS: number[] = [1, 6, 24, 168];
+export const WINDOW_HOURS_DEFAULT = 24;
+export const clampWindowHours = (value: unknown): number => {
+	const hours = Number(value);
+	return WINDOW_OPTIONS.includes(hours) ? hours : WINDOW_HOURS_DEFAULT;
+};
+
 export const boundedCount = (value?: number | null, truncated = false) =>
 	typeof value !== "number" ? "—" : truncated ? `${value}+` : value;
 

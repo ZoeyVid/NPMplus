@@ -8,6 +8,9 @@ export interface CrowdsecDecision {
 	type: string;
 	origin: string;
 	scenario: string;
+	// the operator's free-text reason on manual bans; LAPI keeps it on the
+	// alert message and the backend joins it back onto the decision
+	reason?: string;
 	duration: string;
 	createdAt: string;
 	until: string;
@@ -233,4 +236,12 @@ export async function getCrowdsecAlerts(
 
 export async function unbanCrowdsecDecision(id: number): Promise<CrowdsecUnbanResult> {
 	return await api.post({ url: "/crowdsec/decisions/delete", data: { id } });
+}
+
+export interface CrowdsecCaptchaStatus {
+	available: boolean;
+}
+
+export async function getCrowdsecCaptchaStatus(signal?: AbortSignal): Promise<CrowdsecCaptchaStatus> {
+	return await api.get({ url: "/crowdsec/captcha-status" }, signal);
 }

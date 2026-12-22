@@ -22,6 +22,33 @@ const DURATION_NANOSECONDS = {
 };
 const BAN_TYPES = new Set(["ban", "captcha"]);
 const REASONS_RE = /^[\w .,:;#@-]{1,64}$/u;
+// The manual ban route stamps this scenario on both the alert and its decision
+// (LAPI decisions carry no message field), so the reason join below can find
+// the operator's text again instead of showing only the classifier tag.
+const MANUAL_BAN_SCENARIO = "manual/web-ui";
+const MANUAL_BAN_REASON_PREFIX_RE = /^Manual ban from NPMplus:\s*/u;
+// captcha decisions are only enforceable when the deployment configured a
+// Recaptcha site key for the bouncer's captcha plugin; without it the plugin
+// fails to load and the decision would silently never fire
+const manualBanTypeAvailable = (type, captchaEnabled) => type !== "captcha" || Boolean(captchaEnabled);
+// Newest-first alerts win: a re-ban of the same target shows the latest reason.
+const attachManualBanReasons = (decisions, alerts) => {
+	if (!decisions.some((decision) => decision.scenario === MANUAL_BAN_SCENARIO)) return decisions;
+	const reasons = new Map();
+	for (const alert of alerts ?? []) {
+		if (alert.scenario !== MANUAL_BAN_SCENARIO) continue;
+		const message = typeof alert.message === "string" ? alert.message.replace(MANUAL_BAN_REASON_PREFIX_RE, "") : "";
+		if (!message) continue;
+		const key = `${(alert.source?.scope ?? "").toLowerCase()}:${alert.source?.value ?? ""}`;
+		if (!reasons.has(key)) reasons.set(key, message);
+	}
+	if (reasons.size === 0) return decisions;
+	return decisions.map((decision) => {
+		if (decision.scenario !== MANUAL_BAN_SCENARIO) return decision;
+		const reason = reasons.get(`${decision.scope.toLowerCase()}:${decision.value}`);
+		return reason ? { ...decision, reason } : decision;
+	});
+};
 const PROMETHEUS_LINE_SPLIT_RE = /\r?\n/u;
 const PROMETHEUS_SAMPLE_RE =
 	/^(?<metric>[a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{(?<labels>.*)\})?\s+(?<value>[^\s]+)(?:\s+\d+)?$/u;
@@ -400,10 +427,13 @@ const summarizeCrsRules = (samples) => {
 };
 
 export {
+	attachManualBanReasons,
 	crowdsecAlertTarget,
 	filterCrowdsecAlerts,
 	isAttackAlert,
 	isBlocklistSyncAlert,
+	MANUAL_BAN_SCENARIO,
+	manualBanTypeAvailable,
 	normalizeCrowdsecAlerts,
 	normalizeCrowdsecDecisions,
 	parseCrowdsecDecisionId,

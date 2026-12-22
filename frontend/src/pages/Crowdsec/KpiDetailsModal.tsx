@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import Alert from "react-bootstrap/Alert";
 import Modal from "react-bootstrap/Modal";
 import type { AnubisStatus, CrowdsecInsights, CrowdsecInsightsItem, CrowdsecMetrics } from "src/api/backend";
@@ -63,6 +63,7 @@ const KpiDetailsModal = ({
 	onNavigate: (tab: DashboardTab) => void;
 	onFilterScenario: (scenario: string) => void;
 }) => {
+	const titleId = useId();
 	const titles: Record<KpiKind, string> = {
 		attacks: "crowdsec.kpi.attacks",
 		local: "crowdsec.kpi.local",
@@ -80,9 +81,15 @@ const KpiDetailsModal = ({
 		onFilterScenario(scenario);
 	};
 	return (
-		<Modal show={kind !== null} onHide={onClose} size="lg" centered>
+		<Modal show={kind !== null} onHide={onClose} size="lg" centered aria-labelledby={titleId}>
 			<Modal.Header closeButton>
-				<Modal.Title>{kind ? <T id={titles[kind]} /> : null}</Modal.Title>
+				<Modal.Title>
+					{kind ? (
+						<span id={titleId}>
+							<T id={titles[kind]} />
+						</span>
+					) : null}
+				</Modal.Title>
 			</Modal.Header>
 			<Modal.Body>
 				{kind === "attacks" && (

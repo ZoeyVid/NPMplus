@@ -35,4 +35,4 @@ const showObjectSuccess = (obj, action) => {
 	);
 };
 
-export { showError, showObjectSuccess };
+export { showError, showObjectSuccess, showSuccess };

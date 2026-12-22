@@ -13,6 +13,7 @@ function ThemeSwitcher({ className }) {
 				type="button"
 				className="btn btn-sm btn-ghost"
 				title={intl.formatMessage({ id: dark ? "user.switch-light" : "user.switch-dark" })}
+				aria-label={intl.formatMessage({ id: dark ? "user.switch-light" : "user.switch-dark" })}
 				onClick={() => setTheme(dark ? "light" : "dark")}
 			>
 				{dark ? <IconSun width={24} /> : <IconMoon width={24} />}

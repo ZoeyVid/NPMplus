@@ -1,9 +1,9 @@
 import { useState } from "react";
 import Form from "react-bootstrap/Form";
 import { Alert, Button, Modal, showModal } from "src/components";
-import { useCreateCrowdsecBan } from "src/hooks";
+import { useCreateCrowdsecBan, useCrowdsecCaptchaStatus } from "src/hooks";
 import { intl, T } from "src/locale";
-import { showError } from "src/notifications";
+import { showError, showSuccess } from "src/notifications";
 
 interface ShowProps {
 	onCreated?: () => void;
@@ -22,6 +22,11 @@ const showManualBanModal = (props: ShowProps) => {
 
 const ManualBanModal = ({ remove, onCreated, initialTarget = "" }: ModalProps) => {
 	const createBan = useCreateCrowdsecBan();
+	// captcha is offered only when the deployment declares a Recaptcha site key
+	// configured (CROWDSEC_CAPTCHA_ENABLED); until the answer loads the option
+	// stays disabled, so an unenforceable action can never be submitted
+	const captchaStatus = useCrowdsecCaptchaStatus();
+	const captchaAvailable = captchaStatus.data?.available === true;
 	const [value, setValue] = useState(initialTarget);
 	const [duration, setDuration] = useState("4h");
 	const [type, setType] = useState("ban");
@@ -36,7 +41,9 @@ const ManualBanModal = ({ remove, onCreated, initialTarget = "" }: ModalProps) =
 		setError(null);
 		setInvalidFields([]);
 		try {
-			const result = await createBan.mutateAsync({ value: value.trim(), duration, type, reason: reason.trim() });
+			const target = value.trim();
+			const result = await createBan.mutateAsync({ value: target, duration, type, reason: reason.trim() });
+			showSuccess(intl.formatMessage({ id: "crowdsec.ban-created" }, { target }));
 			// the ban itself succeeded, but a missing audit record is an
 			// accountability gap the operator has to know about - the unban path
 			// already warns about it
@@ -121,8 +128,15 @@ const ManualBanModal = ({ remove, onCreated, initialTarget = "" }: ModalProps) =
 							onChange={(event) => setType(event.target.value)}
 						>
 							<option value="ban">ban</option>
-							<option value="captcha">captcha</option>
+							<option value="captcha" disabled={!captchaAvailable}>
+								{captchaAvailable ? "captcha" : <T id="crowdsec.ban-action.captcha-disabled" />}
+							</option>
 						</Form.Select>
+						{!captchaAvailable && (
+							<Form.Text className="text-secondary">
+								<T id="crowdsec.ban-action.captcha-help" />
+							</Form.Text>
+						)}
 					</Form.Group>
 					<Form.Group className="mb-3" controlId="manual-ban-reason">
 						<Form.Label>

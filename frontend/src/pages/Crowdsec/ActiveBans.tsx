@@ -13,7 +13,7 @@ import { Button } from "src/components";
 import { useCrowdsecAlerts, useCrowdsecDecisions, useUnbanCrowdsecDecision } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { showDeleteConfirmModal, showManualBanModal } from "src/modals";
-import { showError } from "src/notifications";
+import { showError, showSuccess } from "src/notifications";
 import styles from "./ActiveBans.module.css";
 import AttackDetails, { AlertSource } from "./AttackDetails";
 import { TableSkeleton } from "./LoadingSkeleton";
@@ -91,6 +91,7 @@ const ActiveBans = () => {
 			confirmLabel: <T id="crowdsec.unban" />,
 			onConfirm: async () => {
 				const result = await unban.mutateAsync(decision.id);
+				showSuccess(intl.formatMessage({ id: "crowdsec.unban-created" }, { target: decisionTarget(decision) }));
 				if (!result.auditLogged) showError(intl.formatMessage({ id: "crowdsec.audit-warning" }));
 			},
 		});
@@ -222,7 +223,9 @@ const ActiveBans = () => {
 													className="text-break"
 													data-label={intl.formatMessage({ id: "crowdsec.reason" })}
 												>
-													{decision.scenario}
+													{/* manual bans carry the operator's free-text reason (joined from
+													    the alert); automatic bans fall back to the classifier tag */}
+													{decision.reason ?? decision.scenario}
 													{decision.simulated && (
 														<span
 															className="badge bg-yellow-lt ms-1"

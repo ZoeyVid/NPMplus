@@ -21,9 +21,12 @@ import { getHomeLocation } from "../internal/home-location.js";
 import { readTelemetry } from "../internal/security-telemetry.js";
 import { fetchWithTimeout, readBoundedText } from "../lib/bounded-fetch.js";
 import {
+	attachManualBanReasons,
 	crowdsecAlertTarget,
 	filterCrowdsecAlerts,
 	isAttackAlert,
+	MANUAL_BAN_SCENARIO,
+	manualBanTypeAvailable,
 	normalizeCrowdsecAlerts,
 	normalizeCrowdsecDecisions,
 	parseCrowdsecDecisionId,
@@ -100,8 +103,27 @@ const HISTORY_WINDOW_HOURS_MAX = 24 * 30;
 const HISTORY_MAX_RESPONSE_BYTES = 12 * 1024 * 1024;
 const METRICS_MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const METRICS_TIMEOUT_MS = 3000;
-const MANUAL_BAN_SCENARIO = "manual/web-ui";
+// captcha enforcement needs a Recaptcha site key in the bouncer's captcha
+// plugin; without it a captcha decision is stored but never served, so the
+// route refuses it unless the operator explicitly declares the key configured
+const CAPTCHA_ENABLED = process.env.CROWDSEC_CAPTCHA_ENABLED === "true";
 const SCOPE_PATTERN = /^[a-zA-Z]{1,32}$/u;
+// one bounded alert fetch, best-effort: a missing machine key or an unavailable
+// LAPI only means the reason column falls back to the scenario tag
+const withManualBanReasons = async (decisions) => {
+	if (!decisions.some((decision) => decision.scenario === MANUAL_BAN_SCENARIO)) return decisions;
+	try {
+		const alerts = readContract(
+			normalizeCrowdsecAlerts,
+			await lapiMachineFetch("/v1/alerts?limit=200&sort=DESC"),
+			"alerts",
+		);
+		return attachManualBanReasons(decisions, alerts);
+	} catch (err) {
+		debug(logger, `Manual ban reasons unavailable: ${err.message}`);
+		return decisions;
+	}
+};
 const metricsUrlFromLapi = () => {
 	try {
 		const url = new URL(process.env.CROWDSEC_LAPI_URL || "http://127.0.0.1:8080");
@@ -390,28 +412,37 @@ router
 		if (origin === "community") decisionQuery.set("origins", COMMUNITY_DECISION_ORIGINS.join(","));
 		const payload = await lapiFetch(`/v1/decisions?${decisionQuery}`);
 		const decisions = readContract(normalizeCrowdsecDecisions, payload, "decisions");
+		// manual bans carry the operator's reason on the alert message, not on
+		// the decision; join it back so the table shows what was typed
+		const decisionItems = await withManualBanReasons(decisions);
 		if (!paginated) {
 			res.status(200).send({
-				items: decisions.slice(0, LAPI_DECISION_LIMIT),
+				items: decisionItems.slice(0, LAPI_DECISION_LIMIT),
 				limit: LAPI_DECISION_LIMIT,
-				truncated: decisions.length > LAPI_DECISION_LIMIT,
+				truncated: decisionItems.length > LAPI_DECISION_LIMIT,
 				page: 1,
 				page_size: LAPI_DECISION_LIMIT,
-				has_next: decisions.length > LAPI_DECISION_LIMIT,
-				matched: Math.min(decisions.length, LAPI_DECISION_LIMIT),
+				has_next: decisionItems.length > LAPI_DECISION_LIMIT,
+				matched: Math.min(decisionItems.length, LAPI_DECISION_LIMIT),
 			});
 			return;
 		}
 
-		const filtered = decisions.slice(0, LAPI_PAGE_MAX_ITEMS).filter((decision) => {
+		const filtered = decisionItems.slice(0, LAPI_PAGE_MAX_ITEMS).filter((decision) => {
 			if (origin === "local" && !LOCAL_DECISION_ORIGINS.includes(decision.origin.toLocaleLowerCase()))
 				return false;
 			if (origin === "community" && !COMMUNITY_DECISION_ORIGINS.includes(decision.origin.toLocaleLowerCase()))
 				return false;
 			if (!search) return true;
-			return [decision.value, decision.scope, decision.scenario, decision.origin, decision.type].some((value) =>
-				value.toLocaleLowerCase().includes(search),
-			);
+			const targets = [
+				decision.value,
+				decision.scope,
+				decision.scenario,
+				decision.origin,
+				decision.type,
+				decision.reason ?? "",
+			];
+			return targets.some((value) => value.toLocaleLowerCase().includes(search));
 		});
 		const start = (page - 1) * pageSize;
 		const hasNext = filtered.length > requestedEnd;
@@ -701,6 +732,12 @@ router
 			res.status(400).send({ error: { message: "crowdsec.invalid-ban-input", fields: errors } });
 			return;
 		}
+		if (!manualBanTypeAvailable(type, CAPTCHA_ENABLED)) {
+			// without a configured Recaptcha site key the captcha plugin never
+			// loads, so a captcha decision would be stored but never enforced
+			res.status(400).send({ error: { message: "crowdsec.captcha-unavailable" } });
+			return;
+		}
 
 		// Record the operator's intent before changing CrowdSec.
 		const auditEntry = await internalAuditLog.add(res.locals.access, {
@@ -775,6 +812,20 @@ router
 		}
 
 		res.status(200).send({ created: true, audit_logged: auditLogged, result });
+	});
+
+// the manual ban form asks before offering captcha: the option stays disabled
+// until the operator declares a Recaptcha site key configured (CROWDSEC_CAPTCHA_ENABLED)
+router
+	.route("/captcha-status")
+	.options((_, res) => res.sendStatus(204))
+	.all(jwtdecode)
+	.get(async (_req, res) => {
+		if (!(await requireAdmin(res))) {
+			res.status(403).send({ error: { message: "access.denied" } });
+			return;
+		}
+		res.status(200).send({ available: CAPTCHA_ENABLED });
 	});
 
 // Live analytics over a caller-selected, bounded window. This remains a
