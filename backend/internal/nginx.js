@@ -213,6 +213,10 @@ const internalNginx = {
 					throw new errs.ValidationError(`Port ${port} is already used by NPMplus itself`);
 				}
 			}
+		} else if (process.env.DISABLE_HTTP === "true" && host_row.certificate_id === null) {
+			throw new errs.ValidationError(
+				"This host needs a TLS certificate, since HTTP is disabled (DISABLE_HTTP env)",
+			);
 		}
 
 		// Prevent modifying the original object:
