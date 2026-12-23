@@ -16,6 +16,7 @@ import {
 	EmptyData,
 	GravatarFormatter,
 	HasPermission,
+	IdFormatter,
 	StatusFormatter,
 	ValueWithDateFormatter,
 } from "src/components";
@@ -56,6 +57,7 @@ export default function Table({
 	const columns = [
 		columnHelper.accessor((row) => row.owner?.name, {
 			id: "owner",
+			header: intl.formatMessage({ id: "column.owner" }),
 			cell: (info) => {
 				const value = info.row.original.owner;
 				return (
@@ -103,7 +105,7 @@ export default function Table({
 		columnHelper.accessor((row) => row.id, {
 			id: "id",
 			header: "ID",
-			cell: (info) => info.getValue(),
+			cell: (info) => <IdFormatter id={info.getValue()} notes={info.row.original.npmplusNotes} />,
 			meta: {
 				className: "text-end w-1",
 			},

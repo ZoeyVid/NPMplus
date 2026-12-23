@@ -15,11 +15,12 @@
 		"npmplus_proxy_tls",
 		"enabled",
 		"npmplus_advanced_config",
-		"npmplus_description",
+		"npmplus_name",
 		"certificate_id",
 		"npmplus_nginx_online",
 		"npmplus_nginx_err",
-		"npmplus_directory",
+		"npmplus_group",
+		"npmplus_notes",
 		"npmplus_mtls_certificate_id",
 		"npmplus_mtls_verify_client_optional"
 	],
@@ -95,8 +96,11 @@
 		"npmplus_nginx_err": {
 			"$ref": "../common.json#/properties/npmplus_nginx_err"
 		},
-		"npmplus_directory": {
-			"$ref": "../common.json#/properties/npmplus_directory"
+		"npmplus_group": {
+			"$ref": "../common.json#/properties/npmplus_group"
+		},
+		"npmplus_notes": {
+			"$ref": "../common.json#/properties/npmplus_notes"
 		},
 		"npmplus_mtls_certificate_id": {
 			"$ref": "../common.json#/properties/npmplus_mtls_certificate_id"
@@ -104,11 +108,11 @@
 		"npmplus_mtls_verify_client_optional": {
 			"$ref": "../common.json#/properties/npmplus_mtls_verify_client_optional"
 		},
-		"npmplus_description": {
+		"npmplus_name": {
 			"type": "string",
 			"maxLength": 255,
 			"default": "",
-			"example": "MariaDB database connection"
+			"example": "MariaDB"
 		},
 		"certificate": {
 			"oneOf": [

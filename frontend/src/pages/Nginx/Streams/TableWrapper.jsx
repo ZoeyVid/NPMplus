@@ -38,18 +38,18 @@ export default function TableWrapper() {
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter((item) => {
-			const directory = item.npmplusDirectory.toLowerCase();
+			const group = item.npmplusGroup.toLowerCase();
 			return (
 				`${item.incomingPort}`.includes(search) ||
 				forwardingSummary(item, upstreams).toLowerCase().includes(search) ||
-				item.npmplusDescription?.toLowerCase().includes(search) ||
-				directory.includes(search)
+				item.npmplusName?.toLowerCase().includes(search) ||
+				group.includes(search)
 			);
 		});
 	}
 
 	const displayedStreams = filtered ?? data ?? [];
-	const groupingActive = displayedStreams.some((item) => item.npmplusDirectory);
+	const groupingActive = displayedStreams.some((item) => item.npmplusGroup);
 
 	const sharedTableProps = {
 		upstreams,
@@ -69,7 +69,7 @@ export default function TableWrapper() {
 				},
 				children: <T id="object.delete.content" tData={{ object: "stream" }} />,
 				subject: stream ? `${stream.incomingPort} → ${forwardingSummary(stream, upstreams)}` : null,
-				details: stream?.npmplusDescription,
+				details: stream?.npmplusName,
 			});
 		},
 		onDisableToggle: handleDisableToggle,
@@ -116,8 +116,8 @@ export default function TableWrapper() {
 				</div>
 				<Table
 					data={displayedStreams}
-					groupBy={groupingActive ? (item) => item.npmplusDirectory : undefined}
-					renderGroupLabel={(key) => (key === "" ? <T id="stream.no-directory" /> : key)}
+					groupBy={groupingActive ? (item) => item.npmplusGroup : undefined}
+					renderGroupLabel={(key) => (key === "" ? <T id="stream.no-group" /> : key)}
 					{...sharedTableProps}
 				/>
 			</div>

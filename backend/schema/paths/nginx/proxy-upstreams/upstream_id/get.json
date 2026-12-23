@@ -52,7 +52,8 @@
 								"sticky_samesite": "",
 								"nginx_online": true,
 								"nginx_err": "",
-								"npmplus_directory": "",
+								"npmplus_group": "",
+								"npmplus_notes": "",
 								"proxy_host_count": 0,
 								"servers": [
 									{

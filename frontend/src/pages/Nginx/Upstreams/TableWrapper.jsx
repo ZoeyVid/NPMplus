@@ -29,17 +29,17 @@ export default function TableWrapper({ type }) {
 	let filtered = null;
 	if (search) {
 		filtered = data?.filter((item) => {
-			const directory = item.npmplusDirectory.toLowerCase();
+			const group = item.npmplusGroup.toLowerCase();
 			return (
 				item.name.toLowerCase().includes(search) ||
 				item.servers.some(({ host }) => host.toLowerCase().includes(search)) ||
-				directory.includes(search)
+				group.includes(search)
 			);
 		});
 	}
 
 	const displayedUpstreams = filtered ?? data ?? [];
-	const groupingActive = displayedUpstreams.some((item) => item.npmplusDirectory);
+	const groupingActive = displayedUpstreams.some((item) => item.npmplusGroup);
 
 	const sharedTableProps = {
 		type,
@@ -116,8 +116,8 @@ export default function TableWrapper({ type }) {
 				</div>
 				<Table
 					data={displayedUpstreams}
-					groupBy={groupingActive ? (item) => item.npmplusDirectory : undefined}
-					renderGroupLabel={(key) => (key === "" ? <T id="upstream.no-directory" /> : key)}
+					groupBy={groupingActive ? (item) => item.npmplusGroup : undefined}
+					renderGroupLabel={(key) => (key === "" ? <T id="upstream.no-group" /> : key)}
 					{...sharedTableProps}
 				/>
 			</div>

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { hash } from "../lib/argon2.js";
 import errs from "../lib/error.js";
 import { parseDatePeriod } from "../lib/helpers.js";
 import { issuedAfter } from "../lib/token-time.js";
@@ -65,12 +66,14 @@ export default {
 			.first();
 
 		if (!user) {
+			await hash(data.secret);
 			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH);
 		}
 
 		const auth = await authModel.getPasswordAuth(user.id);
 
 		if (!auth) {
+			await hash(data.secret);
 			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH);
 		}
 

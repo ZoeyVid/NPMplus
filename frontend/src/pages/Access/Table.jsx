@@ -11,7 +11,14 @@ import {
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
-import { EditButton, EmptyData, GravatarFormatter, HasPermission, ValueWithDateFormatter } from "src/components";
+import {
+	EditButton,
+	EmptyData,
+	GravatarFormatter,
+	HasPermission,
+	IdFormatter,
+	ValueWithDateFormatter,
+} from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
 
@@ -27,11 +34,12 @@ const features = tableFeatures({
 	},
 });
 
-export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, onNew }) {
+export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, onNew, groupBy, renderGroupLabel }) {
 	const columnHelper = createColumnHelper();
 	const columns = [
 		columnHelper.accessor((row) => row.owner?.name, {
 			id: "owner",
+			header: intl.formatMessage({ id: "column.owner" }),
 			cell: (info) => {
 				const value = info.row.original.owner;
 				return (
@@ -87,7 +95,7 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 		columnHelper.accessor((row) => row.id, {
 			id: "id",
 			header: "ID",
-			cell: (info) => info.getValue(),
+			cell: (info) => <IdFormatter id={info.getValue()} notes={info.row.original.npmplusNotes} />,
 			meta: {
 				className: "text-end w-1",
 			},
@@ -158,6 +166,8 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 		<TableLayout
 			tableInstance={tableInstance}
 			isFiltered={isFiltered}
+			groupBy={groupBy}
+			renderGroupLabel={renderGroupLabel}
 			emptyState={
 				<EmptyData
 					object="access-list"

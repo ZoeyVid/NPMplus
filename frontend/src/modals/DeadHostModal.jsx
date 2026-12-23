@@ -4,16 +4,17 @@ import {
 	Alert,
 	Button,
 	CodeBlock,
-	DirectoryField,
 	DomainNamesField,
+	GroupField,
 	Loading,
 	Modal,
 	NginxConfigField,
+	NotesField,
 	SSLCertificateField,
 	SSLOptionsFields,
 	showModal,
 } from "src/components";
-import { useDeadHost, useDeadHosts, useDirectorySuggestions, useSetDeadHost, useUser } from "src/hooks";
+import { useDeadHost, useDeadHosts, useGroupSuggestions, useSetDeadHost, useUser } from "src/hooks";
 import { T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid } from "src/modules/Validations";
@@ -27,7 +28,7 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useDeadHost(id);
 	const { mutateAsync: setDeadHost } = useSetDeadHost();
 	const { data: allDeadHosts } = useDeadHosts();
-	const suggestions = useDirectorySuggestions(allDeadHosts);
+	const suggestions = useGroupSuggestions(allDeadHosts);
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("deadHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
@@ -78,7 +79,8 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 						npmplusHttp3Support: data?.npmplusHttp3Support,
 						hstsEnabled: data?.hstsEnabled,
 						hstsSubdomains: data?.hstsSubdomains,
-						npmplusDirectory: data?.npmplusDirectory,
+						npmplusGroup: data?.npmplusGroup,
+						npmplusNotes: data?.npmplusNotes,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 					}}
@@ -103,6 +105,12 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 											<li className="nav-item">
 												<a href="#tab-ssl" className="nav-link" data-bs-toggle="tab">
 													<T id="column.ssl" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 											<li className="nav-item ms-auto">
@@ -135,13 +143,16 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 
 												<SSLOptionsFields color="bg-red" />
 											</div>
+											<div className="tab-pane" id="tab-notes">
+												<NotesField />
+											</div>
 											<div className="tab-pane" id="tab-advanced">
 												<NginxConfigField />
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="dead-host.directory"
-															datalistId="directory-suggestions-dead"
+														<GroupField
+															labelId="dead-host.group"
+															datalistId="group-suggestions-dead"
 															suggestions={suggestions}
 														/>
 													</div>

@@ -4,16 +4,17 @@ import {
 	Alert,
 	Button,
 	CodeBlock,
-	DirectoryField,
+	GroupField,
 	Loading,
 	Modal,
 	NginxConfigField,
+	NotesField,
 	SSLCertificateField,
 	SSLOptionsFields,
 	showModal,
 	UpstreamHostInput,
 } from "src/components";
-import { useDirectorySuggestions, useSetStream, useStream, useStreams, useUser } from "src/hooks";
+import { useGroupSuggestions, useSetStream, useStream, useStreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateString } from "src/modules/Validations";
@@ -42,7 +43,7 @@ const udpOnlyValues = ({
 const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useStream(id);
 	const { data: allStreams } = useStreams();
-	const suggestions = useDirectorySuggestions(allStreams);
+	const suggestions = useGroupSuggestions(allStreams);
 	const { mutateAsync: setStream } = useSetStream();
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("streams", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
@@ -98,10 +99,11 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 						certificateId: data?.certificateId,
 						npmplusAdvancedConfig:
 							isClone && !currentUser?.npmplusIsAdmin ? "" : data?.npmplusAdvancedConfig,
-						npmplusDirectory: data?.npmplusDirectory,
+						npmplusGroup: data?.npmplusGroup,
+						npmplusNotes: data?.npmplusNotes,
 						npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 						npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
-						npmplusDescription: data?.npmplusDescription,
+						npmplusName: data?.npmplusName,
 					}}
 					onSubmit={onSubmit}
 				>
@@ -129,6 +131,12 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 													data-bs-toggle={values.udpForwarding ? undefined : "tab"}
 												>
 													<T id="column.ssl" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 											<li className="nav-item ms-auto">
@@ -174,19 +182,19 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 														</div>
 													)}
 												</Field>
-												<Field name="npmplusDescription">
+												<Field name="npmplusName">
 													{({ field }) => (
 														<div className="mb-3">
-															<label className="form-label" htmlFor="npmplusDescription">
-																<T id="stream.description" />
+															<label className="form-label" htmlFor="npmplusName">
+																<T id="stream.name" />
 															</label>
 															<input
-																id="npmplusDescription"
+																id="npmplusName"
 																type="text"
 																maxLength={255}
 																className="form-control"
 																placeholder={intl.formatMessage({
-																	id: "stream.description.placeholder",
+																	id: "stream.name.placeholder",
 																})}
 																{...field}
 															/>
@@ -433,6 +441,9 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 
 												<SSLOptionsFields color="bg-blue" forHttp={false} />
 											</div>
+											<div className="tab-pane" id="tab-notes">
+												<NotesField />
+											</div>
 											<div className="tab-pane" id="tab-advanced">
 												<NginxConfigField
 													name="npmplusAdvancedConfig"
@@ -441,9 +452,9 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="stream.directory"
-															datalistId="directory-suggestions-stream"
+														<GroupField
+															labelId="stream.group"
+															datalistId="group-suggestions-stream"
 															suggestions={suggestions}
 														/>
 													</div>

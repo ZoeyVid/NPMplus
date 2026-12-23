@@ -7,13 +7,15 @@ import {
 	Alert,
 	BasicAuthFields,
 	Button,
+	GroupField,
 	Loading,
 	Modal,
+	NotesField,
 	showModal,
 	toClientRows,
 	toItemRows,
 } from "src/components";
-import { useAccessList, useSetAccessList, useUser } from "src/hooks";
+import { useAccessList, useAccessLists, useGroupSuggestions, useSetAccessList, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasMissingAccessPassword } from "src/modules/AccessListValidation";
 import { hasPermission } from "src/modules/Permissions";
@@ -27,6 +29,8 @@ const showAccessListModal = (id) => {
 const AccessListModal = ({ id, remove, close, formRef }) => {
 	const { data, isPending, error } = useAccessList(id);
 	const { mutateAsync: setAccessList } = useSetAccessList();
+	const { data: allAccessLists } = useAccessLists();
+	const suggestions = useGroupSuggestions(allAccessLists);
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("accessLists", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
@@ -122,7 +126,7 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 					}}
 					onSubmit={onSubmit}
 				>
-					{() => (
+					{({ values }) => (
 						<Form onInvalid={showTabOfInvalid}>
 							<div className="modal-body p-0">
 								{errorMsg && (
@@ -234,6 +238,11 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 														</div>
 													</div>
 												</div>
+												<GroupField
+													labelId="access-list.group"
+													datalistId="group-suggestions-access"
+													suggestions={suggestions}
+												/>
 											</div>
 											<div className="tab-pane" id="tab-auth">
 												<BasicAuthFields />

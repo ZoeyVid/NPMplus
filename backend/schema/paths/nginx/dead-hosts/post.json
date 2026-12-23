@@ -47,8 +47,11 @@
 						"advanced_config": {
 							"$ref": "../../../components/dead-host-object.json#/properties/advanced_config"
 						},
-						"npmplus_directory": {
-							"$ref": "../../../components/dead-host-object.json#/properties/npmplus_directory"
+						"npmplus_group": {
+							"$ref": "../../../components/dead-host-object.json#/properties/npmplus_group"
+						},
+						"npmplus_notes": {
+							"$ref": "../../../components/dead-host-object.json#/properties/npmplus_notes"
 						},
 						"npmplus_mtls_certificate_id": {
 							"$ref": "../../../components/dead-host-object.json#/properties/npmplus_mtls_certificate_id"
@@ -104,7 +107,8 @@
 								"advanced_config": "",
 								"npmplus_nginx_online": false,
 								"npmplus_nginx_err": "",
-								"npmplus_directory": "",
+								"npmplus_group": "",
+								"npmplus_notes": "",
 								"npmplus_mtls_certificate_id": null,
 								"npmplus_mtls_verify_client_optional": false,
 								"npmplus_http3_support": false,
