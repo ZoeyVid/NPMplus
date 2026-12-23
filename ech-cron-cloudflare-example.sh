@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-# You can either set the API Token directly here in the cron shell script or together with all your others envs in your compose.yaml
+# You can either set the API Token directly here in the cron shell script or together with all your others envs in your compose.yaml, use CF_API_TOKEN for the token itself or CF_API_TOKEN_FILE for the path to a file (like a docker secret) containing the token
 #CF_API_TOKEN="your_cloudflare_api_token"
 
 # I recommend you to first create the HTTPS records in the cloudflare web dashboard and the use the commands below to get theier IDs
@@ -18,7 +18,7 @@ mx.example.org;example-com;zone456;record789
 # You could also set ipv4/ipv6 hints in the HTTPS record and more
 for config in $CONFIGS; do
     curl -sS --out-null -X PATCH \
-        -H "Authorization: Bearer $CF_API_TOKEN" \
+        -H "Authorization: Bearer ${CF_API_TOKEN:-$(cat "$CF_API_TOKEN_FILE")}" \
         -H "Content-Type: application/json" \
         -d '{"data":{"value": "alpn=\"h3,h2,http/1.1\" ech=\"'"$(ech.sh "$(echo "$config" | cut -d';' -f1)" "$(echo "$config" | cut -d';' -f2)")"'\""}}' \
         "https://api.cloudflare.com/client/v4/zones/$(echo "$config" | cut -d';' -f3)/dns_records/$(echo "$config" | cut -d';' -f4)"
