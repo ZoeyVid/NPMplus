@@ -1,44 +1,67 @@
+import { IconLock, IconLockOpen2, IconRoute, IconUserShield } from "@tabler/icons-react";
 import { Popover } from "src/components";
-import { intl } from "src/locale";
+import { intl, T } from "src/locale";
 import { showAccessListModal } from "src/modals";
 
-export function AccessListFormatter({ access, type, locations }) {
-	const hasLocationAcls = locations.some((loc) => loc.accessLists.length > 0);
+const AccessLine = ({ icon: Icon, title, children }) => (
+	<div className="d-flex align-items-center gap-2" title={title}>
+		<Icon size={16} className="text-secondary flex-shrink-0" />
+		{children}
+	</div>
+);
 
-	let triggerLabel =
-		type === "custom"
-			? intl.formatMessage({ id: "access-list.custom" })
-			: intl.formatMessage({ id: "access-list.public" });
+const differsFromHost = (location, access, authRequest) => {
+	if (!location.enabled) return false;
+	if (location.npmplusAccessListType === "custom") return true;
+	if (location.npmplusAccessListType === "public" && access.length > 0) return true;
+	return !["global", authRequest].includes(location.npmplusAuthRequest);
+};
 
-	if (access.length === 1) {
-		triggerLabel = access[0].name;
-	}
-	const popover = access.map((acl) => <div key={acl.id}>{acl.name}</div>);
+export function AccessListFormatter({ access, authRequest, locations }) {
+	const differingCount = locations.filter((location) => differsFromHost(location, access, authRequest)).length;
 
-	const label = hasLocationAcls ? <strong>{triggerLabel}</strong> : triggerLabel;
-
-	if (access.length === 1) {
-		return (
-			<button
-				type="button"
-				className="btn btn-link p-0 border-0 text-decoration-none align-baseline"
-				onClick={(e) => {
-					e.preventDefault();
-					showAccessListModal(access[0].id);
-				}}
-			>
-				{label}
-			</button>
-		);
-	}
-	if (access.length > 1) {
-		return (
-			<Popover placement="bottom" content={popover}>
-				<button type="button" className="p-0 border-0 bg-transparent text-reset">
-					{label}
-				</button>
-			</Popover>
-		);
-	}
-	return label;
+	return (
+		<>
+			{access.length === 1 && (
+				<AccessLine icon={IconLock}>
+					<button
+						type="button"
+						className="p-0 border-0 bg-transparent text-primary text-start"
+						onClick={() => showAccessListModal(access[0].id)}
+					>
+						{access[0].name}
+					</button>
+				</AccessLine>
+			)}
+			{access.length > 1 && (
+				<AccessLine icon={IconLock}>
+					<Popover placement="bottom" content={access.map(({ id, name }) => <div key={id}>{name}</div>)}>
+						<button type="button" className="p-0 border-0 bg-transparent text-reset text-start">
+							<T id="access-list.custom" />
+						</button>
+					</Popover>
+				</AccessLine>
+			)}
+			{authRequest !== "none" && (
+				<AccessLine
+					icon={IconUserShield}
+					title={`${intl.formatMessage({ id: "host.auth-request" })}: ${authRequest}`}
+				>
+					{authRequest.replace("-send-basic-auth", "")}
+				</AccessLine>
+			)}
+			{access.length === 0 && authRequest === "none" && (
+				<AccessLine icon={IconLockOpen2}>
+					<T id="access-list.public" />
+				</AccessLine>
+			)}
+			{differingCount > 0 && (
+				<AccessLine icon={IconRoute}>
+					<span className="text-secondary small">
+						<T id="locations.differ" data={{ count: differingCount }} />
+					</span>
+				</AccessLine>
+			)}
+		</>
+	);
 }
