@@ -248,6 +248,7 @@
 	"mfa.show-code": "显示代码",
 	"mfa.title": "MFA",
 	"mtls-certificate": "mTLS 证书",
+	"mtls-optional": "mTLS（可选）",
 	"navigation": "导航",
 	"nginx-config.label": "自定义 Nginx 配置 (server)",
 	"nginx-config.location.label": "自定义 Nginx 配置 (location)",

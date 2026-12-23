@@ -248,6 +248,7 @@
 	"mfa.show-code": "Code weergeven",
 	"mfa.title": "MFA",
 	"mtls-certificate": "mTLS-certificaat",
+	"mtls-optional": "mTLS (optioneel)",
 	"navigation": "Navigatie",
 	"nginx-config.label": "Aangepaste Nginx-configuratie (server)",
 	"nginx-config.location.label": "Aangepaste Nginx-configuratie (location)",
