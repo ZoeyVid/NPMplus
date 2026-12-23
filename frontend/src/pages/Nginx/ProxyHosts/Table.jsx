@@ -90,18 +90,25 @@ export default function Table({
 			id: "forwardHost",
 			header: intl.formatMessage({ id: "column.destination" }),
 			cell: (info) => {
-				if (
-					info.row.original.forwardScheme === "path" ||
-					info.row.original.forwardHost.startsWith("cu_") ||
-					info.row.original.forwardHost.startsWith("up_") ||
-					!info.getValue()
-				) {
-					return info.getValue();
-				}
+				const locationCount = info.row.original.locations.filter(({ enabled }) => enabled).length;
 				return (
-					<a href={info.getValue()} target="_blank" rel="noopener">
-						{info.getValue()}
-					</a>
+					<>
+						{info.row.original.forwardScheme === "path" ||
+						info.row.original.forwardHost.startsWith("cu_") ||
+						info.row.original.forwardHost.startsWith("up_") ||
+						!info.getValue() ? (
+							info.getValue()
+						) : (
+							<a href={info.getValue()} target="_blank" rel="noopener">
+								{info.getValue()}
+							</a>
+						)}
+						{locationCount > 0 && (
+							<div className="text-secondary small">
+								+ <T id="locations.count" data={{ count: locationCount }} />
+							</div>
+						)}
+					</>
 				);
 			},
 		}),
@@ -113,6 +120,7 @@ export default function Table({
 					certificate={info.row.original.certificate}
 					certificateId={info.row.original.certificateId}
 					mtlsCertificate={info.row.original.mtlsCertificate}
+					mtlsVerifyClientOptional={info.row.original.npmplusMtlsVerifyClientOptional}
 				/>
 			),
 		}),
@@ -125,6 +133,9 @@ export default function Table({
 				if (accessLists.length === 1) {
 					return accessLists[0].name;
 				}
+				if (row.npmplusAccessListType !== "custom" && row.npmplusAuthRequest !== "none") {
+					return row.npmplusAuthRequest;
+				}
 				return triggerLabel;
 			},
 			{
@@ -132,9 +143,9 @@ export default function Table({
 				header: intl.formatMessage({ id: "column.access" }),
 				cell: (info) => (
 					<AccessListFormatter
-						locations={info.row.original.locations}
 						access={info.row.original.accessLists}
-						type={info.row.original.npmplusAccessListType}
+						authRequest={info.row.original.npmplusAuthRequest}
+						locations={info.row.original.locations}
 					/>
 				),
 			},

@@ -149,6 +149,7 @@ export default function Table({
 					certificate={info.row.original.certificate}
 					certificateId={info.row.original.certificateId}
 					mtlsCertificate={info.row.original.mtlsCertificate}
+					mtlsVerifyClientOptional={info.row.original.npmplusMtlsVerifyClientOptional}
 				/>
 			),
 		}),
