@@ -8,7 +8,7 @@ export const providerTranslations = {
 	mtls: "mtls-certificate",
 };
 
-const MtlsLabel = ({ mtlsCertificate }) =>
+const MtlsLabel = ({ mtlsCertificate, mtlsVerifyClientOptional }) =>
 	mtlsCertificate && (
 		<div
 			className={cn(
@@ -16,16 +16,16 @@ const MtlsLabel = ({ mtlsCertificate }) =>
 				Date.parse(mtlsCertificate.expiresOn) < Date.now() ? "text-danger" : "text-secondary",
 			)}
 		>
-			mTLS: {mtlsCertificate.niceName}
+			{mtlsVerifyClientOptional ? <T id="mtls-optional" /> : "mTLS"}: {mtlsCertificate.niceName}
 		</div>
 	);
 
-export function CertificateFormatter({ certificate, certificateId, mtlsCertificate }) {
+export function CertificateFormatter({ certificate, certificateId, mtlsCertificate, mtlsVerifyClientOptional }) {
 	if (certificateId === 0) {
 		return (
 			<>
 				<T id="certificate.dummy.title" />
-				<MtlsLabel mtlsCertificate={mtlsCertificate} />
+				<MtlsLabel mtlsCertificate={mtlsCertificate} mtlsVerifyClientOptional={mtlsVerifyClientOptional} />
 			</>
 		);
 	}
@@ -85,7 +85,7 @@ export function CertificateFormatter({ certificate, certificateId, mtlsCertifica
 				{certificate.provider !== "letsencrypt" && certificate.niceName && (
 					<div className="text-secondary small">{certificate.niceName}</div>
 				)}
-				<MtlsLabel mtlsCertificate={mtlsCertificate} />
+				<MtlsLabel mtlsCertificate={mtlsCertificate} mtlsVerifyClientOptional={mtlsVerifyClientOptional} />
 			</button>
 		</Popover>
 	);
