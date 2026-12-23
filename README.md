@@ -95,7 +95,6 @@ listen_addr: 0.0.0.0:7422
 appsec_configs:
   - crowdsecurity/appsec-default
 #  - crowdsecurity/crs # only if you installed crowdsecurity/appsec-crs
-#  - crowdsecurity/appsec-bot-* # only if you set up bot detection, see below
 name: appsec
 source: appsec
 labels:
@@ -113,12 +112,6 @@ labels:
 13. Note that when crowdsec appsec is enabled for a host/location, request bodies will always be buffered, so setting `proxy_request_buffering` to off will not work there, response buffering is not affected
 14. Note that appsec blocks requests with a body bigger than 10 MiB by default, so you may want to enable "Disable CrowdSec AppSec" for hosts/locations which receive bigger uploads (like Nextcloud)
 15. Note that rate limiting (`limit_req_zone`/`limit_req`) is not detected
-
-## Bot detection (optional)
-Bot detection challenges every request without a valid cookie, so clients which can not solve it, like apps, get blocked. Full documentation: https://doc.crowdsec.net/docs/next/appsec/bot_detection/enable, the short version:
-1. Add `crowdsecurity/appsec-bot-challenge`, `crowdsecurity/appsec-bot-challenge-strict` or `crowdsecurity/appsec-bot-challenge-permissive` to the `COLLECTIONS` env, depending on your wanted threshold
-2. Uncomment `crowdsecurity/appsec-bot-*` in the acquisition file from step 3, the wildcard only matches appsec-configs you actually installed
-3. Restart crowdsec
 
 ## Use of php-fpm
 To set it per location: press the gear button, set the scheme to `path`, put in the path and paste the following in the new text field at the bottom, you need to adjust the last line:
@@ -148,6 +141,7 @@ location ~* [^/]\.php(?:$|/) {
 - Enable compression by upstream: this will allow the backend to compress files, I recommend you to keep this disabled unless your backend provides precompressed assets, there may be cases where this is needed since otherwise the upstream missbehaves for some reason (like collabora in nextcloud all-in-one)
 - Enable fancyindex: this will enabled fancyindex, which shows a index of all files in the folder if there is no index file, only enable this if you know what you are doing and you need the index
 - Websockets: this button was removed, websockets are now always enabled
+- Force HTTPS: this does not apply to `/.well-known/acme-challenge/`
 - Reuse Key: this will make the new cert always keep its key unless you force renew it, I recommend you to keep this disabled (not to keep the key), a reason to keep the key would be TLSA/pubkey pinning
 - TLS to upstream (for Streams): This can be used if your stream target already uses tls but you want to override it with a NPMplus cert, do not enable if you don't set a new cert, since this will downgrade the connecting to be unencrypted
 - X-Frame-Options: will control the X-Frame-Options header, none will remove the header, SAMEORIGIN/DENY will set it to these values and upstream will keep what upstream sends
