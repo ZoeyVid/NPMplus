@@ -203,6 +203,27 @@ const internalNginx = {
 	 * @returns {Promise}
 	 */
 	generateConfig: async (host_type, host_row) => {
+		if (host_type === "stream") {
+			const reservedPorts = [];
+			if (host_row.tcp_forwarding) {
+				reservedPorts.push(process.env.HTTPS_PORT, process.env.NPM_PORT);
+				if (process.env.DISABLE_HTTP === "false") reservedPorts.push(process.env.HTTP_PORT);
+			}
+			if (host_row.udp_forwarding && process.env.DISABLE_H3_QUIC === "false") {
+				reservedPorts.push(process.env.HTTPS_PORT);
+			}
+			const [first, last = first] = host_row.incoming_port.split("-").map(Number);
+			for (const port of reservedPorts) {
+				if (port >= first && port <= last) {
+					throw new errs.ValidationError(`Port ${port} is already used by NPMplus itself`);
+				}
+			}
+		} else if (process.env.DISABLE_HTTP === "true" && host_row.certificate_id === null) {
+			throw new errs.ValidationError(
+				"This host needs a TLS certificate, since HTTP is disabled (DISABLE_HTTP env)",
+			);
+		}
+
 		// Prevent modifying the original object:
 		const host = structuredClone(host_row);
 		const raws = [];
@@ -284,8 +305,10 @@ const internalNginx = {
 					}
 				}
 				if (location.enabled === false) continue;
-				if (location.path === "/.well-known/acme-challenge/" && ["", "^~"].includes(location.location_type)) {
+				if (location.path === "/.well-known/acme-challenge/" && location.location_type === "^~") {
 					host.custom_acme_challenge_location = true;
+				} else {
+					location.ssl_forced = host.ssl_forced;
 				}
 				const provider =
 					location.npmplus_auth_request === "authentik-send-basic-auth"

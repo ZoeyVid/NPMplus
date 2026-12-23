@@ -156,12 +156,19 @@
 			"readOnly": true,
 			"example": ""
 		},
-		"npmplus_directory": {
-			"description": "Directory to group this host in the UI",
+		"npmplus_group": {
+			"description": "Group of this entry in the UI",
 			"type": "string",
 			"maxLength": 255,
 			"default": "",
 			"example": "Production"
+		},
+		"npmplus_notes": {
+			"description": "Notes about this entry",
+			"type": "string",
+			"maxLength": 10000,
+			"default": "",
+			"example": "Runs on the NAS"
 		},
 		"npmplus_mtls_certificate_id": {
 			"description": "mTLS Certificate ID",

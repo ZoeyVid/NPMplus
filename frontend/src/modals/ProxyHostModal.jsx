@@ -8,18 +8,19 @@ import {
 	Button,
 	CodeBlock,
 	createUiLocation,
-	DirectoryField,
 	DomainNamesField,
+	GroupField,
 	Loading,
 	LocationsFields,
 	Modal,
 	NginxConfigField,
+	NotesField,
 	SSLCertificateField,
 	SSLOptionsFields,
 	showModal,
 	UpstreamHostInput,
 } from "src/components";
-import { useDirectorySuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
+import { useGroupSuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateNumber, validateUpstreamUrl } from "src/modules/Validations";
@@ -35,7 +36,7 @@ const requestBufferingTitle = ({ npmplusDisableCrowdsecAppsec, forwardScheme }) 
 const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useProxyHost(id);
 	const { data: allProxyHosts } = useProxyHosts();
-	const suggestions = useDirectorySuggestions(allProxyHosts);
+	const suggestions = useGroupSuggestions(allProxyHosts);
 	const { mutateAsync: setProxyHost } = useSetProxyHost();
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("proxyHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
@@ -70,7 +71,8 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 			// Advanced tab
 			advancedConfig: stripAdminConfig ? "" : data?.advancedConfig,
 			npmplusLocationConfig: stripAdminConfig ? "" : data?.npmplusLocationConfig,
-			npmplusDirectory: data?.npmplusDirectory,
+			npmplusGroup: data?.npmplusGroup,
+			npmplusNotes: data?.npmplusNotes,
 			npmplusMtlsCertificateId: data?.npmplusMtlsCertificateId,
 			npmplusMtlsVerifyClientOptional: data?.npmplusMtlsVerifyClientOptional,
 			npmplusMtlsBypassAuthRequest: data?.npmplusMtlsBypassAuthRequest,
@@ -166,6 +168,12 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 											<li className="nav-item">
 												<a href="#tab-ssl" className="nav-link" data-bs-toggle="tab">
 													<T id="column.ssl" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 											<li className="nav-item ms-auto">
@@ -743,13 +751,16 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 
 												<SSLOptionsFields color="bg-lime" forProxyHost />
 											</fieldset>
+											<fieldset className="tab-pane" id="tab-notes" disabled={!canManage}>
+												<NotesField />
+											</fieldset>
 											<fieldset className="tab-pane" id="tab-advanced" disabled={!canManage}>
 												<NginxConfigField />
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="proxy-host.directory"
-															datalistId="directory-suggestions-proxy"
+														<GroupField
+															labelId="proxy-host.group"
+															datalistId="group-suggestions-proxy"
 															suggestions={suggestions}
 														/>
 													</div>

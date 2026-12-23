@@ -17,6 +17,7 @@ import {
 	EmptyData,
 	GravatarFormatter,
 	HasPermission,
+	IdFormatter,
 	StatusFormatter,
 	ValueWithDateFormatter,
 } from "src/components";
@@ -56,6 +57,7 @@ export default function Table({
 	const columns = [
 		columnHelper.accessor((row) => row.owner?.name, {
 			id: "owner",
+			header: intl.formatMessage({ id: "column.owner" }),
 			cell: (info) => {
 				const value = info.row.original.owner;
 				return (
@@ -77,11 +79,11 @@ export default function Table({
 				return <ValueWithDateFormatter value={value.incomingPort} createdOn={value.createdOn} />;
 			},
 		}),
-		columnHelper.accessor((row) => row.npmplusDescription, {
-			id: "npmplusDescription",
-			header: intl.formatMessage({ id: "column.description" }),
+		columnHelper.accessor((row) => row.npmplusName, {
+			id: "npmplusName",
+			header: intl.formatMessage({ id: "column.name" }),
 			cell: (info) => {
-				const value = info.row.original.npmplusDescription;
+				const value = info.row.original.npmplusName;
 				return value || <span className="text-secondary">—</span>;
 			},
 		}),
@@ -147,6 +149,7 @@ export default function Table({
 					certificate={info.row.original.certificate}
 					certificateId={info.row.original.certificateId}
 					mtlsCertificate={info.row.original.mtlsCertificate}
+					mtlsVerifyClientOptional={info.row.original.npmplusMtlsVerifyClientOptional}
 				/>
 			),
 		}),
@@ -174,7 +177,7 @@ export default function Table({
 		columnHelper.accessor((row) => row.id, {
 			id: "id",
 			header: "ID",
-			cell: (info) => info.getValue(),
+			cell: (info) => <IdFormatter id={info.getValue()} notes={info.row.original.npmplusNotes} />,
 			meta: {
 				className: "text-end w-1",
 			},

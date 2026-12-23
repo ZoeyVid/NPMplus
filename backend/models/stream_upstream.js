@@ -18,6 +18,7 @@ class StreamUpstream extends Model {
 		this.modified_on = now();
 
 		this.nginx_err ??= "";
+		this.npmplus_notes ??= "";
 	}
 
 	$beforeUpdate() {

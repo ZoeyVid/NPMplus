@@ -16,12 +16,13 @@ const fetchStream = (id) => {
 			npmplusProxyProtocolForwarding: 0,
 			npmplusProxyTls: false,
 			npmplusAdvancedConfig: "",
-			npmplusDirectory: "",
+			npmplusGroup: "",
+			npmplusNotes: "",
 			npmplusMtlsCertificateId: null,
 			npmplusMtlsVerifyClientOptional: false,
 			enabled: true,
 			certificateId: null,
-			npmplusDescription: "",
+			npmplusName: "",
 		});
 	}
 	return getStream(id);

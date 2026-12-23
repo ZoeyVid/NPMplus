@@ -60,8 +60,11 @@
 						"advanced_config": {
 							"$ref": "../../../components/redirection-host-object.json#/properties/advanced_config"
 						},
-						"npmplus_directory": {
-							"$ref": "../../../components/redirection-host-object.json#/properties/npmplus_directory"
+						"npmplus_group": {
+							"$ref": "../../../components/redirection-host-object.json#/properties/npmplus_group"
+						},
+						"npmplus_notes": {
+							"$ref": "../../../components/redirection-host-object.json#/properties/npmplus_notes"
 						},
 						"npmplus_mtls_certificate_id": {
 							"$ref": "../../../components/redirection-host-object.json#/properties/npmplus_mtls_certificate_id"
@@ -123,7 +126,8 @@
 								"advanced_config": "",
 								"npmplus_nginx_online": false,
 								"npmplus_nginx_err": "",
-								"npmplus_directory": "",
+								"npmplus_group": "",
+								"npmplus_notes": "",
 								"npmplus_mtls_certificate_id": null,
 								"npmplus_mtls_verify_client_optional": false,
 								"npmplus_http3_support": false,

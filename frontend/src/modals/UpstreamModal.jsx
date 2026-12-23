@@ -2,8 +2,8 @@ import { IconArrowDown, IconArrowUp, IconX } from "@tabler/icons-react";
 import cn from "clsx";
 import { ErrorMessage, Field, FieldArray, Form, Formik } from "formik";
 import { useState } from "react";
-import { Alert, Button, CodeBlock, DirectoryField, Loading, Modal, showModal } from "src/components";
-import { useDirectorySuggestions, useSetUpstream, useUpstream, useUpstreams, useUser } from "src/hooks";
+import { Alert, Button, CodeBlock, GroupField, Loading, Modal, NotesField, showModal } from "src/components";
+import { useGroupSuggestions, useSetUpstream, useUpstream, useUpstreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
@@ -28,7 +28,7 @@ const showUpstreamModal = (type, id, isClone) => {
 const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useUpstream(type, id);
 	const { data: allUpstreams } = useUpstreams(type);
-	const suggestions = useDirectorySuggestions(allUpstreams);
+	const suggestions = useGroupSuggestions(allUpstreams);
 	const { mutateAsync: setUpstream } = useSetUpstream(type);
 	const { data: currentUser } = useUser("me");
 	const object = `${type}-upstream`;
@@ -106,7 +106,8 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 							stickySecure: data?.stickySecure,
 							stickySamesite: data?.stickySamesite,
 						}),
-						npmplusDirectory: data?.npmplusDirectory,
+						npmplusGroup: data?.npmplusGroup,
+						npmplusNotes: data?.npmplusNotes,
 						servers: data?.servers.length
 							? data.servers
 									.filter(
@@ -147,6 +148,12 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 											<li className="nav-item">
 												<a href="#tab-servers" className="nav-link" data-bs-toggle="tab">
 													<T id="upstream.servers" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 										</ul>
@@ -566,9 +573,9 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 
 												<div className="row mt-3">
 													<div className="col-md-12 mb-3">
-														<DirectoryField
-															labelId="upstream.directory"
-															datalistId={`directory-suggestions-${type}-upstream`}
+														<GroupField
+															labelId="upstream.group"
+															datalistId={`group-suggestions-${type}-upstream`}
 															suggestions={suggestions}
 														/>
 													</div>
@@ -845,6 +852,9 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 														</>
 													)}
 												</FieldArray>
+											</div>
+											<div className="tab-pane" id="tab-notes">
+												<NotesField />
 											</div>
 										</fieldset>
 									</div>
