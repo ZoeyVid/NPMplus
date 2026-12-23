@@ -4,6 +4,10 @@ All notable changes to the NPMplus Security Fork are documented here. The fork u
 
 ## Unreleased
 
+## v2.17.1-mangyan1.rc.2 - 2026-12-22
+
+Second release candidate of the 2.17.1 line: the CrowdSec 1.8.3 and Anubis 1.29.1 rebuilds, the upstream geoblocking sync and the dashboard quality fixes.
+
 - Rebuilt the patched CrowdSec security image for upstream v1.8.3 and added an automated upstream version check: the pin moves to the v1.8.3 release commit with its base-image digest, the builder stage moves to golang 1.27.5-alpine3.24 (the upstream go directive is a floor; 1.27.5 carries the patched stdlib for the CVE-2026-97044..97054 series), and the grpc and kin-openapi floors follow the new graph at v1.85.0 and v0.153.0 while every CVE floor is retained. The PostgreSQL driver patch is retired because v1.8.3 ships the maintained pgx/v5 driver natively, so the end-of-life pgproto3/v2 protocol no longer enters the build; the malformed-field parser regression and the real-PostgreSQL concurrency test are unchanged. A daily workflow now resolves the latest stable CrowdSec release, fails closed on pre-release tags and non-forward candidates, and opens a pull request carrying the mechanical pin bump with a human-reviewed completion checklist.
 
 - Moved the lua-cs-bouncer pin to main 26314ef (upstream WAF header handling and the AppSec failure-action fix from PR 159) and dropped the carried deny-branch patch the pin now subsumes: the instrumentation script's drift guard failed the build loudly when the pinned deny branch changed, which is the behavior it exists for; the telemetry observation insertion is unchanged and its anchor was re-verified against the new pin.
@@ -15,6 +19,8 @@ All notable changes to the NPMplus Security Fork are documented here. The fork u
 - Rebuilt the Caddy image dependency floors after the Container Security scan flagged the Go 1.26.11 standard library (CVE-2026-97044-47-48-49-53), x/net v0.62.0 (CVE-2026-97044/97047), x/crypto v0.58.0 (GO-2026-5932) and stale Alpine packages in the November 28 image. The builder moves to golang 1.26.12-alpine3.24 and the x/net replacement moves to v0.64.0, which lifts x/crypto and x/text via MVS; the final stage's existing apk upgrade refreshes busybox and OpenSSL on rebuild. Caddy stays at v2.11.9.
 
 - Bumped frontend vite to 8.3.7 and dompurify to 3.5.1 plus backend minimatch and semver, closing eight open Dependabot advisories; the two frontend minimatch advisories remain open pending a pinned-override decision.
+
+- Reconciled upstream through December 22: adopted geoblocking (country-based access-list filtering) into the fork access-list flow - backend GEOIP gate, geo fields, migration and nginx template, frontend access-list fields and locales - with the README detail moved to docs/geoblocking.md and docs/privacy-policy-hints.md. Every documented fork boundary survives the merge: ES512 JWT plus DB-backed session and MFA revocation, pinned-pip Certbot DNS-01, CrowdSec/Anubis telemetry and Anubis reporting, ACL ownership scoping, the Node 24 runtime and the 7-day dependency quarantine; upstream dependency bumps are deliberately not adopted to avoid re-opening supply-chain review.
 
 ## v2.17.1-mangyan1.rc.1 - 2026-11-28
 
