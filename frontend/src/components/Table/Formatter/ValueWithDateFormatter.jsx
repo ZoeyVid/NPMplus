@@ -1,13 +1,13 @@
 import { formatDateTime, T } from "src/locale";
 
-export function ValueWithDateFormatter({ value, createdOn, disabled }) {
+export function ValueWithDateFormatter({ value, createdOn }) {
 	return (
 		<div className="flex-fill">
 			<div className="font-weight-medium">
-				<div className={`font-weight-medium ${disabled ? "text-red" : ""}`}>{value}</div>
+				<div className="font-weight-medium">{value}</div>
 			</div>
-			<div className={`text-secondary mt-1 ${disabled ? "text-red" : ""}`}>
-				<T id={disabled ? "disabled" : "created-on"} data={{ date: formatDateTime(createdOn) }} />
+			<div className="text-secondary mt-1">
+				<T id="created-on" data={{ date: formatDateTime(createdOn) }} />
 			</div>
 		</div>
 	);

@@ -77,13 +77,7 @@ export default function Table({
 			cell: (info) => {
 				const value = info.row.original;
 				// Hack to reuse domains formatter
-				return (
-					<ValueWithDateFormatter
-						value={value.name}
-						createdOn={value.createdOn}
-						disabled={value.isDisabled}
-					/>
-				);
+				return <ValueWithDateFormatter value={value.name} createdOn={value.createdOn} />;
 			},
 		}),
 		columnHelper.accessor((row) => row.email, {
@@ -104,7 +98,7 @@ export default function Table({
 		columnHelper.accessor((row) => row.isDisabled, {
 			id: "isDisabled",
 			header: intl.formatMessage({ id: "column.status" }),
-			cell: (info) => <TrueFalseFormatter value={!info.getValue()} />,
+			cell: (info) => <TrueFalseFormatter value={!info.getValue()} falseColor="orange" />,
 		}),
 		columnHelper.accessor((row) => row.id, {
 			id: "id",

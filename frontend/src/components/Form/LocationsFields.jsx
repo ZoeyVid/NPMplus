@@ -779,7 +779,11 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 																			handleAuthRequestChange(e, field, idx)
 																		}
 																	>
-																		<option value="global">global</option>
+																		<option value="global">
+																			{intl.formatMessage({
+																				id: "access-list.global",
+																			})}
+																		</option>
 																		<option value="none">none</option>
 																		<option value="anubis">anubis</option>
 																		<option value="tinyauth">tinyauth</option>
