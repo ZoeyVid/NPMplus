@@ -52,7 +52,7 @@ export function SiteHeader() {
 									className="avatar avatar-square avatar-sm"
 									title={currentUser?.name}
 									style={{
-										backgroundImage: `url(${currentUser?.avatar || "/images/default-avatar.jpg"})`,
+										backgroundImage: `url(${currentUser?.avatar || "/images/default-avatar.svg"})`,
 									}}
 								/>
 
