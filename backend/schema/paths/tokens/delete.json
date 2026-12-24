@@ -2,10 +2,13 @@
 	"operationId": "deleteToken",
 	"summary": "Clear the token cookie",
 	"tags": [
-		"tokens",
-		"public"
+		"tokens"
 	],
-	"security": [],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
 	"responses": {
 		"200": {
 			"description": "200 response",
