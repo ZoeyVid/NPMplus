@@ -217,6 +217,8 @@
 	"location": "路徑",
 	"location.advanced-config": "含有自訂 Nginx 設定",
 	"location.filter": "依路徑或目的地篩選",
+	"locations.count": "{count} 個路徑",
+	"locations.differ": "{count} 個路徑不同",
 	"login.title": "登入您的帳號",
 	"login.totp-code": "驗證碼",
 	"login.totp-code-placeholder": "輸入驗證碼",

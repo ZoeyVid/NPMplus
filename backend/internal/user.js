@@ -34,7 +34,7 @@ const rmAvatars = (dir, name) =>
 // the create, update, and login-backfill paths so all keep the same contract.
 // The fetch is bounded in time and body size.
 const fetchGravatar = async (id, email, name) => {
-	if (process.env.DISABLE_GRAVATAR === "true") return "/images/default-avatar.jpg";
+	if (process.env.DISABLE_GRAVATAR === "true") return "/images/default-avatar.svg";
 	try {
 		const hash = crypto.createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
 		const response = await fetchWithTimeout(
@@ -65,7 +65,7 @@ const fetchGravatar = async (id, email, name) => {
 		return `/images/gravatar/${id}.${ext}`;
 	} catch (err) {
 		logger.error(`Error downloading gravatar: ${err.message}`);
-		return "/images/default-avatar.jpg";
+		return "/images/default-avatar.svg";
 	}
 };
 
@@ -84,7 +84,7 @@ const backfillGravatarAvatar = async (email) => {
 		.first();
 	if (!user || user.avatar) return;
 	const avatar = await fetchGravatar(user.id, user.email, user.name);
-	if (avatar === "/images/default-avatar.jpg") return;
+	if (avatar === "/images/default-avatar.svg") return;
 	await userModel.query().patchAndFetchById(user.id, { avatar });
 };
 
@@ -156,7 +156,7 @@ const internalUser = {
 		try {
 			const avatar = await internalUser.fetchGravatar(user.id, user.email, user.name);
 			await userModel.query().findById(user.id).patch({ avatar });
-			user.avatar = avatar || "/images/default-avatar.jpg";
+			user.avatar = avatar || "/images/default-avatar.svg";
 		} catch (error) {
 			logger.error(`Error saving account avatar: ${error.message}`);
 		}
@@ -291,7 +291,7 @@ const internalUser = {
 		// rows seeded without a downloaded avatar serve the default image
 		// instead of a broken empty src
 		if (row.avatar === "") {
-			row.avatar = "/images/default-avatar.jpg";
+			row.avatar = "/images/default-avatar.svg";
 		}
 
 		if (row.id === access.token.getUserId(0)) {

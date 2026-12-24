@@ -217,6 +217,8 @@
 	"location": "路径",
 	"location.advanced-config": "包含自定义 Nginx 配置",
 	"location.filter": "按路径或目标筛选",
+	"locations.count": "{count} 个路径",
+	"locations.differ": "{count} 个路径不同",
 	"login.title": "登录您的账户",
 	"login.totp-code": "验证码",
 	"login.totp-code-placeholder": "输入验证码",

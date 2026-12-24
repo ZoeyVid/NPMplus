@@ -674,6 +674,8 @@
 	"location": "Location",
 	"location.advanced-config": "Has custom Nginx configuration",
 	"location.filter": "Filter by path or destination",
+	"locations.count": "{count} {count, plural, one {Location} other {Locations}}",
+	"locations.differ": "{count} {count, plural, one {Location differs} other {Locations differ}}",
 	"login.title": "Login to your account",
 	"login.totp-code": "Verification Code",
 	"login.totp-code-placeholder": "Enter code",

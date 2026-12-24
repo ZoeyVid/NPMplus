@@ -15,7 +15,7 @@ const user = await User.query().insertAndFetch({
 	email: "limits@example.com",
 	name: "Limits fixture",
 	nickname: "fixture",
-	avatar: "/images/default-avatar.jpg",
+	avatar: "/images/default-avatar.svg",
 	npmplus_is_admin: 1,
 });
 await UserPermission.query().insert({
