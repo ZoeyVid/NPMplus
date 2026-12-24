@@ -29,13 +29,11 @@ const fetchRedirectionHost = (id) => {
 	return getRedirectionHost(id);
 };
 
-const useRedirectionHost = (id) => {
-	return useQuery({
+const useRedirectionHost = (id) =>
+	useQuery({
 		queryKey: ["redirection-host", id],
 		queryFn: () => fetchRedirectionHost(id),
-		staleTime: 60 * 1000, // 1 minute
 	});
-};
 
 const useSetRedirectionHost = () =>
 	useMutation({

@@ -7,7 +7,6 @@ const useAccessLists = (expand) =>
 	useQuery({
 		queryKey: ["access-lists", { expand }],
 		queryFn: () => fetchAccessLists(expand),
-		staleTime: 60 * 1000,
 	});
 
 export { useAccessLists };
