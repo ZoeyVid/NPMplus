@@ -11,6 +11,7 @@ import re
 import sqlite3
 import socket
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -136,6 +137,48 @@ docker() {
         locked = self.shell('exec 7>/run/lock/anubis-honeypot-ban.lock\nflock -n 7\n' + HONEYPOT)
         self.assertEqual(locked.returncode, 0, locked.stderr)
         self.assertEqual(int(cursor.read_text()), 0)
+
+    def test_acquisition_guarded_merge_converges_and_refuses_custom(self):
+        # The guarded merge converges an installer-managed AppSec list onto the
+        # canonical set (crowdsecurity/appsec-default + npmplus/crs-observe) and
+        # still refuses operator-custom layouts for manual review instead of
+        # rewriting them.
+        merge = re.search(
+            r"""python3 - "\$acquisition" <<'PYTHON'\n(.*?)\nPYTHON""",
+            INSTALLER,
+            re.S,
+        ).group(1)
+
+        def run_merge(text):
+            acquisition = self.root / "acquisition.yaml"
+            acquisition.write_text(text)
+            return subprocess.run(
+                [sys.executable, "-c", merge, str(acquisition)],
+                capture_output=True,
+                text=True,
+            )
+
+        result = run_merge(
+            "---\nlisten_addr: 0.0.0.0:7422\nappsec_configs:\n"
+            "  - crowdsecurity/appsec-default\nname: appsec\nsource: appsec\n"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        merged = (self.root / "acquisition.yaml").read_text()
+        for collection in (
+            "crowdsecurity/appsec-default",
+            "npmplus/crs-observe",
+        ):
+            self.assertIn("  - " + collection, merged)
+
+        result = run_merge("appsec_configs:\n  - some/custom-collection\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("custom AppSec configuration", result.stderr)
+
+    def test_appsec_drop_unreadable_body_fails_closed(self):
+        # The fresh-install bouncer conf must drop unreadable bodies (fail closed),
+        # matching rootfs/etc/crowdsec.conf.example, not pass them through.
+        self.assertIn("APPSEC_DROP_UNREADABLE_BODY=true", INSTALLER)
+        self.assertNotIn("APPSEC_DROP_UNREADABLE_BODY=false", INSTALLER)
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="npmplus-recovery-")

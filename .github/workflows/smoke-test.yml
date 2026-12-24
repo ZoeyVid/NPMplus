@@ -84,7 +84,6 @@ jobs:
               '' # initial admin email
               '' # initial admin password
               '' # crowdsec
-              '' # appsec
               '' # firewall bouncer
               '' # strict boot protection
               '' # anubis
@@ -102,7 +101,6 @@ jobs:
               admin@example.com
               "$TEST_ADMIN_PASSWORD"
               y # crowdsec
-              y # appsec
               n # firewall bouncer
               y # anubis
               n # challenge all
@@ -751,7 +749,6 @@ jobs:
             '' # setup wizard
             '' # setup wizard password
             '' # crowdsec
-            '' # appsec
             n  # firewall bouncer (already covered by the first installation)
             '' # anubis
             '' # challenge all (safe default off)
