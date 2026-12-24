@@ -25,13 +25,11 @@ const fetchDeadHost = (id) => {
 	return getDeadHost(id);
 };
 
-const useDeadHost = (id) => {
-	return useQuery({
+const useDeadHost = (id) =>
+	useQuery({
 		queryKey: ["dead-host", id],
 		queryFn: () => fetchDeadHost(id),
-		staleTime: 60 * 1000, // 1 minute
 	});
-};
 
 const useSetDeadHost = () =>
 	useMutation({

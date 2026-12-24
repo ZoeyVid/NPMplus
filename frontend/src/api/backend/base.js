@@ -3,7 +3,12 @@ import { intl } from "src/locale";
 import { camelizeKeys, decamelizeKeys } from "./caseConvert";
 
 export const queryClient = new QueryClient({
-	defaultOptions: { queries: { retry: (failureCount, error) => !error.payload?.error && failureCount < 3 } },
+	defaultOptions: {
+		queries: {
+			refetchOnWindowFocus: (query) => query.isStaleByTime(60 * 60 * 1000),
+			retry: (failureCount, error) => !error.payload?.error && failureCount < 3,
+		},
+	},
 });
 
 function buildUrl({ url, params = {} }) {
