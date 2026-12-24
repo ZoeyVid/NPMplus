@@ -25,6 +25,7 @@ import AttackHistory from "./AttackHistory";
 import AttackMix from "./AttackMix";
 import styles from "./Dashboard.module.css";
 import EnforcementTelemetry from "./EnforcementTelemetry";
+import HostControls from "./HostControls";
 import KpiDetailsModal from "./KpiDetailsModal";
 import { OverviewSkeleton, TableSkeleton } from "./LoadingSkeleton";
 import Metric from "./Metric";
@@ -155,6 +156,7 @@ const CrowdsecDashboard = () => {
 		{ id: "activity", label: "crowdsec.tabs.activity" },
 		{ id: "bans", label: "crowdsec.tabs.bans" },
 		{ id: "waf", label: "crowdsec.tabs.waf" },
+		{ id: "hosts", label: "crowdsec.tabs.hosts" },
 		{ id: "system", label: "crowdsec.tabs.system" },
 	];
 	const serviceStatus =
@@ -597,6 +599,7 @@ const CrowdsecDashboard = () => {
 							<WafMonitoring metrics={metrics} />
 						</>
 					)}
+					{tab === "hosts" && <HostControls />}
 					{tab === "system" && (
 						<>
 							<EnforcementTelemetry windowHours={windowHours} mode="enforcement" />
