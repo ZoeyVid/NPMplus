@@ -145,6 +145,12 @@ services:
 #      - "/opt/crowdsec/conf:/etc/crowdsec"
 #      - "/opt/crowdsec/data:/var/lib/crowdsec/data"
 #      - "/opt/npmplus/nginx/logs:/opt/npmplus/nginx/logs:ro"
+#    healthcheck:
+#      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/7422"]
+#      interval: 30s
+#      timeout: 5s
+#      retries: 3
+#      start_period: 90s
 
 # See ADVANCED.md on how to configure your proxy hosts to use anubis and what needs to be changed in the botPolicy to make it work
 #  anubis:
