@@ -42,13 +42,11 @@ const fetchProxyHost = (id) => {
 	return getProxyHost(id);
 };
 
-const useProxyHost = (id) => {
-	return useQuery({
+const useProxyHost = (id) =>
+	useQuery({
 		queryKey: ["proxy-host", id],
 		queryFn: () => fetchProxyHost(id),
-		staleTime: 60 * 1000, // 1 minute
 	});
-};
 
 const useSetProxyHost = () =>
 	useMutation({

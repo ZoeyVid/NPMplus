@@ -23,13 +23,11 @@ const fetchAccessList = (id) => {
 	return getAccessList(id, ["items", "clients"]);
 };
 
-const useAccessList = (id) => {
-	return useQuery({
+const useAccessList = (id) =>
+	useQuery({
 		queryKey: ["access-list", id],
 		queryFn: () => fetchAccessList(id),
-		staleTime: 60 * 1000, // 1 minute
 	});
-};
 
 const useSetAccessList = () =>
 	useMutation({

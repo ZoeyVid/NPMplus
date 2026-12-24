@@ -7,7 +7,6 @@ const useUsers = (expand) =>
 	useQuery({
 		queryKey: ["users", { expand }],
 		queryFn: () => fetchUsers(expand),
-		staleTime: 60 * 1000,
 	});
 
 export { useUsers };

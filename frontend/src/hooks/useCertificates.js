@@ -7,7 +7,6 @@ const useCertificates = (expand) =>
 	useQuery({
 		queryKey: ["certificates", { expand }],
 		queryFn: () => fetchCertificates(expand),
-		staleTime: 60 * 1000,
 	});
 
 export { useCertificates };

@@ -7,7 +7,6 @@ const useUpstreams = (type, expand) =>
 	useQuery({
 		queryKey: [`${type}-upstreams`, { expand }],
 		queryFn: () => fetchUpstreams(type, expand),
-		staleTime: 60 * 1000,
 	});
 
 export { useUpstreams };

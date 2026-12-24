@@ -17,13 +17,11 @@ const fetchUser = (id) => {
 	return getUser(id, ["permissions"]);
 };
 
-const useUser = (id) => {
-	return useQuery({
+const useUser = (id) =>
+	useQuery({
 		queryKey: ["user", id],
 		queryFn: () => fetchUser(id),
-		staleTime: 60 * 1000, // 1 minute
 	});
-};
 
 const useSetUser = () =>
 	useMutation({

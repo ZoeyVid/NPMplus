@@ -7,7 +7,6 @@ const useProxyHosts = (expand) =>
 	useQuery({
 		queryKey: ["proxy-hosts", { expand }],
 		queryFn: () => fetchProxyHosts(expand),
-		staleTime: 60 * 1000,
 	});
 
 export { useProxyHosts };

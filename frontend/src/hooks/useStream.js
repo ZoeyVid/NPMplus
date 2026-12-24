@@ -28,13 +28,11 @@ const fetchStream = (id) => {
 	return getStream(id);
 };
 
-const useStream = (id) => {
-	return useQuery({
+const useStream = (id) =>
+	useQuery({
 		queryKey: ["stream", id],
 		queryFn: () => fetchStream(id),
-		staleTime: 60 * 1000, // 1 minute
 	});
-};
 
 const useSetStream = () =>
 	useMutation({
