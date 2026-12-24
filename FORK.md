@@ -840,3 +840,59 @@ fails closed on pre-release tags and non-forward candidates, and opens a pull
 request carrying the mechanical pin bump. Dependency-floor re-evaluation,
 builder jumps and documentation updates stay human-reviewed before merge; the
 generated pull request never merges itself.
+
+## AppSec boundary reversal (2026-12-24)
+
+The frontend engine's WAF boundary is reversed. CrowdSec AppSec was previously
+OFF by default (opt-in via the setup prompt); it is now ON by default, rigid,
+with zero operator edits. The canonical acquisition set stays
+crowdsecurity/appsec-default and npmplus/crs-observe, written identically by
+the fresh-install writer and every guarded-merge branch. The change is append-with-guards, not replace:
+appsec-default stays, and any
+operator-customized acquisition list is still rejected for manual review, never
+overwritten. APPSEC_DROP_UNREADABLE_BODY now ships true (fail-closed on
+malformed request bodies), matching rootfs/etc/crowdsec.conf.example. The
+behavioral contract cases live in tests/installer-recovery.py.
+
+Owner decisions, round 1 (2026-12-24):
+1. Rigid-by-default direction.
+2. MFA stays optional - not mandatory.
+3. Focus = frontend engine; app-layer auth out of scope.
+4. WAF is in (the owner serves websites and wants WAF coverage).
+5. Anubis removed only after everything is wired and working in production.
+6. No honeypot; its loss (including the ban bridge) is accepted.
+7. Both install paths; zero-downtime in-place upgrade is primary.
+8. Many-vs-one: upstream-maintained mechanisms preferred.
+
+Owner decisions, round 2 (2026-12-24):
+9. Per-host challenge on upgrade: detect active hosts, apply automatically,
+   skip API-only hosts, per-host on/off toggle like the proxy-host toggles.
+10. Production = LAN-local, old version (pre-red-CI-fix), not yet upgraded.
+11. Challenge-on-admin resolved L3: challenge ON for admin HTML, /api exempt,
+    documented caveats plus owner escape hatches.
+12. Gate criteria resolved: six binary items, 14-day window, LAN-proof
+    good-bot rig.
+
+Owner decisions, round 3 (2026-12-24):
+13. Bot-challenge deferred to Phase 2. crowdsecurity/appsec-bot-challenge is a
+    hub collection (bundles appsec-configs + scenarios + parsers), not an
+    appsec-config; listing it under appsec_configs is a CrowdSec fatal ("no
+    appsec-config found") unless `cscli collections install` provides it first,
+    and the Phase 1 installer does not. Anubis keeps providing bot checking
+    (proof-of-work) meanwhile. Phase 2 proves the collection-install mechanism
+    on the eval VM before this becomes a default.
+
+Anubis retirement gate (decisions 5 and 12): Anubis is removed only once all
+systems are wired and working in production, then removed and deployed. The
+gate is six binary items, each with a named evidence artifact; anything
+ambiguous leaves the gate open. (1) Upgrade stability: healthchecks green every
+day of the window, zero crash loops, every proxied site confirmed working.
+(2) Zero unexplained false judgements: every decision, alert and challenge
+rejection triaged; the unexplained count must be 0. (3) Owner access clean:
+zero repeat-challenge loops on the owner's browsers and admin tooling. (4)
+Canary clean: zero bouncer connection-refused events. (5) Good-bot passage:
+the Phase 2 LAN rig proofs with the cscli appsec-configs match-bot output
+archived. (6) WAF review: CRS stayed out-of-band during the window; its alerts
+reviewed; any promotion is deliberate. The window is 14 days. All six pass with
+evidence and the gate closes only on an explicit owner GO. Losses stated
+explicitly: honeypot, the 7-day auto-ban and the ban bridge (accepted).

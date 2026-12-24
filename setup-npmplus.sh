@@ -4495,7 +4495,7 @@ USE_APPSEC="n"
 USE_FWBOUNCER="n"
 USE_STRICT_BOOT="n"
 if [[ "$USE_CROWDSEC" == "y" ]]; then
-	confirm "Enable crowdsec appsec (recommended WAF protection; disable per host if incompatible)?" "y" && USE_APPSEC="y"
+	USE_APPSEC="y" # rigid default (2026-12-24); escape hatches: per-host toggle + IP exclusion
 	confirm "Enable the crowdsec firewall bouncer (kernel-level IP bans)?" "y" && USE_FWBOUNCER="y"
 	if [[ "$USE_FWBOUNCER" == "y" ]]; then
 		confirm "Keep public ports closed during boot until CrowdSec is enforcing bans?" "y" && USE_STRICT_BOOT="y"
@@ -4936,11 +4936,11 @@ APPSEC_CONNECT_TIMEOUT=
 APPSEC_SEND_TIMEOUT=
 APPSEC_PROCESS_TIMEOUT=
 ALWAYS_SEND_TO_APPSEC=false
-APPSEC_DROP_UNREADABLE_BODY=false
+APPSEC_DROP_UNREADABLE_BODY=true
 SSL_VERIFY=true
 EOF
-			# The recommended prompt default enables AppSec. Keep the URL empty only
-			# when the operator explicitly declines it for this installation.
+			# AppSec is a rigid default (2026-12-24): the URL is wired whenever
+			# CrowdSec is on. Per-host compatibility exceptions live in the dashboard.
 			[[ "$USE_APPSEC" == "y" ]] && sed -i "s|^APPSEC_URL=.*|APPSEC_URL=http://$CROWDSEC_SERVICE_HOST:7422|" "$CONF"
 		else
 			# existing conf: just flip ENABLED and rotate the key
