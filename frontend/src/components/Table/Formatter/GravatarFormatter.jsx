@@ -5,7 +5,7 @@ export function GravatarFormatter({ url, name }) {
 				title={name}
 				className="avatar avatar-square avatar-2 me-2"
 				style={{
-					backgroundImage: `url(${url || "/images/default-avatar.jpg"})`,
+					backgroundImage: `url(${url || "/images/default-avatar.svg"})`,
 				}}
 			/>
 		</div>
