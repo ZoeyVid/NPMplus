@@ -2136,6 +2136,35 @@ wait_for_npmplus_healthy() {
 	return 1
 }
 
+run_host_detection_pass() {
+	# Upgrade-time per-host detection pass: classify active proxy hosts from the
+	# recent access log and exempt only clearly-API-only hosts from the AppSec
+	# challenge (report is advisory). It must not run inside the restart warm-up
+	# window, so the gate requires healthy + API 200 on three CONSECUTIVE
+	# polls, never on a single lucky 200. Advisory by design: a failure here
+	# never fails an otherwise healthy update.
+	local stable=0 health="" code="" _
+	local report=/var/log/npmplus-upgrade-report.txt
+	for _ in $(seq 1 60); do
+		health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' npmplus 2>/dev/null || true)
+		code=$(docker exec npmplus curl -fkSs -o /dev/null -w '%{http_code}' --connect-timeout 5 --max-time 10 https://127.0.0.1:81/api 2>/dev/null || echo 000)
+		if [[ "$health" == "healthy" && "$code" == "200" ]]; then
+			stable=$((stable + 1))
+		else
+			stable=0
+		fi
+		[[ $stable -ge 3 ]] && break
+		sleep 5
+	done
+	if [[ $stable -lt 3 ]]; then
+		say "WARNING: host detection pass skipped - the app did not hold healthy+200 across three consecutive polls (warm-up window); re-run later: docker exec npmplus node /usr/local/bin/npmplus-host-detection.mjs --apply"
+		return 0
+	fi
+	docker exec npmplus node /usr/local/bin/npmplus-host-detection.mjs --apply 2>&1 | tee "$report" \
+		|| say "WARNING: host detection pass reported a failure (update itself unaffected; see $report)"
+	say "host detection report: $report"
+}
+
 recreate_npmplus_without_bootstrap_secret() {
 	if grep -Fq "$ADMIN_SECRET_FILE" "$COMPOSE_FILE"; then
 		echo "refusing to recreate npmplus while compose still references the bootstrap secret" >&2
@@ -4478,6 +4507,7 @@ if [[ "${1:-}" == "--update" ]]; then
 		systemctl restart npmplus-public.service
 		systemctl is-active --quiet npmplus-public.service
 	fi
+	run_host_detection_pass
 	say "update done - check: docker compose -f $COMPOSE_FILE ps"
 	exit 0
 fi
