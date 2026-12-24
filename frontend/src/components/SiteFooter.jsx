@@ -1,15 +1,13 @@
+import { versionGithubRef } from "src/fork/version-link";
 import { useCheckVersion } from "src/hooks";
 import { T } from "src/locale";
-
-const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/iu;
 
 export function SiteFooter() {
 	const { data: versionData } = useCheckVersion();
 
 	const version = versionData?.current || "";
-	const githubTag = version.split("-").slice(0, 4).join("-");
+	const { type: githubLinkType, ref: githubTag } = versionGithubRef(version);
 	const githubRepository = "mangyan1/NPMplus";
-	const githubLinkType = COMMIT_PATTERN.test(githubTag) ? "commit" : "releases/tag";
 
 	return (
 		<footer className="footer d-print-none py-3">
