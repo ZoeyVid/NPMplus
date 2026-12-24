@@ -7,7 +7,6 @@ const useRedirectionHosts = (expand) =>
 	useQuery({
 		queryKey: ["redirection-hosts", { expand }],
 		queryFn: () => fetchRedirectionHosts(expand),
-		staleTime: 60 * 1000,
 	});
 
 export { useRedirectionHosts };

@@ -31,13 +31,11 @@ const fetchUpstream = (type, id) => {
 	return getUpstream(type, id);
 };
 
-const useUpstream = (type, id) => {
-	return useQuery({
+const useUpstream = (type, id) =>
+	useQuery({
 		queryKey: [`${type}-upstream`, id],
 		queryFn: () => fetchUpstream(type, id),
-		staleTime: 60 * 1000, // 1 minute
 	});
-};
 
 const useSetUpstream = (type) =>
 	useMutation({
