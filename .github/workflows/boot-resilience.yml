@@ -10,6 +10,7 @@ on:
       - "Dockerfile"
       - "setup-npmplus.sh"
       - "tests/forbidden-protection.py"
+      - "tests/appsec-challenge-csp.py"
       - ".github/workflows/boot-resilience.yml"
   workflow_dispatch:
 
@@ -31,6 +32,8 @@ jobs:
         env:
           NPMPLUS_TEST_IMAGE: npmplus:ci
         run: python3 tests/forbidden-protection.py
+      - name: verify the AppSec challenge keeps its own CSP
+        run: docker run --rm --network none --entrypoint python3 -v "$PWD":/repo:ro npmplus:ci /repo/tests/appsec-challenge-csp.py
       - name: start the stack
         run: |
           mkdir -p /tmp/npmplus-ci-data

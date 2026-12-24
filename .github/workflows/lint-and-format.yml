@@ -45,6 +45,8 @@ jobs:
         run: python3 tests/dependency-updates.py
       - name: crowdsec version check contracts
         run: python3 tests/crowdsec-version-check.py
+      - name: appsec challenge CSP contracts
+        run: python3 tests/appsec-challenge-csp.py
       - name: frontend
         run: |
           cd frontend
