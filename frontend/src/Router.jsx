@@ -12,36 +12,28 @@ import {
 } from "src/components";
 import { useAuthState } from "src/context";
 import { useHealth } from "src/hooks";
-import { intl } from "src/locale";
+import Access from "src/pages/Access";
+import AuditLog from "src/pages/AuditLog";
+import Certificates from "src/pages/Certificates";
+import Dashboard from "src/pages/Dashboard";
+import Login from "src/pages/Login";
+import DeadHosts from "src/pages/Nginx/DeadHosts";
+import ProxyHosts from "src/pages/Nginx/ProxyHosts";
+import RedirectionHosts from "src/pages/Nginx/RedirectionHosts";
+import Streams from "src/pages/Nginx/Streams";
+import Upstreams from "src/pages/Nginx/Upstreams";
+import Settings from "src/pages/Settings";
+import Setup from "src/pages/Setup";
+import Users from "src/pages/Users";
 
-const Setup = lazy(() => import("src/pages/Setup"));
-const Login = lazy(() => import("src/pages/Login"));
-const Dashboard = lazy(() => import("src/pages/Dashboard"));
-const ProxyHosts = lazy(() => import("src/pages/Nginx/ProxyHosts"));
-const RedirectionHosts = lazy(() => import("src/pages/Nginx/RedirectionHosts"));
-const DeadHosts = lazy(() => import("src/pages/Nginx/DeadHosts"));
-const Streams = lazy(() => import("src/pages/Nginx/Streams"));
-const Upstreams = lazy(() => import("src/pages/Nginx/Upstreams"));
-const Access = lazy(() => import("src/pages/Access"));
-const Certificates = lazy(() => import("src/pages/Certificates"));
-const Settings = lazy(() => import("src/pages/Settings"));
-const Users = lazy(() => import("src/pages/Users"));
-const AuditLog = lazy(() => import("src/pages/AuditLog"));
 const Swagger = lazy(() => import("src/pages/Swagger"));
-
-const loadingPage = (
-	<>
-		<title>{`NPMplus – ${intl.formatMessage({ id: "loading" })}`}</title>
-		<LoadingPage />
-	</>
-);
 
 function Router() {
 	const health = useHealth();
 	const { authenticated } = useAuthState();
 
-	if (health.isPending) {
-		return loadingPage;
+	if (!health.isFetched) {
+		return <LoadingPage withTitle />;
 	}
 
 	if (health.isError || health.data?.status !== "OK") {
@@ -49,19 +41,11 @@ function Router() {
 	}
 
 	if (!health.data?.setup) {
-		return (
-			<Suspense fallback={loadingPage}>
-				<Setup />
-			</Suspense>
-		);
+		return <Setup />;
 	}
 
 	if (!authenticated) {
-		return (
-			<Suspense fallback={loadingPage}>
-				<Login />
-			</Suspense>
-		);
+		return <Login />;
 	}
 
 	return (

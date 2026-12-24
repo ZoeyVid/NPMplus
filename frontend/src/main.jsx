@@ -26,7 +26,7 @@ const root = ReactDOM.createRoot(document.querySelector("#root"), {
 		),
 });
 
-void queryClient.prefetchQuery({ queryKey: ["health"], queryFn: () => getHealth(), retry: 5 });
+void queryClient.prefetchQuery({ queryKey: ["health"], queryFn: () => getHealth() });
 
 root.render(
 	<React.StrictMode>
