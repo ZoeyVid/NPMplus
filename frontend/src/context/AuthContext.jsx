@@ -1,14 +1,31 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useEffect, useEffectEvent, useState } from "react";
+import { createContext, use, useContext, useEffect, useEffectEvent, useState } from "react";
 import { deleteToken, getToken, refreshToken, revokeSessions, verifyTotp } from "src/api/backend";
 import { getCookie } from "src/modules/Cookies";
 
 const AuthContext = createContext(null);
 
+const oidcTotpRequired = getCookie("__Host-npmplus_oidc_totp_required") === "true";
+if (oidcTotpRequired) window.cookieStore.delete("__Host-npmplus_oidc_totp_required");
+
+const restoreSession = async () => {
+	if (Date.parse(localStorage.getItem("auth")) - 20 * 60 * 1000 > Date.now()) return true;
+	if (oidcTotpRequired) return false;
+	try {
+		const response = await refreshToken(false);
+		localStorage.setItem("auth", response.expires);
+		return true;
+	} catch {
+		return Date.parse(localStorage.getItem("auth")) > Date.now();
+	}
+};
+
+const initialAuthenticated = restoreSession();
+
 function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 	const queryClient = useQueryClient();
-	const [authenticated, setAuthenticated] = useState(Date.parse(localStorage.getItem("auth")) - 60000 > Date.now());
-	const [totpChallenge, setTotpChallenge] = useState(() => getCookie("__Host-npmplus_oidc_totp_required") === "true");
+	const [authenticated, setAuthenticated] = useState(use(initialAuthenticated));
+	const [totpChallenge, setTotpChallenge] = useState(oidcTotpRequired);
 
 	const handleTokenUpdate = (response) => {
 		localStorage.setItem("auth", response.expires);
@@ -46,24 +63,14 @@ function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 		queryClient.getMutationCache().clear();
 	};
 
-	const refresh = async (reload = true) => {
+	const refresh = async () => {
 		try {
-			const response = await refreshToken(reload);
+			const response = await refreshToken(true);
 			handleTokenUpdate(response);
 		} catch {
 			// do nothing
 		}
 	};
-
-	useEffect(() => {
-		if (!authenticated) {
-			if (totpChallenge) {
-				window.cookieStore.delete("__Host-npmplus_oidc_totp_required");
-				return;
-			}
-			void refresh(false);
-		}
-	});
 
 	const onRefreshInterval = useEffectEvent(() => {
 		if (authenticated) void refresh();

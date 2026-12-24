@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "src/App.jsx";
+import { getHealth } from "src/api/backend";
+import { queryClient } from "src/api/backend/base";
 import { Page } from "src/components";
 import { intl } from "src/locale";
 
@@ -23,6 +25,8 @@ const root = ReactDOM.createRoot(document.querySelector("#root"), {
 			</Page>,
 		),
 });
+
+void queryClient.prefetchQuery({ queryKey: ["health"], queryFn: () => getHealth(), retry: 5 });
 
 root.render(
 	<React.StrictMode>
