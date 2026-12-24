@@ -51,7 +51,10 @@ export default function Setup() {
 			<title>{`NPMplus – ${intl.formatMessage({ id: "setup" })}`}</title>
 			<div className="container container-tight py-4">
 				<div className="d-flex justify-content-between align-items-center mb-4 ps-4 pe-3">
-					<img width={200} src="/images/logo-text-horizontal-grey.png" alt="NPMplus" />
+					<div className="d-flex align-items-center gap-1 me-2 fs-1 fw-bold">
+						<img src="/icon.svg" width={64} height={64} className="min-w-0" alt="" />
+						NPMplus
+					</div>
 					<div className="d-flex align-items-center">
 						<ThemeSwitcher />
 						<LocalePicker />
