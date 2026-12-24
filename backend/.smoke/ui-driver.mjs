@@ -591,7 +591,7 @@ await gotoDashboard(`${baseUrl}/crowdsec`);
 
 await page.getByRole("heading", { name: "Security overview" }).waitFor({ timeout: 15000 });
 check("security dashboard has one sticky toolbar", (await page.locator(".sticky-top").count()) === 1);
-check("dashboard exposes six focused tabs", (await page.getByRole("tab").count()) === 6);
+check("dashboard exposes seven focused tabs", (await page.getByRole("tab").count()) === 7);
 check(
 	"overview is the default working view",
 	(await page.getByRole("tab", { name: "Overview", exact: true }).getAttribute("aria-selected")) === "true",
@@ -1170,8 +1170,8 @@ const narrowTabLayout = await page.getByRole("tab").evaluateAll((tabs) => {
 	};
 });
 check(
-	"all six tabs form three unclipped rows on mobile",
-	narrowTabLayout.rows === 3 && narrowTabLayout.allVisible,
+	"all seven tabs form four unclipped rows on mobile",
+	narrowTabLayout.rows === 4 && narrowTabLayout.allVisible,
 	JSON.stringify(narrowTabLayout),
 );
 await page.getByRole("tab", { name: "WAF" }).click();
