@@ -8,7 +8,6 @@ const useAuditLogs = (expand, page, pageSize, query) =>
 		queryKey: ["audit-logs", { expand, page, pageSize, query }],
 		queryFn: () => fetchAuditLogs(expand, page, pageSize, query),
 		placeholderData: keepPreviousData,
-		staleTime: 10 * 1000,
 	});
 
 export { useAuditLogs };

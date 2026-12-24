@@ -3,15 +3,12 @@ import { getHealth } from "src/api/backend";
 
 const fetchHealth = () => getHealth();
 
-const useHealth = () => {
-	return useQuery({
+const useHealth = () =>
+	useQuery({
 		queryKey: ["health"],
 		queryFn: fetchHealth,
-		refetchOnWindowFocus: false,
 		retry: 5,
-		refetchInterval: 15 * 1000, // 15 seconds
-		staleTime: 14 * 1000, // 14 seconds
+		refetchInterval: 15 * 1000,
 	});
-};
 
 export { useHealth };
