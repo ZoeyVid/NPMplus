@@ -7,7 +7,6 @@ const useDeadHosts = (expand) =>
 	useQuery({
 		queryKey: ["dead-hosts", { expand }],
 		queryFn: () => fetchDeadHosts(expand),
-		staleTime: 60 * 1000,
 	});
 
 export { useDeadHosts };
