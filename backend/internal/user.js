@@ -92,7 +92,7 @@ const internalUser = {
 
 	fetchGravatar: async (id, email, name) => {
 		for (const e of avatarExts) await rm(`/data/npmplus/gravatar/${id}.${e}`, { force: true });
-		if (process.env.DISABLE_GRAVATAR === "true") return "/images/default-avatar.jpg";
+		if (process.env.DISABLE_GRAVATAR === "true") return "/images/default-avatar.svg";
 		try {
 			const response = await fetch(
 				`https://www.gravatar.com/avatar/${crypto.hash("sha256", email)}?s=64&default=initials&name=${encodeURIComponent(
@@ -120,7 +120,7 @@ const internalUser = {
 			return `/images/gravatar/${id}.${ext}?v=${Date.now()}`;
 		} catch (err) {
 			logger.error(`Error downloading gravatar: ${err.message}`);
-			return "/images/default-avatar.jpg";
+			return "/images/default-avatar.svg";
 		}
 	},
 
