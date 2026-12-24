@@ -1013,7 +1013,7 @@ it("a failed gravatar download falls back to the default avatar", async (t) => {
 		},
 	});
 	assert.equal(res.status, 201, res.text);
-	assert.equal(res.body.avatar, "/images/default-avatar.jpg");
+	assert.equal(res.body.avatar, "/images/default-avatar.svg");
 });
 
 it("a custom local avatar survives a user update", async (_t) => {

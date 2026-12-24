@@ -81,7 +81,7 @@ it("avatar failure after account creation still returns a complete usable accoun
 		npmplus_is_admin: 0,
 		auth: { type: "password", secret: "Avatar-Fixture-Password-1" },
 	});
-	assert.equal(created.avatar, "/images/default-avatar.jpg");
+	assert.equal(created.avatar, "/images/default-avatar.svg");
 	assert.ok(await db()("auth").where({ user_id: created.id, type: "password" }).first());
 	assert.equal((await db()("user_permission").where({ user_id: created.id }).first()).visibility, "user");
 	assert.ok(

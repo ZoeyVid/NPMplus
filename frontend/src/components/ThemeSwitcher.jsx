@@ -1,17 +1,16 @@
 import { IconMoon, IconSun } from "@tabler/icons-react";
-import cn from "clsx";
 import { useThemeState } from "src/context";
 import { intl } from "src/locale";
 
-function ThemeSwitcher({ className }) {
+function ThemeSwitcher() {
 	const { theme, setTheme } = useThemeState();
 	const dark = theme === "dark";
 
 	return (
-		<div className={cn("d-print-none", "d-inline-block", className)}>
+		<div className="d-print-none d-inline-block">
 			<button
 				type="button"
-				className="btn btn-sm btn-ghost"
+				className="btn btn-sm btn-ghost px-2"
 				title={intl.formatMessage({ id: dark ? "user.switch-light" : "user.switch-dark" })}
 				aria-label={intl.formatMessage({ id: dark ? "user.switch-light" : "user.switch-dark" })}
 				onClick={() => setTheme(dark ? "light" : "dark")}

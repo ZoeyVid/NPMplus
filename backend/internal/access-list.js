@@ -59,6 +59,8 @@ const internalAccessList = {
 			npmplus_geo_mode: data.npmplus_geo_mode,
 			npmplus_geo_countries: data.npmplus_geo_countries,
 			npmplus_geo_status: data.npmplus_geo_status,
+			npmplus_group: data.npmplus_group,
+			npmplus_notes: data.npmplus_notes,
 			owner_user_id: access.token.getUserId(1),
 		});
 
@@ -163,6 +165,8 @@ const internalAccessList = {
 			if (typeof data.npmplus_geo_countries !== "undefined")
 				patch.npmplus_geo_countries = data.npmplus_geo_countries;
 			if (typeof data.npmplus_geo_status !== "undefined") patch.npmplus_geo_status = data.npmplus_geo_status;
+			if (typeof data.npmplus_group !== "undefined") patch.npmplus_group = data.npmplus_group;
+			if (typeof data.npmplus_notes !== "undefined") patch.npmplus_notes = data.npmplus_notes;
 			const newItems = [];
 			for (const item of data.items || []) {
 				if (item.password)

@@ -868,7 +868,7 @@ if [ "$GOA" = "true" ] && [ "$LOGROTATE" = "false" ]; then
 fi
 
 
-export TV="25"
+export TV="26"
 NPMPLUS_ENV_HASH=$(node /app/lib/environment-hash.js) || {
     echo "Could not fingerprint the template environment; refusing startup."
     sleep inf

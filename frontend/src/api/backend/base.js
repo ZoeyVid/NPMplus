@@ -4,7 +4,12 @@ import AuthStore from "src/modules/AuthStore";
 import { camelizeKeys, decamelizeKeys } from "./caseConvert";
 import { deleteToken } from "./deleteToken";
 export const queryClient = new QueryClient({
-	defaultOptions: { queries: { retry: (failureCount, error) => !error.payload?.error && failureCount < 3 } },
+	defaultOptions: {
+		queries: {
+			refetchOnWindowFocus: (query) => query.isStaleByTime(60 * 60 * 1000),
+			retry: (failureCount, error) => !error.payload?.error && failureCount < 3,
+		},
+	},
 });
 const contentTypeHeader = "Content-Type";
 // call sites pass either an AbortController or a bare AbortSignal

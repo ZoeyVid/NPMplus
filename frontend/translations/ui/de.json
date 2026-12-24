@@ -217,6 +217,8 @@
 	"location": "Pfad",
 	"location.advanced-config": "Hat eine eigene Nginx-Konfiguration",
 	"location.filter": "Nach Pfad oder Ziel filtern",
+	"locations.count": "{count} {count, plural, one {Pfad} other {Pfade}}",
+	"locations.differ": "{count} {count, plural, one {Pfad weicht ab} other {Pfade weichen ab}}",
 	"login.title": "Anmelden",
 	"login.totp-code": "Verifizierungscode",
 	"login.totp-code-placeholder": "Code eingeben",

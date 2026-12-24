@@ -121,6 +121,8 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 						npmplusGeoMode: data?.npmplusGeoMode,
 						npmplusGeoCountries: data?.npmplusGeoCountries,
 						npmplusGeoStatus: data?.npmplusGeoStatus,
+						npmplusGroup: data?.npmplusGroup,
+						npmplusNotes: data?.npmplusNotes,
 						items: toItemRows(data?.items),
 						clients: toClientRows(data?.clients),
 					}}
@@ -155,6 +157,12 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 											<li className="nav-item">
 												<a href="#tab-countries" className="nav-link" data-bs-toggle="tab">
 													<T id="column.countries" />
+												</a>
+											</li>
+											<li className="nav-item">
+												<a href="#tab-notes" className="nav-link" data-bs-toggle="tab">
+													<T id="notes" />
+													{values?.npmplusNotes?.trim() ? "*" : ""}
 												</a>
 											</li>
 										</ul>
@@ -252,6 +260,9 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 											</div>
 											<div className="tab-pane" id="tab-countries">
 												<AccessGeoFields disabled={!canManage} />
+											</div>
+											<div className="tab-pane" id="tab-notes">
+												<NotesField />
 											</div>
 										</fieldset>
 									</div>

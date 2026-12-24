@@ -219,7 +219,7 @@ export function SiteMenu() {
 			<div className="collapse navbar-collapse" id="navbar-menu">
 				<div className="navbar">
 					<div className="container-xl">
-						<div className="row flex-column flex-md-row flex-fill align-items-center">
+						<div className="row g-0 flex-column flex-md-row flex-fill align-items-center">
 							<div className="col">
 								<ul className="navbar-nav">
 									{menuGroups

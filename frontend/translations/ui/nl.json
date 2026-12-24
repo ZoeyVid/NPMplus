@@ -217,6 +217,8 @@
 	"location": "Locatie",
 	"location.advanced-config": "Heeft aangepaste Nginx-configuratie",
 	"location.filter": "Filteren op pad of bestemming",
+	"locations.count": "{count} {count, plural, one {Locatie} other {Locaties}}",
+	"locations.differ": "{count} {count, plural, one {Locatie wijkt af} other {Locaties wijken af}}",
 	"login.title": "Log in op je account",
 	"login.totp-code": "Verificatiecode",
 	"login.totp-code-placeholder": "Code invoeren",

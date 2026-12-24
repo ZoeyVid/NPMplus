@@ -67,14 +67,14 @@ export default {
 
 		if (!user) {
 			await hash(data.secret);
-			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH);
+			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH, ERROR_MESSAGE_INVALID_AUTH_I18N);
 		}
 
 		const auth = await authModel.getPasswordAuth(user.id);
 
 		if (!auth) {
 			await hash(data.secret);
-			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH);
+			throw new errs.PermissionError(ERROR_MESSAGE_INVALID_AUTH, ERROR_MESSAGE_INVALID_AUTH_I18N);
 		}
 
 		const valid = await auth.verifyPassword(data.secret);

@@ -39,10 +39,10 @@ export function SiteHeader() {
 				<div className="navbar-nav flex-row order-md-last">
 					<div className="d-none d-md-flex">
 						<div className="nav-item">
-							<LocalePicker />
+							<ThemeSwitcher />
 						</div>
 						<div className="nav-item">
-							<ThemeSwitcher />
+							<LocalePicker />
 						</div>
 					</div>
 					<div className="nav-item d-md-flex">
@@ -57,7 +57,7 @@ export function SiteHeader() {
 									className="avatar avatar-square avatar-sm"
 									title={currentUser?.name}
 									style={{
-										backgroundImage: `url(${currentUser?.avatar || "/images/default-avatar.jpg"})`,
+										backgroundImage: `url(${currentUser?.avatar || "/images/default-avatar.svg"})`,
 									}}
 								/>
 
@@ -82,8 +82,8 @@ export function SiteHeader() {
 											</div>
 										</div>
 										<div className="d-flex align-items-center">
-											<ThemeSwitcher className="me-n2" />
-											<LocalePicker menuAlign="end" />
+											<ThemeSwitcher />
+											<LocalePicker />
 										</div>
 									</div>
 									<div className="dropdown-divider" />
