@@ -74,10 +74,7 @@ const internalCertificate = {
 				logger.error(err);
 			}
 
-			const certificates = await certificateModel
-				.query()
-				.where("is_deleted", 0)
-				.andWhere("provider", "acme");
+			const certificates = await certificateModel.query().where("is_deleted", 0).andWhere("provider", "acme");
 
 			if (certificates && certificates.length > 0) {
 				const updatePromises = certificates.map(async (certificate) => {
