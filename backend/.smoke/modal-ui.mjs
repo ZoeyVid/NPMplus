@@ -128,7 +128,7 @@ try {
 		owner: { id: 1, name: "Fixture owner", avatar: "" },
 		created_on: "2026-09-01 00:00:00",
 		modified_on: "2026-09-01 00:00:00",
-		provider: "letsencrypt",
+		provider: "acme",
 		nice_name: "Renewal fixture",
 		domain_names: ["renewal.example.test"],
 		expires_on: "2027-01-01 00:00:00",
