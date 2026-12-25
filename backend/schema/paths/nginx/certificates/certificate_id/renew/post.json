@@ -36,7 +36,7 @@
 								"id": 4,
 								"created_on": "2024-10-09T05:31:58.000Z",
 								"owner_user_id": 1,
-								"provider": "letsencrypt",
+								"provider": "acme",
 								"nice_name": "My Test Cert",
 								"domain_names": [
 									"test.jc21.supernerd.pro"
