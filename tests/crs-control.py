@@ -191,6 +191,39 @@ class CrsControlTests(unittest.TestCase):
         self.assertEqual(control.enable(), {'accepted': False, 'reason': 'unsupported'})
         self.assertEqual(self.calls, [])
 
+    def test_bot_challenge_posture_is_managed_and_disable_keeps_it(self):
+        posture = ('appsec_configs:\n'
+                   '  - crowdsecurity/appsec-default\n'
+                   '  - crowdsecurity/appsec-bot-challenge-scoring\n'
+                   '  - crowdsecurity/appsec-bot-challenge-exclude-api\n'
+                   'source: appsec\n')
+        self.acquisition.write_text(posture)
+        control = self.module.Control()
+        self.assertTrue(control.status()['eligible'])
+        control.enable()
+        control.worker.join(10)
+        self.assertTrue(control.status()['enabled'])
+        control.last_attempt = 0
+        control.disable()
+        control.worker.join(10)
+        status = control.status()
+        self.assertEqual(status['state'], 'idle')
+        self.assertTrue(status['eligible'])
+        # the control only removes ITS OWN line: the hub posture survives verbatim
+        self.assertEqual(self.acquisition.read_text(), posture)
+
+    def test_foreign_npmplus_config_is_unmanaged_and_refused(self):
+        self.acquisition.write_text('appsec_configs:\n'
+                                    '  - crowdsecurity/appsec-default\n'
+                                    '  - npmplus/operator-posture\n'
+                                    'source: appsec\n')
+        control = self.module.Control()
+        self.assertFalse(control.status()['eligible'])
+        self.assertEqual(control.enable(), {'accepted': False, 'reason': 'unsupported'})
+        # never enabled, and unmanaged: disabling is refused, not a no-op
+        self.assertEqual(control.disable(), {'accepted': False, 'reason': 'unsupported'})
+        self.assertEqual(self.calls, [])
+
     def test_symlinked_operator_configuration_is_not_modified(self):
         target = self.root / 'operator.yaml'
         target.write_bytes(self.acquisition.read_bytes())

@@ -4,6 +4,16 @@ import { publicError } from "./crowdsec.js";
 const STATES = new Set(["idle", "running", "enabled", "failed", "rollback-failed"]);
 const REASONS = new Set(["busy", "unsupported", "cooldown"]);
 
+// One authoritative view of what the control is actually doing, derived from
+// the sanitized status fields: the UI must never render `state` (operation
+// bookkeeping) as if it were the running configuration. A host reply claiming
+// enabled while ineligible can never surface as "enabled".
+export const deriveEffective = (data) => {
+	if (data?.available !== true) return "unavailable";
+	if (data.eligible !== true) return "unmanaged";
+	return data.enabled === true ? "enabled" : "disabled";
+};
+
 // Only fixed verbs cross this boundary. The host never receives a command,
 // filename, URL, credentials, or user-controlled policy from the web app.
 export const createCrsControl = (socketPath = "/run/npmplus-crs-control/control.sock") => {
@@ -54,11 +64,18 @@ export const createCrsControl = (socketPath = "/run/npmplus-crs-control/control.
 				typeof data.enabled !== "boolean" ||
 				!STATES.has(data.state)
 			)
-				return { available: false, eligible: false, enabled: false, state: "unavailable" };
+				return {
+					available: false,
+					eligible: false,
+					enabled: false,
+					effective: "unavailable",
+					state: "unavailable",
+				};
 			return {
 				available: true,
 				eligible: data.eligible,
 				enabled: data.enabled,
+				effective: deriveEffective(data),
 				state: data.state,
 				retry_after: Number.isSafeInteger(data.retry_after) ? Math.min(300, Math.max(0, data.retry_after)) : 0,
 			};

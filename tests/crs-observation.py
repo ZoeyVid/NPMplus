@@ -67,6 +67,42 @@ COMPOSE_FILE="$DATA_DIR/compose.yaml"
         self.assertEqual(self.acquisition.read_text(), before)
         self.assertNotIn("NPMPLUS_CRS_MODE", self.bouncer.read_text())
 
+    BOT_CHALLENGE = (
+        "filenames:\n  - /logs/*.log\nlabels:\n  type: npmplus\n---\n"
+        "appsec_configs:\n"
+        "  - crowdsecurity/appsec-default\n"
+        "  - crowdsecurity/appsec-bot-challenge-scoring\n"
+        "  - crowdsecurity/appsec-bot-challenge-exclude-search-engines\n"
+        "  - crowdsecurity/appsec-bot-challenge-exclude-ai-crawlers\n"
+        "name: appsec\nsource: appsec\n"
+    )
+
+    def test_bot_challenge_posture_is_accepted_and_preserved(self):
+        self.acquisition.write_text(self.BOT_CHALLENGE)
+        for _ in range(2):
+            result = self.enable()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        lines = self.acquisition.read_text().splitlines()
+        self.assertEqual(lines.count("  - npmplus/crs-observe"), 1)
+        # the whole hub posture survives, with the observation line inserted
+        # directly after the baseline config it observes
+        self.assertEqual(lines[lines.index("  - crowdsecurity/appsec-default") + 1],
+                         "  - npmplus/crs-observe")
+        for posture in ("  - crowdsecurity/appsec-bot-challenge-scoring",
+                        "  - crowdsecurity/appsec-bot-challenge-exclude-search-engines",
+                        "  - crowdsecurity/appsec-bot-challenge-exclude-ai-crawlers"):
+            self.assertIn(posture, lines)
+        self.assertIn("  - crowdsecurity/appsec-default", lines)
+
+    def test_foreign_npmplus_config_is_rejected_without_rewriting_it(self):
+        self.acquisition.write_text(self.BOT_CHALLENGE.replace(
+            "name: appsec", "  - npmplus/operator-posture\nname: appsec"))
+        before = self.acquisition.read_text()
+        result = self.enable()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("custom AppSec configuration", result.stderr)
+        self.assertEqual(self.acquisition.read_text(), before)
+
     def test_failed_rule_download_never_advertises_observation(self):
         result = self.enable(fail=True)
         self.assertNotEqual(result.returncode, 0)

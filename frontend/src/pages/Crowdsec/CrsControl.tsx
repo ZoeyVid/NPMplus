@@ -41,7 +41,7 @@ const CrsControl = ({ configured }: { configured: boolean }) => {
 	const data = status.data;
 	const fresh = !status.isError && !status.isRefetchError;
 	const running = data?.state === "running";
-	const enabled = fresh && (data?.available ? data.enabled : configured);
+	const enabled = fresh && (data?.available ? data.effective === "enabled" : configured);
 	// Refresh the counters exactly when a running change finishes, not on mount.
 	const previous = useRef<string | undefined>(undefined);
 	useEffect(() => {
@@ -61,7 +61,7 @@ const CrsControl = ({ configured }: { configured: boolean }) => {
 	else if (status.isError) help = "crowdsec.crs.control-unavailable";
 	else if (data?.available === false) help = "crowdsec.crs.control-install";
 	else if (enabled) help = "crowdsec.crs.control-enabled";
-	else if (data && !data.eligible) help = "crowdsec.crs.control-unsupported";
+	else if (data && data.effective === "unmanaged") help = "crowdsec.crs.control-unsupported";
 	else if (data?.retryAfter) help = "crowdsec.crs.control-cooldown";
 	else if (data) help = "crowdsec.crs.control-ready";
 	return (
