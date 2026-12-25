@@ -102,7 +102,7 @@ export default function TableWrapper() {
 														showHTTPCertificateModal();
 													}}
 												>
-													<T id="lets-encrypt-via-http" />
+													<T id="acme-via-http" />
 												</button>
 												<button
 													type="button"
@@ -111,7 +111,7 @@ export default function TableWrapper() {
 														showDNSCertificateModal();
 													}}
 												>
-													<T id="lets-encrypt-via-dns" />
+													<T id="acme-via-dns" />
 												</button>
 												<div className="dropdown-divider" />
 												<button
