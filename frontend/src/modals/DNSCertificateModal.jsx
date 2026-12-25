@@ -35,7 +35,7 @@ const DNSCertificateModal = ({ remove, close, formRef }) => {
 				innerRef={formRef}
 				initialValues={{
 					domainNames: [],
-					provider: "letsencrypt",
+					provider: "acme",
 					npmplusReuseKey: false,
 				}}
 				onSubmit={onSubmit}
@@ -43,7 +43,7 @@ const DNSCertificateModal = ({ remove, close, formRef }) => {
 				{() => (
 					<Form>
 						<Modal.Header>
-							<T id="object.add" tData={{ object: "lets-encrypt-via-dns" }} />
+							<T id="object.add" tData={{ object: "acme-via-dns" }} />
 						</Modal.Header>
 						<div className="modal-body p-0">
 							{errorMsg && (
