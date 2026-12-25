@@ -15,7 +15,7 @@
 		"@tabler/core": "1.8.5",
 		"@tabler/icons-react": "3.62.0",
 		"@tanstack/react-query": "5.108.9",
-		"@tanstack/react-table": "9.3.7",
+		"@tanstack/react-table": "9.3.8",
 		"clsx": "2.1.1",
 		"formik": "2.4.9",
 		"qrcode.react": "4.2.0",
