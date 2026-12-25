@@ -41,7 +41,6 @@
 	"acme": "ACME",
 	"acme-via-dns": "ACME via DNS",
 	"acme-via-http": "ACME via HTTP",
-
 	"action.add": "Add",
 	"action.add-location": "Add Location",
 	"action.allow": "Allow",
@@ -629,7 +628,6 @@
 	"error-boundary.reload": "Reload the dashboard",
 	"error-boundary.subtitle": "A part of the dashboard failed to load, usually a stale cache after an update. Reloading fetches the current version.",
 	"error-boundary.title": "The dashboard could not load",
-
 	"error.access.at-least-one": "At least one user, one rule or geoblocking is required",
 	"error.access.duplicate-usernames": "Authorization Usernames must be unique",
 	"error.access.password-required": "Enter a password for each new or renamed authorization user",

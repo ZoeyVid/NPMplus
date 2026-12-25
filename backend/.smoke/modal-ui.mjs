@@ -111,7 +111,7 @@ try {
 		await invalid(`empty ${name} form`);
 	}
 	await page.goto(`${base}/nginx/certificates`, { waitUntil: "load" });
-	for (const name of [/Certbot.*HTTP/iu, /Certbot.*DNS/iu, /^Custom Certificate$/u, /^mTLS$/u]) {
+	for (const name of [/ACME.*HTTP/iu, /ACME.*DNS/iu, /^Custom Certificate$/u, /^mTLS$/u]) {
 		await page.getByRole("button", { name: "Add Certificate", exact: true }).click();
 		await page.getByRole("button", { name }).click();
 		await invalid(`empty certificate ${name}`);
