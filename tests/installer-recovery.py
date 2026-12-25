@@ -178,7 +178,23 @@ docker() {
         # The fresh-install bouncer conf must drop unreadable bodies (fail closed),
         # matching rootfs/etc/crowdsec.conf.example, not pass them through.
         self.assertIn("APPSEC_DROP_UNREADABLE_BODY=true", INSTALLER)
-        self.assertNotIn("APPSEC_DROP_UNREADABLE_BODY=false", INSTALLER)
+        self.assertNotIn("APPSEC_DROP_UNREADABLE_BODY=false", INSTALLER.replace(
+            "s|^APPSEC_DROP_UNREADABLE_BODY=false|APPSEC_DROP_UNREADABLE_BODY=true|", ""))
+
+    def test_appsec_drop_unreadable_body_converges_on_upgrade(self):
+        # rc.1 shipped APPSEC_DROP_UNREADABLE_BODY=false; the existing-conf update
+        # branch must converge it to true (rigid fail-closed default, 2026-12-24
+        # boundary reversal) and add the line when a pre-rc.1 conf predates it.
+        existing_branch = re.search(
+            r"# existing conf:.*?\n(\t\t.*)", INSTALLER, re.S,
+        )
+        self.assertIsNotNone(existing_branch, "existing-conf update branch not found")
+        branch = existing_branch.group(1)
+        self.assertIn(
+            "s|^APPSEC_DROP_UNREADABLE_BODY=false|APPSEC_DROP_UNREADABLE_BODY=true|",
+            branch, "update path must converge legacy body-drop default",
+        )
+        self.assertIn("APPSEC_DROP_UNREADABLE_BODY=true", branch)
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="npmplus-recovery-")
