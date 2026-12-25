@@ -615,13 +615,17 @@ RULES
 
         database = self.root / "database.sqlite"
         connection = sqlite3.connect(database)
+        # Schema mirrors the shipped proxy_host table (2026-12): domain_names is a
+        # JSON-array TEXT column, hosts are soft-deleted via is_deleted.
         connection.executescript(
-            "CREATE TABLE proxy_host (id INTEGER PRIMARY KEY, domain TEXT NOT NULL,"
+            "CREATE TABLE proxy_host (id INTEGER PRIMARY KEY, domain_names TEXT NOT NULL,"
             " forward_host TEXT, enabled INTEGER NOT NULL DEFAULT 1,"
+            " is_deleted INTEGER NOT NULL DEFAULT 0,"
             " npmplus_disable_crowdsec_appsec INTEGER NOT NULL DEFAULT 0);"
-            "INSERT INTO proxy_host (id, domain, enabled) VALUES"
-            " (1, 'app.example.com', 1), (2, 'api.example.com', 1),"
-            " (3, 'mixed.example.com', 1), (4, 'idle.example.com', 1);"
+            "INSERT INTO proxy_host (id, domain_names, enabled, is_deleted) VALUES"
+            " (1, '[\"app.example.com\"]', 1, 0), (2, '[\"api.example.com\"]', 1, 0),"
+            " (3, '[\"mixed.example.com\", \"www.mixed.example.com\"]', 1, 0),"
+            " (4, '[\"idle.example.com\"]', 1, 0), (5, '[\"gone.example.com\"]', 1, 1);"
         )
         connection.commit()
         connection.close()
@@ -635,7 +639,9 @@ RULES
             handle.write(alog("api.example.com", "python-requests/2.32", "application/json", "GET /v1/items HTTP/1.1"))
             handle.write(alog("api.example.com", browser_ua, "text/html", "GET / HTTP/1.1", when=stamp(30)))
             handle.write(alog("mixed.example.com", browser_ua, "text/html"))
+            handle.write(alog("www.mixed.example.com", browser_ua, "text/html"))
             handle.write(alog("mixed.example.com", "curl/8.4.0", "application/json", "GET /api/health HTTP/1.1"))
+            handle.write(alog("gone.example.com", browser_ua, "text/html"))
 
         def run_pass(*extra):
             return subprocess.run(
@@ -650,29 +656,30 @@ RULES
             fields = line.split("\t")
             if len(fields) >= 4:
                 rows[fields[0]] = fields
+        multi = "mixed.example.com,www.mixed.example.com"
         self.assertEqual(
-            [rows[host][1] for host in ("app.example.com", "api.example.com", "mixed.example.com", "idle.example.com")],
+            [rows[host][1] for host in ("app.example.com", "api.example.com", multi, "idle.example.com")],
             ["browser", "api-only", "mixed", "browser"],
             report.stdout,
         )
-        self.assertEqual(rows["api.example.com"][2], "exempt-challenge")
-        self.assertIn("--host-id", rows["api.example.com"][3])
+        self.assertEqual(rows[api := "api.example.com"][2], "exempt-challenge")
+        self.assertIn("--host-id", rows[api][3])
         self.assertIn("inactive", rows["idle.example.com"][2])
+        self.assertNotIn("gone.example.com", rows, "soft-deleted hosts must not be reported or flagged")
+        self.assertNotIn("gone.example.com", report.stdout)
 
         connection = sqlite3.connect(database)
-        flags = dict(connection.execute("SELECT domain, npmplus_disable_crowdsec_appsec FROM proxy_host"))
+        flags = dict(connection.execute("SELECT id, npmplus_disable_crowdsec_appsec FROM proxy_host"))
         connection.close()
-        self.assertEqual(flags, {
-            "app.example.com": 0, "api.example.com": 1,
-            "mixed.example.com": 0, "idle.example.com": 0,
-        })
+        self.assertEqual(flags, {1: 0, 2: 1, 3: 0, 4: 0, 5: 0})
 
         legacy = self.root / "legacy.sqlite"
         connection = sqlite3.connect(legacy)
         connection.executescript(
-            "CREATE TABLE proxy_host (id INTEGER PRIMARY KEY, domain TEXT NOT NULL,"
-            " forward_host TEXT, enabled INTEGER NOT NULL DEFAULT 1);"
-            "INSERT INTO proxy_host (id, domain, enabled) VALUES (1, 'api.example.com', 1);")
+            "CREATE TABLE proxy_host (id INTEGER PRIMARY KEY, domain_names TEXT NOT NULL,"
+            " forward_host TEXT, enabled INTEGER NOT NULL DEFAULT 1,"
+            " is_deleted INTEGER NOT NULL DEFAULT 0);"
+            "INSERT INTO proxy_host (id, domain_names, enabled, is_deleted) VALUES (1, '[\"api.example.com\"]', 1, 0);")
         connection.commit()
         connection.close()
         degraded = subprocess.run(
