@@ -33,12 +33,17 @@ const internalNginx = {
 		if (!host.enabled) return status;
 
 		await internalProxyHostAccessList.build(host_type, host);
-		await internalNginx.deleteConfig(host_type, host);
+
+		// Render first: a failed render must leave the previous valid config on
+		// disk untouched, so a rejected edit cannot take the host offline.
+		let configWritten = false;
 
 		try {
-			await internalNginx.generateConfig(host_type, host);
+			configWritten = await internalNginx.generateConfig(host_type, host);
 			await (skipReload ? utils.execFile("nginx", ["-tq"]) : internalNginx.reload());
 			status = { npmplus_nginx_online: true, npmplus_nginx_err: "" };
+
+			await rm(`${internalNginx.getConfigName(host_type, host.id)}.err`, { force: true });
 
 			await model.query(trx).where("id", host.id).patch(status);
 		} catch (err) {
@@ -50,7 +55,8 @@ const internalNginx = {
 
 			await model.query().where("id", host.id).patch(status);
 
-			await internalNginx.renameConfigAsError(host_type, host);
+			// only a written config can be bad; a rejected render left the old one in place
+			if (configWritten) await internalNginx.renameConfigAsError(host_type, host);
 			if (!skipReload) await internalNginx.reload();
 		}
 
@@ -376,11 +382,13 @@ const internalNginx = {
 
 		const config_text = await utils.renderEngine.renderFile(`${host_type}.conf`, host);
 
+		// write to a temp file and rename so nginx never observes a partial config
 		await writeFile(
-			filename,
+			`${filename}.tmp`,
 			utils.reindent(config_text).replace(rawPlaceholderPattern, (_, index) => raws[index].trimEnd()),
 			{ encoding: "utf8" },
 		);
+		await rename(`${filename}.tmp`, filename);
 		logger.debug("Wrote config:", filename);
 
 		return true;
