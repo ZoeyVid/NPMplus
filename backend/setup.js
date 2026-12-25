@@ -248,7 +248,7 @@ const regenerateAllHosts = async () => {
 			.query()
 			.where("is_deleted", 0)
 			.andWhere("enabled", 1)
-			.withGraphFetched("[access_lists.[clients,items],certificate]");
+			.withGraphFetched("[access_lists.[clients,items],certificate,locations.access_lists.[clients,items]]");
 
 		if (proxyHosts?.length > 0) {
 			// locations dont contain access list objects, so prepopulate them before generating the nginx files
