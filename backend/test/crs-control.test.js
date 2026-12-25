@@ -5,7 +5,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import it from "node:test";
-import { createCrsControl } from "../internal/crs-control.js";
+import { createCrsControl, deriveEffective } from "../internal/crs-control.js";
 
 const fixture = async (t, reply) => {
 	const directory = await mkdtemp(path.join(os.tmpdir(), "npmplus-crs-"));
@@ -33,6 +33,16 @@ const fixture = async (t, reply) => {
 	return { client: createCrsControl(socketPath), verbs };
 };
 
+it("CRS control derives one authoritative effective state the UI cannot misreport", () => {
+	assert.equal(deriveEffective({ available: false, eligible: false, enabled: false }), "unavailable");
+	assert.equal(deriveEffective({ available: true, eligible: false, enabled: false }), "unmanaged");
+	assert.equal(deriveEffective({ available: true, eligible: true, enabled: false }), "disabled");
+	assert.equal(deriveEffective({ available: true, eligible: true, enabled: true }), "enabled");
+	// enabled is only ever true alongside eligible in a sanitized status; a
+	// contradictory host reply must never surface as "enabled".
+	assert.equal(deriveEffective({ available: true, eligible: false, enabled: true }), "unmanaged");
+});
+
 it("CRS control uses fixed verbs and sanitizes host status", {
 	skip: process.platform === "win32" ? "Unix domain socket control interface is unsupported on Windows" : false,
 }, async (t) => {
@@ -44,6 +54,7 @@ it("CRS control uses fixed verbs and sanitizes host status", {
 		available: true,
 		eligible: true,
 		enabled: false,
+		effective: "disabled",
 		state: "idle",
 		retry_after: 300,
 	});

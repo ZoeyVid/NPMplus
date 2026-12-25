@@ -188,6 +188,8 @@ export interface CrowdsecCrsControl {
 	available: boolean;
 	eligible: boolean;
 	enabled: boolean;
+	/** Backend-derived single truth: never renders operation `state` as configuration. */
+	effective: "unavailable" | "unmanaged" | "disabled" | "enabled";
 	state: "idle" | "running" | "enabled" | "failed" | "rollback-failed" | "unavailable";
 	retryAfter?: number;
 }

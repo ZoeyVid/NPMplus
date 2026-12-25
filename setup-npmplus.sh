@@ -11,7 +11,7 @@ set -euo pipefail
 
 # bump this on every meaningful change - the script compares it against the
 # copy on github at startup and tells the operator when theirs is stale
-SCRIPT_VERSION="1.74"
+SCRIPT_VERSION="1.75"
 
 DATA_DIR="/opt/npmplus"
 CROWDSEC_DIR="/opt/crowdsec"
@@ -2492,9 +2492,12 @@ if len(lists) != 1:
     sys.exit("CRS observation requires one installer-managed AppSec configuration list")
 match = lists[0]
 items = re.findall(r"^  - ([\w/-]+)\s*$", match.group(1), re.M)
-if len(items) != len(match.group(1).splitlines()) or set(items) - {"crowdsecurity/appsec-default", "npmplus/crs-observe"} or "crowdsecurity/appsec-default" not in items:
+if len(items) != len(match.group(1).splitlines()) or "crowdsecurity/appsec-default" not in items or any(not (i.startswith("crowdsecurity/") or i == "npmplus/crs-observe") for i in items):
     sys.exit("custom AppSec configuration detected; review its policy before enabling CRS")
-replacement = "appsec_configs:\n  - crowdsecurity/appsec-default\n  - npmplus/crs-observe\n"
+lines = match.group(1).splitlines()
+if "  - npmplus/crs-observe" not in lines:
+    lines.insert(lines.index("  - crowdsecurity/appsec-default") + 1, "  - npmplus/crs-observe")
+replacement = "appsec_configs:\n" + "\n".join(lines) + "\n"
 fd, temporary = tempfile.mkstemp(dir=path.parent)
 try:
     with os.fdopen(fd, "w") as output:
@@ -2632,7 +2635,7 @@ def managed():
     policy = CONF / 'appsec-configs/npmplus-crs-observe.yaml'
     return (len(items) == len(lists[0].group(1).splitlines())
             and 'crowdsecurity/appsec-default' in items
-            and not set(items) - {'crowdsecurity/appsec-default', 'npmplus/crs-observe'}
+            and all(i.startswith('crowdsecurity/') or i == 'npmplus/crs-observe' for i in items)
             and (not policy.exists() or '# NPMPLUS_CRS_OBSERVE_VERSION=1' in policy.read_text().splitlines()))
 
 
@@ -2712,12 +2715,13 @@ def remove_observation_acquisition():
     items = re.findall(r'^  - ([\w/-]+)\s*$', lists[0].group(1), re.M)
     if (len(items) != len(lists[0].group(1).splitlines())
             or 'npmplus/crs-observe' not in items
-            or set(items) - {'crowdsecurity/appsec-default', 'npmplus/crs-observe'}):
+            or any(not (i.startswith('crowdsecurity/') or i == 'npmplus/crs-observe') for i in items)):
         raise ValueError('configuration changed')
+    remaining = [line for line in lists[0].group(1).splitlines() if line != '  - npmplus/crs-observe']
     fd, temporary = tempfile.mkstemp(dir=path.parent)
     try:
         with os.fdopen(fd, 'w') as output:
-            output.write(text[:lists[0].start()] + 'appsec_configs:\n  - crowdsecurity/appsec-default\n' + text[lists[0].end():])
+            output.write(text[:lists[0].start()] + 'appsec_configs:\n' + '\n'.join(remaining) + '\n' + text[lists[0].end():])
         os.chmod(temporary, path.stat().st_mode & 0o777)
         os.replace(temporary, path)
     finally:
