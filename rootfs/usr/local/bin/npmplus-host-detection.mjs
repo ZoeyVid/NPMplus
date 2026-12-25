@@ -90,11 +90,23 @@ function tableColumns(db, table) {
 }
 
 function hostDomainMap(db) {
-	const hosts = db.prepare("SELECT id, domain, enabled FROM proxy_host").all();
+	// Shipped schema (2026-12): proxy_host.domain_names is a JSON-array TEXT column
+	// and hosts are soft-deleted via is_deleted; deleted hosts must not appear in
+	// the report or receive flag writes.
+	const hosts = db.prepare("SELECT id, domain_names, enabled FROM proxy_host WHERE is_deleted = 0").all();
 	const byHost = new Map();
 	for (const host of hosts) {
-		for (const domain of String(host.domain ?? "").split(",")) {
-			const name = domain.trim().toLowerCase();
+		let names = [];
+		try {
+			const parsed = JSON.parse(host.domain_names);
+			if (Array.isArray(parsed)) names = parsed;
+		} catch {
+			// not JSON — fall through to comma-split
+		}
+		if (names.length === 0) names = String(host.domain_names ?? "").split(",");
+		host.display = names.map((name) => String(name).trim()).join(",");
+		for (const domain of names) {
+			const name = String(domain).trim().toLowerCase();
 			if (name) byHost.set(name, host.id);
 		}
 	}
@@ -159,7 +171,7 @@ async function runDetectionPass(opts) {
 		const writes = [];
 		for (const host of hosts) {
 			if (!host.enabled) {
-				process.stdout.write(`${host.domain}\t-\tskipped-disabled\t-\n`);
+				process.stdout.write(`${host.display}	-	skipped-disabled	-\n`);
 				continue;
 			}
 			const { classification, inactive } = classifyHost(signals.get(host.id) ?? []);
@@ -168,7 +180,7 @@ async function runDetectionPass(opts) {
 			else if (inactive) action = "challenge-on (inactive default)";
 			else action = "challenge-on";
 			if (legacy) action += " (not applied — report-only)";
-			process.stdout.write(`${host.domain}\t${classification}\t${action}\t${exclusionCommand(opts.db, host.id)}\n`);
+			process.stdout.write(`${host.display}	${classification}	${action}	${exclusionCommand(opts.db, host.id)}\n`);
 			if (!legacy) writes.push([classification === "api-only" ? 1 : 0, host.id]);
 		}
 
