@@ -32,14 +32,16 @@ jobs:
           set -x
           cd backend
           pnpm install --frozen-lockfile
-          pnpm biome $BIOME --reporter=default --reporter=github | sed "s|,file=|,file=backend/|g" || echo "BIOME_FAILED=1" >> "$GITHUB_ENV"
+          pnpm biome $BIOME --reporter=default --reporter=github | sed "s|,file=|,file=backend/|g" | tee /tmp/biome.log || echo "BIOME_FAILED=1" >> "$GITHUB_ENV"
+          if grep -q "^::" /tmp/biome.log; then echo "BIOME_FAILED=1" >> "$GITHUB_ENV"; fi
           node validate-schema.js
       - name: frontend
         run: |
           set -x
           cd frontend
           pnpm install --frozen-lockfile
-          pnpm biome $BIOME --reporter=default --reporter=github | sed "s|,file=|,file=frontend/|g" || echo "BIOME_FAILED=1" >> "$GITHUB_ENV"
+          pnpm biome $BIOME --reporter=default --reporter=github | sed "s|,file=|,file=frontend/|g" | tee /tmp/biome.log || echo "BIOME_FAILED=1" >> "$GITHUB_ENV"
+          if grep -q "^::" /tmp/biome.log; then echo "BIOME_FAILED=1" >> "$GITHUB_ENV"; fi
           ./translations/sort-locale.sh
           pnpm vite build
       - name: nginxbeautifier
