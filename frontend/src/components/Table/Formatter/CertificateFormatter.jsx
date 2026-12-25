@@ -3,7 +3,7 @@ import { DateFormatter, Popover } from "src/components";
 import { T } from "src/locale";
 
 export const providerTranslations = {
-	letsencrypt: "lets-encrypt",
+	acme: "acme",
 	other: "certificates.custom",
 	mtls: "mtls-certificate",
 };
@@ -37,7 +37,7 @@ export function CertificateFormatter({ certificate, certificateId, mtlsCertifica
 				<T id="column.name" />
 			</strong>
 			<div className="ms-1 mb-2">
-				{certificate.provider !== "letsencrypt" && certificate.niceName && (
+				{certificate.provider !== "acme" && certificate.niceName && (
 					<span className="badge bg-info-lt me-2">{certificate.niceName}</span>
 				)}
 				{certificate.domainNames.map((domain) => (
@@ -82,7 +82,7 @@ export function CertificateFormatter({ certificate, certificateId, mtlsCertifica
 				<span className={cn({ "text-danger": Date.parse(certificate.expiresOn) < Date.now() })}>
 					<T id={providerTranslations[certificate.provider]} />
 				</span>
-				{certificate.provider !== "letsencrypt" && certificate.niceName && (
+				{certificate.provider !== "acme" && certificate.niceName && (
 					<div className="text-secondary small">{certificate.niceName}</div>
 				)}
 				<MtlsLabel mtlsCertificate={mtlsCertificate} mtlsVerifyClientOptional={mtlsVerifyClientOptional} />

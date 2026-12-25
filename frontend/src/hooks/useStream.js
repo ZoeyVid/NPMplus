@@ -32,6 +32,7 @@ const useStream = (id) =>
 	useQuery({
 		queryKey: ["stream", id],
 		queryFn: () => fetchStream(id),
+		gcTime: 0,
 	});
 
 const useSetStream = () =>

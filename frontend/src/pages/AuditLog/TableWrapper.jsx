@@ -1,7 +1,7 @@
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { Alert, LoadingPage, Pagination } from "src/components";
-import { useAuditLogs } from "src/hooks";
+import { useAuditLogsTable } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showEventDetailsModal } from "src/modals";
 import Table from "./Table";
@@ -10,7 +10,7 @@ export default function TableWrapper() {
 	const [search, setSearch] = useState("");
 	const [page, setPage] = useState(0);
 	const [pageSize, setPageSize] = useState(25);
-	const { isFetching, isPending, isError, error, data } = useAuditLogs(["user"], page, pageSize, search);
+	const { isFetching, isPending, isError, error, data } = useAuditLogsTable(page, pageSize, search);
 
 	if (isPending) {
 		return <LoadingPage />;

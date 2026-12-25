@@ -29,6 +29,7 @@ const useDeadHost = (id) =>
 	useQuery({
 		queryKey: ["dead-host", id],
 		queryFn: () => fetchDeadHost(id),
+		gcTime: 0,
 	});
 
 const useSetDeadHost = () =>

@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { deleteCertificate, downloadCertificate } from "src/api/backend";
 import { Alert, HasPermission, LoadingPage, providerTranslations } from "src/components";
-import { useCertificates } from "src/hooks";
+import { useCertificatesTable } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import {
 	showCustomCertificateModal,
@@ -17,17 +17,7 @@ import Table from "./Table";
 
 export default function TableWrapper() {
 	const [search, setSearch] = useState("");
-	const { isFetching, isPending, isError, error, data } = useCertificates([
-		"owner",
-		"dead_hosts",
-		"proxy_hosts",
-		"redirection_hosts",
-		"streams",
-		"mtls_dead_hosts",
-		"mtls_proxy_hosts",
-		"mtls_redirection_hosts",
-		"mtls_streams",
-	]);
+	const { isFetching, isPending, isError, error, data } = useCertificatesTable();
 
 	// this can happen if someone deletes the last item while searching
 	if (search !== "" && !data?.length) setSearch("");
@@ -102,7 +92,7 @@ export default function TableWrapper() {
 														showHTTPCertificateModal();
 													}}
 												>
-													<T id="lets-encrypt-via-http" />
+													<T id="acme-via-http" />
 												</button>
 												<button
 													type="button"
@@ -111,7 +101,7 @@ export default function TableWrapper() {
 														showDNSCertificateModal();
 													}}
 												>
-													<T id="lets-encrypt-via-dns" />
+													<T id="acme-via-dns" />
 												</button>
 												<div className="dropdown-divider" />
 												<button

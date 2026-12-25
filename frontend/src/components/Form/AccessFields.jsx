@@ -52,7 +52,7 @@ export function AccessFields({ location, name, typeFieldName, authRequest, disab
 	const { values: formValues, setFieldValue } = useFormikContext();
 	const values = getIn(formValues, name);
 	const aclValue = getIn(formValues, typeFieldName);
-	const { isPending, isError, error, data } = useAccessLists(["owner", "items", "clients"]);
+	const { isPending, isError, error, data } = useAccessLists();
 
 	const createOption = (type) => {
 		if (type === "global") {

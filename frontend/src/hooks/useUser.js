@@ -17,10 +17,11 @@ const fetchUser = (id) => {
 	return getUser(id, ["permissions"]);
 };
 
-const useUser = (id, options = {}) => {
-	return useQuery({
-		queryKey: ["user", id],
+const useUser = (id, scope) =>
+	useQuery({
+		queryKey: ["user", id, scope],
 		queryFn: () => fetchUser(id),
+		gcTime: 0,
 		staleTime: 60 * 1000, // 1 minute
 		retry: (failureCount, error) => {
 			const status = error?.status;
@@ -28,9 +29,7 @@ const useUser = (id, options = {}) => {
 			if (id === "me" && status && status >= 400 && status < 500) return false;
 			return failureCount < 3;
 		},
-		...options,
 	});
-};
 
 const useSetUser = () =>
 	useMutation({

@@ -91,15 +91,15 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 				header: intl.formatMessage({ id: "column.provider" }),
 				cell: (info) => {
 					const r = info.row.original;
-					if (r.provider === "letsencrypt") {
+					if (r.provider === "acme") {
 						if (r.npmplusDnsProvider) {
 							return (
 								<>
-									<T id="lets-encrypt" /> &ndash; {r.npmplusDnsProvider}
+									<T id="acme" /> &ndash; {r.npmplusDnsProvider}
 								</>
 							);
 						}
-						return <T id="lets-encrypt" />;
+						return <T id="acme" />;
 					}
 					return <T id={providerTranslations[r.provider]} />;
 				},
@@ -147,7 +147,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 							{(row.provider === "other" || row.provider === "mtls") && (
 								<ActionButton icon={IconEdit} label="action.edit" onClick={() => onEdit?.(row)} />
 							)}
-							{row.provider === "letsencrypt" && expired && (
+							{row.provider === "acme" && expired && (
 								<ActionButton
 									icon={IconRefresh}
 									label="action.renew"
@@ -177,7 +177,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 										/>
 									</span>
 
-									{row.provider === "letsencrypt" && !row.npmplusDnsProvider && (
+									{row.provider === "acme" && !row.npmplusDnsProvider && (
 										<button
 											type="button"
 											className="dropdown-item"
@@ -190,7 +190,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 										</button>
 									)}
 
-									{row.provider === "letsencrypt" && !expired && (
+									{row.provider === "acme" && !expired && (
 										<button
 											type="button"
 											className="dropdown-item"
@@ -274,7 +274,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 						showHTTPCertificateModal();
 					}}
 				>
-					<T id="lets-encrypt-via-http" />
+					<T id="acme-via-http" />
 				</button>
 				<button
 					type="button"
@@ -283,7 +283,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 						showDNSCertificateModal();
 					}}
 				>
-					<T id="lets-encrypt-via-dns" />
+					<T id="acme-via-dns" />
 				</button>
 				<div className="dropdown-divider" />
 				<button

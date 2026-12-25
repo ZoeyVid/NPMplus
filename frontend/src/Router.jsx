@@ -5,6 +5,7 @@ import {
 	ErrorNotFound,
 	LoadingPage,
 	Page,
+	PrefetchTables,
 	SiteContainer,
 	SiteFooter,
 	SiteHeader,
@@ -35,8 +36,8 @@ function Router() {
 	const health = useHealth();
 	const { authenticated } = useAuthState();
 
-	if (health.isPending) {
-		return <LoadingPage />;
+	if (!health.isFetched) {
+		return <LoadingPage withTitle />;
 	}
 
 	if (health.isError || health.data?.status !== "OK") {
@@ -64,6 +65,7 @@ function Router() {
 	return (
 		<AccountGate>
 			<BrowserRouter>
+				<PrefetchTables />
 				<Page>
 					<div>
 						<SiteHeader />

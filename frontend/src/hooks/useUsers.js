@@ -1,12 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { getUsers } from "src/api/backend";
 
-const fetchUsers = (expand) => getUsers(expand);
+const usersTableQuery = {
+	queryKey: ["users", "table"],
+	queryFn: () => getUsers(),
+};
 
-const useUsers = (expand) =>
-	useQuery({
-		queryKey: ["users", { expand }],
-		queryFn: () => fetchUsers(expand),
-	});
+const useUsersTable = () => useQuery(usersTableQuery);
 
-export { useUsers };
+export { usersTableQuery, useUsersTable };

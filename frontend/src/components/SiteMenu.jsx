@@ -22,6 +22,13 @@ import { useUser } from "src/hooks";
 import { T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 
+const goaccess = {
+	href: "/goaccess",
+	icon: IconChartBar,
+	label: "GoAccess",
+	goaccess: true,
+};
+
 const menuGroups = [
 	[
 		{
@@ -114,14 +121,10 @@ const menuGroups = [
 					icon: IconHistory,
 					label: "auditlogs",
 				},
+				{ ...goaccess, className: "d-none d-lg-block d-xl-none" },
 			],
 		},
-		{
-			href: "/goaccess",
-			icon: IconChartBar,
-			label: "GoAccess",
-			goaccess: true,
-		},
+		{ ...goaccess, className: "d-lg-none d-xl-flex" },
 	],
 ];
 
@@ -139,10 +142,12 @@ const getMenuItem = (item, onClick, pathname, user) => {
 	return (
 		<li
 			key={`item-${item.label}`}
-			className={`nav-item${item.to && pathname.startsWith(item.to) ? " active" : ""}`}
+			className={cn("nav-item", item.className, { active: item.to && pathname.startsWith(item.to) })}
 		>
 			<NavLink to={item.to} href={item.href} onClick={onClick}>
-				<span className="nav-link-icon">{React.createElement(item.icon, { height: 24, width: 24 })}</span>
+				<span className="nav-link-icon d-block">
+					{React.createElement(item.icon, { height: 24, width: 24 })}
+				</span>
 				<span className="nav-link-title d-flex align-items-center gap-1">
 					{item.href ? item.label : <T id={item.label} />}
 					{item.href && <IconExternalLink height={16} width={16} />}
@@ -155,7 +160,7 @@ const getMenuItem = (item, onClick, pathname, user) => {
 const getMenuDropown = (item, onClick, pathname) => {
 	const title = (
 		<>
-			<span className="nav-link-icon">{React.createElement(item.icon, { height: 24, width: 24 })}</span>
+			<span className="nav-link-icon d-block">{React.createElement(item.icon, { height: 24, width: 24 })}</span>
 			<span className="nav-link-title">
 				<T id={item.label} />
 			</span>
@@ -188,16 +193,19 @@ const getMenuDropown = (item, onClick, pathname) => {
 			)}
 			<div className="dropdown-menu">
 				{item.items.map((subitem, idx) => (
-					<NavLink
-						key={`${idx}-${subitem.to}`}
-						to={subitem.to}
-						isDropdownItem
-						active={pathname.startsWith(subitem.to)}
-						onClick={onClick}
-					>
-						{React.createElement(subitem.icon, { width: 18 })}
-						<T id={subitem.label} />
-					</NavLink>
+					<div key={`${idx}-${subitem.to}`} className={subitem.className}>
+						<NavLink
+							to={subitem.to}
+							href={subitem.href}
+							isDropdownItem
+							active={pathname.startsWith(subitem.to)}
+							onClick={onClick}
+						>
+							{React.createElement(subitem.icon, { width: 18 })}
+							{subitem.href ? subitem.label : <T id={subitem.label} />}
+							{subitem.href && <IconExternalLink height={16} width={16} />}
+						</NavLink>
+					</div>
 				))}
 			</div>
 		</li>
