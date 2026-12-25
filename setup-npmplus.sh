@@ -4976,6 +4976,11 @@ EOF
 			# existing conf: just flip ENABLED and rotate the key
 			sed -i "s|^ENABLED=.*|ENABLED=true|" "$CONF"
 			sed -i "s|^API_KEY=.*|API_KEY=$KEY|" "$CONF"
+			# v2.17.1-mangyan1.rc.1 shipped the pass-through default for unreadable
+			# bodies; the fail-closed boundary reversal (2026-12-24) converges
+			# existing installs onto dropping them.
+			sed -i "s|^APPSEC_DROP_UNREADABLE_BODY=false|APPSEC_DROP_UNREADABLE_BODY=true|" "$CONF"
+			grep -q '^APPSEC_DROP_UNREADABLE_BODY=' "$CONF" || printf 'APPSEC_DROP_UNREADABLE_BODY=true\n' >>"$CONF"
 			if [[ "$USE_APPSEC" == "y" ]] && grep -q '^APPSEC_URL=$' "$CONF"; then
 				sed -i "s|^APPSEC_URL=.*|APPSEC_URL=http://$CROWDSEC_SERVICE_HOST:7422|" "$CONF"
 			fi
