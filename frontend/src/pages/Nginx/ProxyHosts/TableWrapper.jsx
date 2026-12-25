@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { deleteProxyHost, toggleProxyHost } from "src/api/backend";
 import { Alert, Button, HasPermission, LoadingPage } from "src/components";
-import { useProxyHosts, useUpstreams } from "src/hooks";
+import { useProxyHostsTable, useUpstreamsTable } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showProxyHostModal } from "src/modals";
 import { forwardSummary } from "src/modules/Forward";
@@ -12,13 +12,8 @@ import Table from "./Table";
 export default function TableWrapper() {
 	const [search, setSearch] = useState("");
 	const [sorting, setSorting] = useState([{ id: "enabled", desc: false }]);
-	const { isFetching, isPending, isError, error, data } = useProxyHosts([
-		"owner",
-		"access_lists",
-		"certificate",
-		"mtls_certificate",
-	]);
-	const { data: upstreams, isPending: upstreamsPending } = useUpstreams("proxy");
+	const { isFetching, isPending, isError, error, data } = useProxyHostsTable();
+	const { data: upstreams, isPending: upstreamsPending } = useUpstreamsTable("proxy");
 
 	// this can happen if someone deletes the last item while searching
 	if (search !== "" && !data?.length) setSearch("");

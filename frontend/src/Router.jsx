@@ -4,6 +4,7 @@ import {
 	ErrorNotFound,
 	LoadingPage,
 	Page,
+	PrefetchTables,
 	SiteContainer,
 	SiteFooter,
 	SiteHeader,
@@ -50,6 +51,7 @@ function Router() {
 
 	return (
 		<BrowserRouter>
+			<PrefetchTables />
 			<Page>
 				<div>
 					<SiteHeader />
