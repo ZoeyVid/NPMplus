@@ -326,6 +326,23 @@ const summarizeCrowdsecMetrics = (samples) => {
 		const origin = optionalString(sample.labels?.origin).toLocaleLowerCase() || "unknown";
 		decisionOriginCounts.set(origin, (decisionOriginCounts.get(origin) ?? 0) + sample.value);
 	}
+	// Bot challenge funnel (appsec-bot-challenge collection): counters exist only
+	// once the runtime has served that stage, so an absent family is presence
+	// information (challenge not wired or never used), not a zero.
+	const botNames = [
+		"cs_appsec_challenge_requested_total",
+		"cs_appsec_challenge_submitted_total",
+		"cs_appsec_challenge_accepted_total",
+		"cs_appsec_challenge_rejected_total",
+		"cs_appsec_challenge_exempt_total",
+	];
+	const botChallengePresent = samples.some((sample) => botNames.includes(sample.name));
+	const exemptReasonCounts = new Map();
+	for (const sample of samples) {
+		if (sample.name !== "cs_appsec_challenge_exempt_total") continue;
+		const reason = optionalString(sample.labels?.reason).toLocaleLowerCase() || "unknown";
+		exemptReasonCounts.set(reason, (exemptReasonCounts.get(reason) ?? 0) + sample.value);
+	}
 	const countOrigins = (origins) =>
 		[...decisionOriginCounts.entries()]
 			.filter(([origin]) => origins.has(origin))
@@ -358,6 +375,15 @@ const summarizeCrowdsecMetrics = (samples) => {
 		whitelist_hits: optionalSum("cs_node_wl_hits_ok_total"),
 		average_lapi_ms: ratio(sum("cs_lapi_request_duration_seconds_sum") * 1000, lapiCount),
 		average_parsing_ms: ratio(sum("cs_parsing_time_seconds_sum") * 1000, parsingCount),
+		bot_challenge_metrics_present: botChallengePresent,
+		bot_requested: botChallengePresent ? optionalSum("cs_appsec_challenge_requested_total") : null,
+		bot_submitted: botChallengePresent ? optionalSum("cs_appsec_challenge_submitted_total") : null,
+		bot_accepted: botChallengePresent ? optionalSum("cs_appsec_challenge_accepted_total") : null,
+		bot_rejected: botChallengePresent ? optionalSum("cs_appsec_challenge_rejected_total") : null,
+		bot_exempt: botChallengePresent ? optionalSum("cs_appsec_challenge_exempt_total") : null,
+		bot_exempt_reasons: [...exemptReasonCounts.entries()]
+			.map(([name, count]) => ({ name, count }))
+			.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
 	};
 };
 

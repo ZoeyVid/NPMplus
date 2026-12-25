@@ -1,6 +1,6 @@
 import type { AnubisStatus, CrowdsecMetrics } from "src/api/backend";
 
-export type DashboardTab = "attackers" | "overview" | "activity" | "bans" | "waf" | "hosts" | "system";
+export type DashboardTab = "attackers" | "overview" | "activity" | "bans" | "waf" | "bots" | "hosts" | "system";
 export type KpiKind = "attacks" | "local" | "community" | "anubis";
 
 // The overview window select offers exactly these spans; anything else (a

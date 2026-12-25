@@ -23,6 +23,7 @@ import AppsecSummary from "./AppsecSummary";
 import Attackers from "./Attackers";
 import AttackHistory from "./AttackHistory";
 import AttackMix from "./AttackMix";
+import BotDetection from "./BotDetection";
 import styles from "./Dashboard.module.css";
 import EnforcementTelemetry from "./EnforcementTelemetry";
 import HostControls from "./HostControls";
@@ -156,6 +157,7 @@ const CrowdsecDashboard = () => {
 		{ id: "activity", label: "crowdsec.tabs.activity" },
 		{ id: "bans", label: "crowdsec.tabs.bans" },
 		{ id: "waf", label: "crowdsec.tabs.waf" },
+		{ id: "bots", label: "crowdsec.tabs.bots" },
 		{ id: "hosts", label: "crowdsec.tabs.hosts" },
 		{ id: "system", label: "crowdsec.tabs.system" },
 	];
@@ -599,6 +601,7 @@ const CrowdsecDashboard = () => {
 							<WafMonitoring metrics={metrics} />
 						</>
 					)}
+					{tab === "bots" && <BotDetection metrics={metrics} />}
 					{tab === "hosts" && <HostControls />}
 					{tab === "system" && (
 						<>
