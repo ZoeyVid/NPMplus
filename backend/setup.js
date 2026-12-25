@@ -104,7 +104,7 @@ const setupDefaultSettings = async () => {
 const setupCertbotPlugins = async () => {
 	const plugins = [];
 
-	for (const certificate of await certificateModel.query().where("provider", "letsencrypt")) {
+	for (const certificate of await certificateModel.query().where("provider", "acme")) {
 		if (certificate.npmplus_dns_provider) {
 			if (dnsPlugins[certificate.npmplus_dns_provider]?.package_name === undefined) {
 				logger.warn(
@@ -140,15 +140,13 @@ const setupCertbotPlugins = async () => {
  * @returns {Promise}
  */
 const removeOrphanedCertbotFiles = async () => {
-	const ids = new Set(
-		(await certificateModel.query().where("provider", "letsencrypt").select("id")).map(({ id }) => id),
-	);
+	const ids = new Set((await certificateModel.query().where("provider", "acme").select("id")).map(({ id }) => id));
 
 	for (const file of await readdir("/data/tls/certbot/renewal")) {
 		const id = Number(file.match(regRenewalConf)?.groups.id);
 		if (!id || ids.has(id)) continue;
 		await internalCertificate.removeCertbotFiles(id);
-		logger.warn(`Removed the Certbot files of Cert #${id}, since there is no Certbot certificate with this id`);
+		logger.warn(`Removed the Certbot files of Cert #${id}, since there is no ACME certificate with this id`);
 	}
 };
 

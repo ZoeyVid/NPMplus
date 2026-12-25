@@ -177,7 +177,7 @@ router
 	});
 
 /**
- * Renew certbot Certs
+ * Renew ACME Certs
  *
  * /api/nginx/certificates/123/renew
  */

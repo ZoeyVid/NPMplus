@@ -31,7 +31,7 @@ export function DomainsFormatter({ domains, createdOn, niceName, provider, color
 			</span>,
 		);
 	}
-	if (niceName && provider !== "letsencrypt") {
+	if (niceName && provider !== "acme") {
 		elms.push(
 			<span key="nice-name" className="badge bg-info-lt me-2">
 				{niceName}

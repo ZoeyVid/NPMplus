@@ -89,7 +89,7 @@ const HTTPCertificateModal = ({ remove, close, formRef }) => {
 				innerRef={formRef}
 				initialValues={{
 					domainNames: [],
-					provider: "letsencrypt",
+					provider: "acme",
 					npmplusReuseKey: false,
 				}}
 				onSubmit={onSubmit}
@@ -97,7 +97,7 @@ const HTTPCertificateModal = ({ remove, close, formRef }) => {
 				{({ values }) => (
 					<Form>
 						<Modal.Header>
-							<T id="object.add" tData={{ object: "lets-encrypt-via-http" }} />
+							<T id="object.add" tData={{ object: "acme-via-http" }} />
 						</Modal.Header>
 						<div className="modal-body p-0">
 							{errorMsg && (

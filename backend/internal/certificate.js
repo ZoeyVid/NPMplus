@@ -46,7 +46,7 @@ const internalCertificate = {
 
 	initTimer: () => {
 		if (internalCertificate.interval) return;
-		logger.info("Certbot Renewal Timer initialized");
+		logger.info("ACME Renewal Timer initialized");
 		internalCertificate.interval = setInterval(
 			internalCertificate.processExpiringHosts,
 			internalCertificate.intervalTimeout,
@@ -64,7 +64,7 @@ const internalCertificate = {
 		}
 
 		internalCertificate.intervalProcessing = true;
-		logger.info("Renewing Certbot TLS certs close to expiry...");
+		logger.info("Renewing ACME TLS certs close to expiry...");
 
 		try {
 			try {
@@ -88,7 +88,7 @@ const internalCertificate = {
 				logger.error(err);
 			}
 
-			for (const certificate of await certificateModel.query().where("provider", "letsencrypt")) {
+			for (const certificate of await certificateModel.query().where("provider", "acme")) {
 				try {
 					const certInfo = await internalCertificate.getCertificateInfoFromFile(
 						`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
@@ -97,7 +97,7 @@ const internalCertificate = {
 					await certificateModel
 						.query()
 						.where("id", certificate.id)
-						.andWhere("provider", "letsencrypt")
+						.andWhere("provider", "acme")
 						.patch({
 							nice_name: getNiceName(certificate.domain_names),
 							expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
@@ -125,8 +125,8 @@ const internalCertificate = {
 		access.can("certificates:manage");
 		data.owner_user_id = access.token.getUserId(1);
 
-		if (data.provider !== "letsencrypt" && certificateFields.some((key) => key in data)) {
-			throw new error.ValidationError("DNS challenge and reuse key require a Let's Encrypt certificate");
+		if (data.provider !== "acme" && certificateFields.some((key) => key in data)) {
+			throw new error.ValidationError("DNS challenge and reuse key require an ACME certificate");
 		}
 
 		if (!data.npmplus_dns_provider) {
@@ -142,9 +142,9 @@ const internalCertificate = {
 			throw new error.ValidationError("DNS propagation seconds need to be empty or between 1 and 3600");
 		}
 
-		if (data.provider === "letsencrypt") {
+		if (data.provider === "acme") {
 			if (!data.domain_names?.length) {
-				throw new error.ValidationError("Let's Encrypt certificates need domain names");
+				throw new error.ValidationError("ACME certificates need domain names");
 			}
 			if (hasDuplicateDomains(data.domain_names)) {
 				throw new error.ValidationError("Domain names need to be unique");
@@ -158,7 +158,7 @@ const internalCertificate = {
 		const certificate = await certificateModel.query().insertAndFetch(data);
 
 		try {
-			if (certificate.provider === "letsencrypt") {
+			if (certificate.provider === "acme") {
 				// Request a new Cert with Certbot. Let the fun begin.
 				if (certificate.npmplus_dns_provider) {
 					await internalCertificate.requestCertbotWithDnsChallenge(certificate);
@@ -166,7 +166,7 @@ const internalCertificate = {
 					await internalCertificate.requestCertbot(certificate);
 				}
 
-				// At this point, the letsencrypt cert should exist on disk.
+				// At this point, the ACME cert should exist on disk.
 				// Lets get the expiry date from the file and update the row silently
 				const certInfo = await internalCertificate.getCertificateInfoFromFile(
 					`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
@@ -268,7 +268,7 @@ const internalCertificate = {
 
 		let zipDirectory;
 		let fileNames;
-		if (certificate.provider === "letsencrypt") {
+		if (certificate.provider === "acme") {
 			zipDirectory = `/data/tls/certbot/live/npm-${data.id}`;
 			fileNames = ["fullchain.pem", "privkey.pem"];
 		} else if (certificate.provider === "mtls") {
@@ -357,7 +357,7 @@ const internalCertificate = {
 			meta: row,
 		});
 
-		if (row.provider === "letsencrypt") {
+		if (row.provider === "acme") {
 			// Revoke the cert
 			await internalCertificate.revokeCertbot(row);
 		} else if (row.provider === "mtls") {
@@ -436,8 +436,8 @@ const internalCertificate = {
 	 * @returns {Promise}
 	 */
 	writeCustomCert: async (certificate) => {
-		if (certificate.provider === "letsencrypt") {
-			throw new Error("Refusing to write certbot certs here");
+		if (certificate.provider === "acme") {
+			throw new Error("Refusing to write ACME certs here");
 		}
 
 		logger.info("Writing Custom Certificate:", certificate.id);
@@ -464,7 +464,7 @@ const internalCertificate = {
 	 * @returns {Promise}
 	 */
 	createQuickCertificate: (access, data) => {
-		const certificate = { provider: "letsencrypt", domain_names: data.domain_names };
+		const certificate = { provider: "acme", domain_names: data.domain_names };
 		for (const key of certificateFields) if (key in data) certificate[key] = data[key];
 		return internalCertificate.create(
 			access,
@@ -639,9 +639,7 @@ const internalCertificate = {
 	 * @returns {Promise}
 	 */
 	requestCertbot: async (certificate) => {
-		logger.info(
-			`Requesting Certbot certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
-		);
+		logger.info(`Requesting ACME certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`);
 
 		certificate.domain_names = certificate.domain_names.map((v) => v.replace(/^\[|\]$/gu, ""));
 		const { ips = [], domains = [] } = Object.groupBy(certificate.domain_names, (entry) =>
@@ -678,7 +676,7 @@ const internalCertificate = {
 		await installPlugin(certificate.npmplus_dns_provider);
 
 		logger.info(
-			`Requesting Certbot certificates via ${dnsPlugin.name} for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
+			`Requesting ACME certificates via ${dnsPlugin.name} for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
 		);
 
 		const credentialsLocation = `/tmp/certbot-credentials/credentials-${certificate.id}`;
@@ -722,7 +720,7 @@ const internalCertificate = {
 		access.can("certificates:manage");
 		const certificate = await internalCertificate.get(access, data);
 
-		if (certificate.provider === "letsencrypt") {
+		if (certificate.provider === "acme") {
 			await internalCertificate.renewCertbot(certificate);
 			const certInfo = await internalCertificate.getCertificateInfoFromFile(
 				`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
@@ -747,7 +745,7 @@ const internalCertificate = {
 			return updatedCertificate;
 		}
 
-		throw new error.ValidationError("Only Certbot certificates can be renewed");
+		throw new error.ValidationError("Only ACME certificates can be renewed");
 	},
 
 	/**
@@ -761,7 +759,7 @@ const internalCertificate = {
 		}
 
 		logger.info(
-			`Renewing Certbot certificates ${dnsPlugin ? `via ${dnsPlugin.name} ` : ""}for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
+			`Renewing ACME certificates ${dnsPlugin ? `via ${dnsPlugin.name} ` : ""}for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
 		);
 
 		const oldCertPath = await realpath(`/data/tls/certbot/live/npm-${certificate.id}/cert.pem`);
@@ -808,9 +806,7 @@ const internalCertificate = {
 	 * @returns {Promise}
 	 */
 	revokeCertbot: async (certificate) => {
-		logger.info(
-			`Revoking Certbot certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
-		);
+		logger.info(`Revoking ACME certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`);
 
 		try {
 			const result = await utils.execFile("certbot", [
@@ -941,7 +937,7 @@ const internalCertificate = {
 	},
 
 	getCertFile: ({ id, provider }) => {
-		if (provider === "letsencrypt") return `/data/tls/certbot/live/npm-${id}/fullchain.pem`;
+		if (provider === "acme") return `/data/tls/certbot/live/npm-${id}/fullchain.pem`;
 		if (provider === "mtls") return `/data/tls/mtls/npm-${id}.pem`;
 		return `/data/tls/custom/npm-${id}/fullchain.pem`;
 	},

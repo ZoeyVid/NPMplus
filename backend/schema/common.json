@@ -120,8 +120,8 @@
 		},
 		"ssl_provider": {
 			"type": "string",
-			"pattern": "^(letsencrypt|other|mtls)$",
-			"example": "letsencrypt"
+			"pattern": "^(acme|other|mtls)$",
+			"example": "acme"
 		},
 		"npmplus_http3_support": {
 			"description": "HTTP3 Protocol Support",
