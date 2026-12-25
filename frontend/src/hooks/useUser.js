@@ -17,10 +17,11 @@ const fetchUser = (id) => {
 	return getUser(id, ["permissions"]);
 };
 
-const useUser = (id) =>
+const useUser = (id, scope) =>
 	useQuery({
-		queryKey: ["user", id],
+		queryKey: ["user", id, scope],
 		queryFn: () => fetchUser(id),
+		gcTime: 0,
 	});
 
 const useSetUser = () =>

@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { adminDisableMfa, deleteUser, revokeSessions, toggleUser } from "src/api/backend";
 import { Alert, Button, LoadingPage } from "src/components";
-import { useUser, useUsers } from "src/hooks";
+import { useUser, useUsersTable } from "src/hooks";
 import { intl, T } from "src/locale";
 import {
 	showDeleteConfirmModal,
@@ -16,7 +16,7 @@ import Table from "./Table";
 
 export default function TableWrapper() {
 	const [search, setSearch] = useState("");
-	const { isFetching, isPending, isError, error, data } = useUsers();
+	const { isFetching, isPending, isError, error, data } = useUsersTable();
 
 	const { data: currentUser } = useUser("me");
 

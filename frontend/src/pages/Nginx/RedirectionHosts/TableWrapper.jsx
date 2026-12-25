@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { deleteRedirectionHost, toggleRedirectionHost } from "src/api/backend";
 import { Alert, Button, HasPermission, LoadingPage } from "src/components";
-import { useRedirectionHosts } from "src/hooks";
+import { useRedirectionHostsTable } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showRedirectionHostModal } from "src/modals";
 import { showError, showObjectSuccess } from "src/notifications";
@@ -11,11 +11,7 @@ import Table from "./Table";
 export default function TableWrapper() {
 	const [search, setSearch] = useState("");
 	const [sorting, setSorting] = useState([{ id: "enabled", desc: false }]);
-	const { isFetching, isPending, isError, error, data } = useRedirectionHosts([
-		"owner",
-		"certificate",
-		"mtls_certificate",
-	]);
+	const { isFetching, isPending, isError, error, data } = useRedirectionHostsTable();
 
 	// this can happen if someone deletes the last item while searching
 	if (search !== "" && !data?.length) setSearch("");

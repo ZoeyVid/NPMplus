@@ -1,13 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getAuditLogs } from "src/api/backend";
 
-const fetchAuditLogs = (expand, page, pageSize, query) => getAuditLogs(expand, { page, page_size: pageSize, query });
-
-const useAuditLogs = (expand, page, pageSize, query) =>
+const useAuditLogsTable = (page, pageSize, query) =>
 	useQuery({
-		queryKey: ["audit-logs", { expand, page, pageSize, query }],
-		queryFn: () => fetchAuditLogs(expand, page, pageSize, query),
+		queryKey: ["audit-logs", "table", { page, pageSize, query }],
+		queryFn: () => getAuditLogs(["user"], { page, page_size: pageSize, query }),
 		placeholderData: keepPreviousData,
 	});
 
-export { useAuditLogs };
+export { useAuditLogsTable };

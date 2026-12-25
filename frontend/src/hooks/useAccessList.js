@@ -27,6 +27,7 @@ const useAccessList = (id) =>
 	useQuery({
 		queryKey: ["access-list", id],
 		queryFn: () => fetchAccessList(id),
+		gcTime: 0,
 	});
 
 const useSetAccessList = () =>

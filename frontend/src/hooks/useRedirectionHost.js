@@ -33,6 +33,7 @@ const useRedirectionHost = (id) =>
 	useQuery({
 		queryKey: ["redirection-host", id],
 		queryFn: () => fetchRedirectionHost(id),
+		gcTime: 0,
 	});
 
 const useSetRedirectionHost = () =>

@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { deleteUpstream } from "src/api/backend";
 import { Alert, Button, HasPermission, LoadingPage } from "src/components";
-import { useUpstreams } from "src/hooks";
+import { useUpstreamsTable } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal, showUpstreamModal } from "src/modals";
 import { showObjectSuccess } from "src/notifications";
@@ -11,7 +11,7 @@ import Table from "./Table";
 export default function TableWrapper({ type }) {
 	const [search, setSearch] = useState("");
 	const [sorting, setSorting] = useState([{ id: "name", desc: false }]);
-	const { isFetching, isPending, isError, error, data } = useUpstreams(type, ["owner"]);
+	const { isFetching, isPending, isError, error, data } = useUpstreamsTable(type);
 	const object = `${type}-upstream`;
 	const color = type === "proxy" ? "lime" : "blue";
 

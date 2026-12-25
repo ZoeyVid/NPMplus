@@ -1,12 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { getUpstreams } from "src/api/backend";
 
-const fetchUpstreams = (type, expand) => getUpstreams(type, expand);
+const upstreamsTableQuery = (type) => ({
+	queryKey: [`${type}-upstreams`, "table"],
+	queryFn: () => getUpstreams(type, ["owner"]),
+});
 
-const useUpstreams = (type, expand) =>
+const useUpstreamsTable = (type) => useQuery(upstreamsTableQuery(type));
+
+const useUpstreams = (type) =>
 	useQuery({
-		queryKey: [`${type}-upstreams`, { expand }],
-		queryFn: () => fetchUpstreams(type, expand),
+		queryKey: [`${type}-upstreams`],
+		queryFn: () => getUpstreams(type),
+		gcTime: 0,
 	});
 
-export { useUpstreams };
+export { upstreamsTableQuery, useUpstreams, useUpstreamsTable };

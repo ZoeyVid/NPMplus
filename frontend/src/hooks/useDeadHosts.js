@@ -1,12 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { getDeadHosts } from "src/api/backend";
 
-const fetchDeadHosts = (expand) => getDeadHosts(expand);
+const deadHostsTableQuery = {
+	queryKey: ["dead-hosts", "table"],
+	queryFn: () => getDeadHosts(["owner", "certificate", "mtls_certificate"]),
+};
 
-const useDeadHosts = (expand) =>
+const useDeadHostsTable = () => useQuery(deadHostsTableQuery);
+
+const useDeadHosts = () =>
 	useQuery({
-		queryKey: ["dead-hosts", { expand }],
-		queryFn: () => fetchDeadHosts(expand),
+		queryKey: ["dead-hosts"],
+		queryFn: () => getDeadHosts(),
+		gcTime: 0,
 	});
 
-export { useDeadHosts };
+export { deadHostsTableQuery, useDeadHosts, useDeadHostsTable };

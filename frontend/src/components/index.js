@@ -14,6 +14,7 @@ export * from "./Modal";
 export * from "./NavLink";
 export * from "./Page";
 export * from "./Popover";
+export * from "./PrefetchTables";
 export * from "./SiteContainer";
 export * from "./SiteFooter";
 export * from "./SiteHeader";
