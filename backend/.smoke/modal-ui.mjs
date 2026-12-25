@@ -111,7 +111,7 @@ try {
 		await invalid(`empty ${name} form`);
 	}
 	await page.goto(`${base}/nginx/certificates`, { waitUntil: "load" });
-	for (const name of [/Certbot.*HTTP/iu, /Certbot.*DNS/iu, /^Custom Certificate$/u, /^mTLS$/u]) {
+	for (const name of [/ACME.*HTTP/iu, /ACME.*DNS/iu, /^Custom Certificate$/u, /^mTLS$/u]) {
 		await page.getByRole("button", { name: "Add Certificate", exact: true }).click();
 		await page.getByRole("button", { name }).click();
 		await invalid(`empty certificate ${name}`);
@@ -128,7 +128,7 @@ try {
 		owner: { id: 1, name: "Fixture owner", avatar: "" },
 		created_on: "2026-09-01 00:00:00",
 		modified_on: "2026-09-01 00:00:00",
-		provider: "letsencrypt",
+		provider: "acme",
 		nice_name: "Renewal fixture",
 		domain_names: ["renewal.example.test"],
 		expires_on: "2027-01-01 00:00:00",

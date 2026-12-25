@@ -2,7 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { deleteAccessList } from "src/api/backend";
 import { Alert, Button, HasPermission, LoadingPage } from "src/components";
-import { useAccessLists } from "src/hooks";
+import { useAccessListsTable } from "src/hooks";
 import { intl, T } from "src/locale";
 import { showAccessListModal, showDeleteConfirmModal } from "src/modals";
 import { showObjectSuccess } from "src/notifications";
@@ -10,7 +10,7 @@ import Table from "./Table";
 
 export default function TableWrapper() {
 	const [search, setSearch] = useState("");
-	const { isFetching, isPending, isError, error, data } = useAccessLists(["owner", "items", "clients"]);
+	const { isFetching, isPending, isError, error, data } = useAccessListsTable();
 
 	// this can happen if someone deletes the last item while searching
 	if (search !== "" && !data?.length) setSearch("");

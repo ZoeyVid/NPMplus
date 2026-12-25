@@ -24,13 +24,14 @@ Renamed keys:
 | `2fa.*` | `totp.*` |
 | `login.2fa-*` | `login.totp-*` |
 | `user.two-factor` | `user.mfa` |
+| `lets-encrypt*` | `acme*` |
 
 Replaced text, in every language:
 
 | Upstream | NPMplus |
 |---|---|
 | `Nginx Proxy Manager`, `NPM` | `NPMplus` |
-| `Let's Encrypt` | `Certbot` |
+| `Let's Encrypt` | `ACME` |
 | `SSL/TLS`, `TLS/SSL`, `SSL` | `TLS` |
 | `SSL` in `domains.force-ssl` | `HTTPS` |
 

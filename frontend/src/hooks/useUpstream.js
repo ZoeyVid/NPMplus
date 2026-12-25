@@ -35,6 +35,7 @@ const useUpstream = (type, id) =>
 	useQuery({
 		queryKey: [`${type}-upstream`, id],
 		queryFn: () => fetchUpstream(type, id),
+		gcTime: 0,
 	});
 
 const useSetUpstream = (type) =>

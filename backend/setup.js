@@ -168,7 +168,7 @@ const setupDefaultSettings = async () => {
  * @returns {Promise}
  */
 const setupCertbotPlugins = async () => {
-	const certificates = await certificateModel.query().where("is_deleted", 0).andWhere("provider", "letsencrypt");
+	const certificates = await certificateModel.query().where("is_deleted", 0).andWhere("provider", "acme");
 
 	if (certificates?.length > 0) {
 		const plugins = [];
@@ -207,9 +207,7 @@ const setupCertbotPlugins = async () => {
  * @returns {Promise}
  */
 const removeOrphanedCertbotFiles = async () => {
-	const ids = new Set(
-		(await certificateModel.query().where("provider", "letsencrypt").select("id")).map(({ id }) => id),
-	);
+	const ids = new Set((await certificateModel.query().where("provider", "acme").select("id")).map(({ id }) => id));
 
 	let renewalFiles;
 	try {
@@ -223,7 +221,7 @@ const removeOrphanedCertbotFiles = async () => {
 		const id = Number(file.match(regRenewalConf)?.groups.id);
 		if (!id || ids.has(id)) continue;
 		await internalCertificate.removeCertbotFiles(id);
-		logger.warn(`Removed the Certbot files of Cert #${id}, since there is no Certbot certificate with this id`);
+		logger.warn(`Removed the Certbot files of Cert #${id}, since there is no ACME certificate with this id`);
 	}
 };
 
