@@ -251,7 +251,58 @@ not valid
 		whitelist_hits: null,
 		average_lapi_ms: 500,
 		average_parsing_ms: null,
+		bot_challenge_metrics_present: false,
+		bot_requested: null,
+		bot_submitted: null,
+		bot_accepted: null,
+		bot_rejected: null,
+		bot_exempt: null,
+		bot_exempt_reasons: [],
 	});
+});
+
+// The counter names and label shapes are verbatim from the eval-VM 6060 metrics
+// listener during the appsec-bot-challenge trial (probe #3): requested,
+// submitted, accepted, rejected, exempt{reason}, keyed per appsec engine and
+// source. Absent counters (a runtime that never challenged) must read as null,
+// not 0, so the dashboard can tell "no challenge traffic yet" apart from 0.
+it("bot challenge funnel counters are summarized per family with per-reason exempt breakdown", () => {
+	const summary = summarizeCrowdsecMetrics(
+		parsePrometheusText(`
+cs_appsec_challenge_requested_total{appsec_engine="appsec",source="172.18.0.3"} 8
+cs_appsec_challenge_submitted_total{appsec_engine="appsec",source="172.18.0.3"} 5
+cs_appsec_challenge_accepted_total{appsec_engine="appsec",source="172.18.0.3"} 3
+cs_appsec_challenge_accepted_total{appsec_engine="appsec",source="172.18.0.4"} 1
+cs_appsec_challenge_rejected_total{appsec_engine="appsec",source="172.18.0.3"} 2
+cs_appsec_challenge_exempt_total{appsec_engine="appsec",reason="api",source="172.18.0.3"} 6
+cs_appsec_challenge_exempt_total{appsec_engine="appsec",reason="static",source="172.18.0.3"} 2
+cs_appsec_challenge_kepoch_generated_total 1
+`),
+	);
+	assert.equal(summary.bot_challenge_metrics_present, true);
+	assert.equal(summary.bot_requested, 8);
+	assert.equal(summary.bot_submitted, 5);
+	// accepted rides two source labels: the summary sums across the family
+	assert.equal(summary.bot_accepted, 4);
+	assert.equal(summary.bot_rejected, 2);
+	assert.equal(summary.bot_exempt, 8);
+	// exempt reasons are ranked by count, ties by name, like the other top-N lists
+	assert.deepEqual(summary.bot_exempt_reasons, [
+		{ name: "api", count: 6 },
+		{ name: "static", count: 2 },
+	]);
+});
+
+it("bot challenge fields degrade to null when the challenge family is absent", () => {
+	// a non-challenge sample must not flip presence; only the family does
+	const summary = summarizeCrowdsecMetrics(parsePrometheusText("cs_appsec_reqs_total 4"));
+	assert.equal(summary.bot_challenge_metrics_present, false);
+	assert.equal(summary.bot_requested, null);
+	assert.equal(summary.bot_submitted, null);
+	assert.equal(summary.bot_accepted, null);
+	assert.equal(summary.bot_rejected, null);
+	assert.equal(summary.bot_exempt, null);
+	assert.deepEqual(summary.bot_exempt_reasons, []);
 });
 
 it("parser node counters are used when source-level parser metrics are absent", () => {

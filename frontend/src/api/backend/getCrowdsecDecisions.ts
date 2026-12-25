@@ -172,6 +172,16 @@ export interface CrowdsecMetrics {
 	whitelistHits?: number | null;
 	averageLapiMs?: number | null;
 	averageParsingMs?: number | null;
+	// Bot challenge funnel (appsec-bot-challenge collection, probe #3). The
+	// family is absent until the challenge runtime has served a stage, so
+	// null means "not wired / never exercised", never zero traffic.
+	botChallengeMetricsPresent?: boolean;
+	botRequested?: number | null;
+	botSubmitted?: number | null;
+	botAccepted?: number | null;
+	botRejected?: number | null;
+	botExempt?: number | null;
+	botExemptReasons?: { name: string; count: number }[];
 }
 
 export interface CrowdsecCrsControl {
