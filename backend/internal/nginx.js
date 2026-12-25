@@ -271,6 +271,8 @@ const internalNginx = {
 		if (host_type === "proxy_host") host.upstreams = await internalNginx.renderUpstreams(host);
 		if (host.forwarding_host) host.zone_size = await utils.getZoneSize([{ host: host.forwarding_host }]);
 
+		const originalLocations = host.locations ? [...host.locations] : [];
+
 		if (host.locations) {
 			for (const location of host.locations) {
 				if (location.npmplus_auth_request === "global") {
@@ -317,40 +319,57 @@ const internalNginx = {
 				if (authRequestProviders.includes(provider)) host[`create_${provider}_locations`] = true;
 			}
 
-			const originalLocations = [...host.locations];
 			host.locations = await internalNginx.renderLocations(host);
+		}
 
-			for (const provider of authRequestProviders) {
-				let effectiveUpstream = "";
+		for (const provider of authRequestProviders) {
+			let effectiveUpstream = "";
 
-				if (
-					(host.npmplus_auth_request === provider ||
-						(provider === "authentik" && host.npmplus_auth_request === "authentik-send-basic-auth")) &&
-					utils.isValidAuthRequestUpstream(host.npmplus_auth_request_upstream)
-				) {
-					effectiveUpstream = host.npmplus_auth_request_upstream;
-				} else {
-					for (const location of originalLocations) {
-						if (
-							location.enabled !== false &&
-							(location.npmplus_auth_request === provider ||
-								(provider === "authentik" &&
-									location.npmplus_auth_request === "authentik-send-basic-auth")) &&
-							utils.isValidAuthRequestUpstream(location.npmplus_auth_request_upstream)
-						) {
-							effectiveUpstream = location.npmplus_auth_request_upstream;
-							break;
-						}
+			if (
+				(host.npmplus_auth_request === provider ||
+					(provider === "authentik" && host.npmplus_auth_request === "authentik-send-basic-auth")) &&
+				utils.isValidAuthRequestUpstream(host.npmplus_auth_request_upstream)
+			) {
+				effectiveUpstream = host.npmplus_auth_request_upstream;
+			} else {
+				for (const location of originalLocations) {
+					if (
+						location.enabled !== false &&
+						(location.npmplus_auth_request === provider ||
+							(provider === "authentik" &&
+								location.npmplus_auth_request === "authentik-send-basic-auth")) &&
+						utils.isValidAuthRequestUpstream(location.npmplus_auth_request_upstream)
+					) {
+						effectiveUpstream = location.npmplus_auth_request_upstream;
+						break;
 					}
 				}
+			}
 
-				host[`auth_request_${provider}_upstream_resolved`] = effectiveUpstream;
+			host[`auth_request_${provider}_upstream_resolved`] = effectiveUpstream;
 
-				const upstream = effectiveUpstream || process.env[`AUTH_REQUEST_${provider.toUpperCase()}_UPSTREAM`];
-				if (upstream) {
-					host[`auth_request_${provider}_zone_size`] = await utils.getZoneSize([
-						{ host: new URL(upstream).hostname },
-					]);
+			const upstream = effectiveUpstream || process.env[`AUTH_REQUEST_${provider.toUpperCase()}_UPSTREAM`];
+			if (upstream) {
+				host[`auth_request_${provider}_zone_size`] = await utils.getZoneSize([
+					{ host: new URL(upstream).hostname },
+				]);
+			}
+		}
+
+		if (host_type === "proxy_host") {
+			// A selected provider whose upstream cannot resolve would render
+			// `zone <upstream> k;` with an empty size and break `nginx -t` for the
+			// whole instance (issue #163) - fail this host instead with a clear reason.
+			for (const provider of authRequestProviders) {
+				const selected =
+					host.npmplus_auth_request === provider ||
+					(provider === "authentik" && host.npmplus_auth_request === "authentik-send-basic-auth") ||
+					host[`create_${provider}_locations`] === true;
+				if (selected && host[`auth_request_${provider}_zone_size`] === undefined) {
+					throw new errs.ValidationError(
+						`auth-request provider ${provider} is selected for proxy host ${host.id} but no upstream resolves; ` +
+							`set npmplus_auth_request_upstream or the AUTH_REQUEST_${provider.toUpperCase()}_UPSTREAM environment variable`,
+					);
 				}
 			}
 		}
