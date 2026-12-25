@@ -178,23 +178,38 @@ docker() {
         # The fresh-install bouncer conf must drop unreadable bodies (fail closed),
         # matching rootfs/etc/crowdsec.conf.example, not pass them through.
         self.assertIn("APPSEC_DROP_UNREADABLE_BODY=true", INSTALLER)
-        self.assertNotIn("APPSEC_DROP_UNREADABLE_BODY=false", INSTALLER.replace(
-            "s|^APPSEC_DROP_UNREADABLE_BODY=false|APPSEC_DROP_UNREADABLE_BODY=true|", ""))
+        # Tolerate the convergence helpers' own pattern strings (sed + guard);
+        # the assertion is that no *seeded default* passes bodies through.
+        scrubbed = INSTALLER.replace(
+            "s|^APPSEC_DROP_UNREADABLE_BODY=false|APPSEC_DROP_UNREADABLE_BODY=true|", "")
+        scrubbed = scrubbed.replace("'^APPSEC_DROP_UNREADABLE_BODY=false'", "")
+        self.assertNotIn("APPSEC_DROP_UNREADABLE_BODY=false", scrubbed)
 
     def test_appsec_drop_unreadable_body_converges_on_upgrade(self):
-        # rc.1 shipped APPSEC_DROP_UNREADABLE_BODY=false; the existing-conf update
-        # branch must converge it to true (rigid fail-closed default, 2026-12-24
-        # boundary reversal) and add the line when a pre-rc.1 conf predates it.
-        existing_branch = re.search(
-            r"# existing conf:.*?\n(\t\t.*)", INSTALLER, re.S,
+        # rc.1 shipped the pass-through default for unreadable bodies; upgrades
+        # must converge it to true (rigid fail-closed default, 2026-12-24
+        # boundary reversal). Two wiring points, both measured on the eval VM
+        # 2026-12-25: the safe-update wrapper only ever executes the --update
+        # branch, so the update flow itself must call the convergence; the
+        # deploy section's existing-conf branch additionally covers manual
+        # reconfigure runs.
+        m = re.search(
+            r"converge_bouncer_fail_closed_defaults\(\) \{(.*?)\n\}", INSTALLER, re.S,
         )
-        self.assertIsNotNone(existing_branch, "existing-conf update branch not found")
-        branch = existing_branch.group(1)
+        self.assertIsNotNone(m, "update-flow convergence helper is not defined")
+        body = m.group(1)
         self.assertIn(
             "s|^APPSEC_DROP_UNREADABLE_BODY=false|APPSEC_DROP_UNREADABLE_BODY=true|",
-            branch, "update path must converge legacy body-drop default",
+            body, "convergence helper must flip the legacy pass-through default",
         )
-        self.assertIn("APPSEC_DROP_UNREADABLE_BODY=true", branch)
+        self.assertIn("APPSEC_DROP_UNREADABLE_BODY=true", body)
+        start = INSTALLER.index('say "updating"')
+        end = INSTALLER.index('container_name: npmplus-caddy', start)
+        update_flow = INSTALLER[start:end]
+        self.assertIn(
+            "converge_bouncer_fail_closed_defaults", update_flow,
+            "--update flow must run the convergence (wrapper never reaches the deploy section)",
+        )
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="npmplus-recovery-")

@@ -11,7 +11,7 @@ set -euo pipefail
 
 # bump this on every meaningful change - the script compares it against the
 # copy on github at startup and tells the operator when theirs is stale
-SCRIPT_VERSION="1.73"
+SCRIPT_VERSION="1.74"
 
 DATA_DIR="/opt/npmplus"
 CROWDSEC_DIR="/opt/crowdsec"
@@ -2357,6 +2357,26 @@ ensure_crowdsec_metrics_port() {
 	mv "$tmp" "$COMPOSE_FILE"
 }
 
+converge_bouncer_fail_closed_defaults() {
+	# The 2026-12-24 boundary reversal made dropping unreadable request bodies
+	# the rigid fail-closed default, but v2.17.1-mangyan1.rc.1 seeded the conf
+	# with the pass-through default and only fresh installs get the new seed.
+	# The safe-update wrapper never reaches the deploy section below, so the
+	# update flow must converge existing installs itself (eval VM, 2026-12-25).
+	local conf="$DATA_DIR/crowdsec/crowdsec.conf"
+	[[ -s "$conf" ]] || return 0
+	if ! grep -q '^APPSEC_DROP_UNREADABLE_BODY=' "$conf"; then
+		printf 'APPSEC_DROP_UNREADABLE_BODY=true\n' >>"$conf"
+		say "added fail-closed unreadable-body default to the bouncer config"
+	elif grep -q '^APPSEC_DROP_UNREADABLE_BODY=false' "$conf"; then
+		say "converging the legacy unreadable-body default to fail-closed"
+		sed -i "s|^APPSEC_DROP_UNREADABLE_BODY=false|APPSEC_DROP_UNREADABLE_BODY=true|" "$conf"
+		# the bouncer reads this env file at container start; make the change
+		# effective even when this update does not recreate the container
+		docker restart npmplus >/dev/null 2>&1 || true
+	fi
+}
+
 normalize_crowdsec_appsec_acquisition() {
 	local acquisition="$CROWDSEC_DIR/conf/acquis.d/npmplus.yaml"
 	[[ -s "$acquisition" ]] || return 0
@@ -4400,6 +4420,7 @@ if [[ "${1:-}" == "--update" ]]; then
 		set_compose_service_image crowdsec "$CROWDSEC_IMAGE"
 		ensure_crowdsec_metrics_port
 		normalize_crowdsec_appsec_acquisition
+		converge_bouncer_fail_closed_defaults
 		if [[ "$ENABLE_APPSEC_ON_UPDATE" == "true" || "$ENABLE_CRS_ON_UPDATE" == "true" ]]; then
 			enable_crowdsec_appsec
 		fi
