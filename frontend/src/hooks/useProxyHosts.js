@@ -1,12 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { getProxyHosts } from "src/api/backend";
 
-const fetchProxyHosts = (expand) => getProxyHosts(expand);
+const proxyHostsTableQuery = {
+	queryKey: ["proxy-hosts", "table"],
+	queryFn: () => getProxyHosts(["owner", "access_lists", "certificate", "mtls_certificate"]),
+};
 
-const useProxyHosts = (expand) =>
+const useProxyHostsTable = () => useQuery(proxyHostsTableQuery);
+
+const useProxyHosts = () =>
 	useQuery({
-		queryKey: ["proxy-hosts", { expand }],
-		queryFn: () => fetchProxyHosts(expand),
+		queryKey: ["proxy-hosts"],
+		queryFn: () => getProxyHosts(),
+		gcTime: 0,
 	});
 
-export { useProxyHosts };
+export { proxyHostsTableQuery, useProxyHosts, useProxyHostsTable };

@@ -1,12 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getSetting, updateSetting } from "src/api/backend";
 
-const fetchSetting = (id) => getSetting(id);
-
 const useSetting = (id) =>
 	useQuery({
 		queryKey: ["setting", id],
-		queryFn: () => fetchSetting(id),
+		queryFn: () => getSetting(id),
+		gcTime: 0,
 	});
 
 const useSetSetting = () =>

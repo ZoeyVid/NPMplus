@@ -12,7 +12,7 @@ const showUserModal = (id) => {
 };
 
 const UserModal = ({ id, remove, close, formRef }) => {
-	const { data, isPending, error } = useUser(id);
+	const { data, isPending, error } = useUser(id, "modal");
 	const { data: currentUser, isPending: currentIsPending } = useUser("me");
 	const { mutateAsync: setUser } = useSetUser();
 	const [errorMsg, setErrorMsg] = useState(null);

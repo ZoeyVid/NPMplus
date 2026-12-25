@@ -46,6 +46,7 @@ const useProxyHost = (id) =>
 	useQuery({
 		queryKey: ["proxy-host", id],
 		queryFn: () => fetchProxyHost(id),
+		gcTime: 0,
 	});
 
 const useSetProxyHost = () =>

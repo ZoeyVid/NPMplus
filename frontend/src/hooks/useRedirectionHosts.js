@@ -1,12 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRedirectionHosts } from "src/api/backend";
 
-const fetchRedirectionHosts = (expand) => getRedirectionHosts(expand);
+const redirectionHostsTableQuery = {
+	queryKey: ["redirection-hosts", "table"],
+	queryFn: () => getRedirectionHosts(["owner", "certificate", "mtls_certificate"]),
+};
 
-const useRedirectionHosts = (expand) =>
+const useRedirectionHostsTable = () => useQuery(redirectionHostsTableQuery);
+
+const useRedirectionHosts = () =>
 	useQuery({
-		queryKey: ["redirection-hosts", { expand }],
-		queryFn: () => fetchRedirectionHosts(expand),
+		queryKey: ["redirection-hosts"],
+		queryFn: () => getRedirectionHosts(),
+		gcTime: 0,
 	});
 
-export { useRedirectionHosts };
+export { redirectionHostsTableQuery, useRedirectionHosts, useRedirectionHostsTable };
