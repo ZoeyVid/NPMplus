@@ -51,15 +51,15 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 			forwardScheme: data?.forwardScheme,
 			forwardHost: data?.forwardHost,
 			forwardPort: String(data?.forwardPort || ""),
-			npmplusAccessListIds: data?.accessLists.map((accessList) => accessList.id),
+			npmplusAccessListIds: data?.accessLists?.map((accessList) => accessList.id) ?? [],
 			npmplusAccessListType: data?.npmplusAccessListType,
 			// Locations tab
-			locations: data?.locations.map(({ id: locationId, proxyHostId, accessLists, ...location }) =>
+			locations: (data?.locations ?? []).map(({ id: locationId, proxyHostId, accessLists, ...location }) =>
 				createUiLocation({
 					...location,
 					forwardPort: location.forwardPort || "",
 					npmplusLocationConfig: stripAdminConfig ? "" : location.npmplusLocationConfig,
-					npmplusAccessListIds: accessLists.map((accessList) => accessList.id),
+					npmplusAccessListIds: accessLists?.map((accessList) => accessList.id) ?? [],
 				}),
 			),
 			// SSL tab
