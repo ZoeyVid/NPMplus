@@ -714,7 +714,7 @@ it("stored nginx-syntax payloads are neutralized when configs regenerate", {
 		body: { forward_port: 8081 },
 	});
 	assert.equal(updated.status, 400, updated.text);
-	assert.match(updated.body.message, /no upstream resolves/u);
+	assert.match(updated.body.error.message, /no upstream resolves/u);
 
 	const stale = readFileSync(`/data/nginx/proxy_host/${created.body.id}.conf`, { encoding: "utf-8" });
 	assert.ok(
