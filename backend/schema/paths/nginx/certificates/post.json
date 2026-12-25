@@ -25,7 +25,7 @@
 							"if": {
 								"properties": {
 									"provider": {
-										"const": "letsencrypt"
+										"const": "acme"
 									}
 								}
 							},
@@ -67,7 +67,7 @@
 								"if": {
 									"properties": {
 										"provider": {
-											"const": "letsencrypt"
+											"const": "acme"
 										}
 									}
 								},
@@ -131,7 +131,7 @@
 					}
 				},
 				"example": {
-					"provider": "letsencrypt",
+					"provider": "acme",
 					"domain_names": [
 						"test.example.com"
 					]
@@ -152,7 +152,7 @@
 								"id": 5,
 								"created_on": "2024-10-09 05:28:35",
 								"owner_user_id": 1,
-								"provider": "letsencrypt",
+								"provider": "acme",
 								"nice_name": "test.example.com",
 								"domain_names": [
 									"test.example.com"
