@@ -714,16 +714,23 @@ it("stored nginx-syntax payloads are neutralized when configs regenerate", {
 		body: { forward_port: 8081 },
 	});
 	assert.equal(updated.status, 400, updated.text);
-	assert.match(updated.body.message, /no upstream resolves/);
+	assert.match(updated.body.message, /no upstream resolves/u);
 
 	const stale = readFileSync(`/data/nginx/proxy_host/${created.body.id}.conf`, { encoding: "utf-8" });
-	assert.ok(!stale.includes("pwn-stored") && !stale.includes("upstream z"), "rejected update leaked stored payloads into the config");
+	assert.ok(
+		!stale.includes("pwn-stored") && !stale.includes("upstream z"),
+		"rejected update leaked stored payloads into the config",
+	);
 
 	// recovering with an explicit valid upstream regenerates the config, and
 	// the still-stored hostile acl address is neutralized at render time
 	const recovered = await api("PUT", `/api/nginx/proxy-hosts/${created.body.id}`, {
 		cookie: adminCookie,
-		body: { forward_port: 8081, npmplus_auth_request: "anubis", npmplus_auth_request_upstream: "http://127.0.0.1:8923" },
+		body: {
+			forward_port: 8081,
+			npmplus_auth_request: "anubis",
+			npmplus_auth_request_upstream: "http://127.0.0.1:8923",
+		},
 	});
 	assert.equal(recovered.status, 200, recovered.text);
 
