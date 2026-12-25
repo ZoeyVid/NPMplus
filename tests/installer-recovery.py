@@ -587,5 +587,100 @@ RULES
         self.assertFalse(Path(str(restored) + "-shm").exists())
 
 
+    def test_detection_pass_classifies_hosts(self):
+        # The upgrade-time detection pass classifies active proxy hosts from the
+        # last 7 days of alog-format access logs and exempts only clearly-API
+        # hosts from the AppSec challenge; a pre-migration database without the
+        # flag column must degrade to report-only instead of crashing (Review
+        # Focus #4), and stale browser traffic outside the window must not
+        # change the classification.
+        import shutil
+        from datetime import datetime, timedelta, timezone
+
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is required for the host detection pass")
+        script = Path(__file__).resolve().parents[1] / "rootfs" / "usr" / "local" / "bin" / "npmplus-host-detection.mjs"
+        self.assertTrue(script.is_file(), "the detection pass script must ship in the image rootfs")
+
+        def stamp(days_ago):
+            when = datetime.now(timezone.utc) - timedelta(days=days_ago)
+            months = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+            return f"[{when.day:02d}/{months[when.month - 1]}/{when.year}:{when.hour:02d}:{when.minute:02d}:{when.second:02d} +0000]"
+
+        def alog(host, ua, content_type, request="GET / HTTP/2.0", when=None):
+            return (f"{stamp(1) if when is None else when} {host}:443 10.0.0.5 0.123 \"{request}\" "
+                    f"200 2048 \"-\" \"{ua}\" \"-\" \"{content_type}\" "
+                    f"TLSv1.3 TLS_AES_256_GCM_SHA384 X25519 MISS 10.0.0.5 51234\n")
+
+        database = self.root / "database.sqlite"
+        connection = sqlite3.connect(database)
+        connection.executescript(
+            "CREATE TABLE proxy_host (id INTEGER PRIMARY KEY, domain TEXT NOT NULL,"
+            " forward_host TEXT, enabled INTEGER NOT NULL DEFAULT 1,"
+            " npmplus_disable_crowdsec_appsec INTEGER NOT NULL DEFAULT 0);"
+            "INSERT INTO proxy_host (id, domain, enabled) VALUES"
+            " (1, 'app.example.com', 1), (2, 'api.example.com', 1),"
+            " (3, 'mixed.example.com', 1), (4, 'idle.example.com', 1);"
+        )
+        connection.commit()
+        connection.close()
+
+        logs = self.root / "logs"
+        logs.mkdir()
+        browser_ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+        with (logs / "access.log").open("w", newline="") as handle:
+            handle.write(alog("app.example.com", browser_ua, "text/html; charset=utf-8"))
+            handle.write(alog("api.example.com", "curl/8.4.0", "application/json", "POST /v1/items HTTP/1.1"))
+            handle.write(alog("api.example.com", "python-requests/2.32", "application/json", "GET /v1/items HTTP/1.1"))
+            handle.write(alog("api.example.com", browser_ua, "text/html", "GET / HTTP/1.1", when=stamp(30)))
+            handle.write(alog("mixed.example.com", browser_ua, "text/html"))
+            handle.write(alog("mixed.example.com", "curl/8.4.0", "application/json", "GET /api/health HTTP/1.1"))
+
+        def run_pass(*extra):
+            return subprocess.run(
+                [node, str(script), "--db", str(database), "--logs", str(logs), *extra],
+                capture_output=True, text=True,
+            )
+
+        report = run_pass("--apply")
+        self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+        rows = {}
+        for line in report.stdout.splitlines():
+            fields = line.split("\t")
+            if len(fields) >= 4:
+                rows[fields[0]] = fields
+        self.assertEqual(
+            [rows[host][1] for host in ("app.example.com", "api.example.com", "mixed.example.com", "idle.example.com")],
+            ["browser", "api-only", "mixed", "browser"],
+            report.stdout,
+        )
+        self.assertEqual(rows["api.example.com"][2], "exempt-challenge")
+        self.assertIn("--host-id", rows["api.example.com"][3])
+        self.assertIn("inactive", rows["idle.example.com"][2])
+
+        connection = sqlite3.connect(database)
+        flags = dict(connection.execute("SELECT domain, npmplus_disable_crowdsec_appsec FROM proxy_host"))
+        connection.close()
+        self.assertEqual(flags, {
+            "app.example.com": 0, "api.example.com": 1,
+            "mixed.example.com": 0, "idle.example.com": 0,
+        })
+
+        legacy = self.root / "legacy.sqlite"
+        connection = sqlite3.connect(legacy)
+        connection.executescript(
+            "CREATE TABLE proxy_host (id INTEGER PRIMARY KEY, domain TEXT NOT NULL,"
+            " forward_host TEXT, enabled INTEGER NOT NULL DEFAULT 1);"
+            "INSERT INTO proxy_host (id, domain, enabled) VALUES (1, 'api.example.com', 1);")
+        connection.commit()
+        connection.close()
+        degraded = subprocess.run(
+            [node, str(script), "--db", str(legacy), "--logs", str(logs), "--apply"],
+            capture_output=True, text=True)
+        self.assertEqual(degraded.returncode, 0, degraded.stdout + degraded.stderr)
+        self.assertIn("report-only", degraded.stdout + degraded.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
