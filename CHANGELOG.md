@@ -4,6 +4,19 @@ All notable changes to the NPMplus Security Fork are documented here. The fork u
 
 ## Unreleased
 
+## v2.17.1-mangyan1.rc.3 - 2026-12-26
+
+Third release candidate of the 2.17.1 line: the CrowdSec bot-challenge campaign reaches its default-on form, alongside the CRS control daemon, the bot-detection funnel metrics and two upstream reconciliations.
+
+- The CrowdSec AppSec bot challenge now ships enabled on every install: the installer converges the acquisition onto the documented posture (`appsec-bot-challenge-scoring` with the `scoring-balanced` `>= 75` threshold, plus the search-engine, AI-crawler and API-path exclusions) and writes an operator overlay carrying `default_remediation: ban` and a persistent challenge `master_secret` generated once at mode 600 — without it the agent uses an ephemeral secret and every restart silently invalidates all issued challenge cookies. Readiness is gated on the agent's own `WAF challenge runtime initialized` log line rather than the container health flip, so an install never completes inside the bouncer's fail-closed window; custom acquisition layouts and operator-owned policy files are refused, never rewritten.
+- The challenge page itself is reachable under the fork's strict CSP (`fix/appsec-challenge-csp`), the AppSec health endpoint reports truthfully (`fix/crowdsec-appsec-healthcheck`), and rejected challenge submissions are shared with the correct alert kind so the funnel counts them (`fix/bot-rejected-share-kind`).
+- Bot-detection funnel metrics: `cscli metrics show bot-detection` and the dashboard now expose the same view (validated against the live stack: CDP-driven browsers rejected at `request score 550`), a per-host toggle turns the challenge off for selected proxy hosts, and a good-bot verification rig covers search-engine and crawler exemption behaviour.
+- CRS observation gained a socket-activated control daemon: enable/disable round-trips through the dashboard validate the acquisition as a pristine installer layout before touching it, refuse foreign entries, and remove only their own line; the same guard set learned to treat the installer's own bot-challenge overlay as managed so the fresh default posture stays dashboard-eligible.
+- Reliability fixes from the December campaign: the bouncer config converges on the update path as well as fresh installs, host detection matches domain names correctly, the auth-request leak-limit zone is regenerated on upgrade, the proxy-host modal survives legacy host entries, the footer version link resolves, and the upgrade-detection pass marks challenge configuration as converged.
+- Reconciled upstream through December 25 (three merges); every documented fork boundary survives, dependency bumps stay on the 7-day quarantine, and the nginx-auth-ldap helper was refreshed.
+
+See the [release notes](.github/release-notes/v2.17.1-mangyan1.rc.3.md) for installation and validation guidance.
+
 ## v2.17.1-mangyan1.rc.2 - 2026-12-22
 
 Second release candidate of the 2.17.1 line: the CrowdSec 1.8.3 and Anubis 1.29.1 rebuilds, the upstream geoblocking sync and the dashboard quality fixes.
