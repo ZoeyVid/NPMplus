@@ -39,8 +39,13 @@ export const botPanelState = (metrics?: CrowdsecMetrics): BotPanelState => {
 // browsers are being judged like bots (Review Focus #1's cookie-blocked case
 // surfaces here first, because a cookies-disabled browser re-challenges and
 // eventually submits malformed proofs). Null until any submission exists.
+// Deliberately uses the submission-stage count, NOT botRejected: that total
+// folds in kind="cookie" rejects (replayed/expired incoming cookies), which
+// are benign and would fake a rising rejection rate. An older backend without
+// the split field yields null ("—") rather than the mixed, misleading number.
 export const botRejectedShare = (metrics?: CrowdsecMetrics): number | null => {
-	const { submitted, rejected } = botFunnel(metrics);
+	const submitted = metrics?.botSubmitted ?? null;
+	const rejected = metrics?.botSubmissionRejected ?? null;
 	if (submitted === null || rejected === null || submitted === 0) return null;
 	return rejected / submitted;
 };

@@ -256,6 +256,7 @@ not valid
 		bot_submitted: null,
 		bot_accepted: null,
 		bot_rejected: null,
+		bot_submission_rejected: null,
 		bot_exempt: null,
 		bot_exempt_reasons: [],
 	});
@@ -285,12 +286,49 @@ cs_appsec_challenge_kepoch_generated_total 1
 	// accepted rides two source labels: the summary sums across the family
 	assert.equal(summary.bot_accepted, 4);
 	assert.equal(summary.bot_rejected, 2);
+	// unlabeled rejects are treated as submission-stage (legacy shape)
+	assert.equal(summary.bot_submission_rejected, 2);
 	assert.equal(summary.bot_exempt, 8);
 	// exempt reasons are ranked by count, ties by name, like the other top-N lists
 	assert.deepEqual(summary.bot_exempt_reasons, [
 		{ name: "api", count: 6 },
 		{ name: "static", count: 2 },
 	]);
+});
+
+// The agent emits rejected_total split by kind: protocol=crypto/PoW failure,
+// submission=RejectSubmission (the scored verdict), cookie=invalid INCOMING
+// cookie (replayed/expired — benign, not a submission failure). The rejected
+// share an operator watches must never fold cookie rejects into the
+// submission denominator; eval VM 2026-12-26 showed 2 cookie rejects against
+// 2 accepted submissions rendering a false "100% rejected".
+it("bot_submission_rejected excludes cookie-kind rejects from the submission-stage count", () => {
+	const summary = summarizeCrowdsecMetrics(
+		parsePrometheusText(`
+cs_appsec_challenge_requested_total{appsec_engine="appsec",source="172.18.0.4"} 10
+cs_appsec_challenge_submitted_total{appsec_engine="appsec",source="172.18.0.4"} 2
+cs_appsec_challenge_accepted_total{appsec_engine="appsec",kind="solved",source="172.18.0.4"} 2
+cs_appsec_challenge_rejected_total{appsec_engine="appsec",kind="cookie",reason="epoch",source="172.18.0.4"} 2
+cs_appsec_challenge_rejected_total{appsec_engine="appsec",kind="submission",reason="score",source="172.18.0.4"} 1
+cs_appsec_challenge_rejected_total{appsec_engine="appsec",kind="protocol",reason="pow",source="172.18.0.4"} 3
+`),
+	);
+	// the total still counts every kind...
+	assert.equal(summary.bot_rejected, 6);
+	// ...but the submission-stage count excludes kind="cookie"
+	assert.equal(summary.bot_submission_rejected, 4);
+});
+
+it("bot_submission_rejected is null when no rejected samples exist", () => {
+	const summary = summarizeCrowdsecMetrics(
+		parsePrometheusText(`
+cs_appsec_challenge_requested_total{appsec_engine="appsec",source="172.18.0.4"} 3
+cs_appsec_challenge_submitted_total{appsec_engine="appsec",source="172.18.0.4"} 1
+`),
+	);
+	assert.equal(summary.bot_challenge_metrics_present, true);
+	assert.equal(summary.bot_rejected, null);
+	assert.equal(summary.bot_submission_rejected, null);
 });
 
 it("bot challenge fields degrade to null when the challenge family is absent", () => {
@@ -301,6 +339,7 @@ it("bot challenge fields degrade to null when the challenge family is absent", (
 	assert.equal(summary.bot_submitted, null);
 	assert.equal(summary.bot_accepted, null);
 	assert.equal(summary.bot_rejected, null);
+	assert.equal(summary.bot_submission_rejected, null);
 	assert.equal(summary.bot_exempt, null);
 	assert.deepEqual(summary.bot_exempt_reasons, []);
 });

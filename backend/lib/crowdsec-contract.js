@@ -338,11 +338,30 @@ const summarizeCrowdsecMetrics = (samples) => {
 	];
 	const botChallengePresent = samples.some((sample) => botNames.includes(sample.name));
 	const exemptReasonCounts = new Map();
+	// rejected_total carries a kind label: protocol=crypto/PoW failure,
+	// submission=RejectSubmission (the scored verdict on a submitted proof),
+	// cookie=invalid INCOMING cookie (replayed/expired/stale-epoch). Cookie
+	// rejects say nothing about submission validation — folding them into the
+	// rejected share turns benign cookie churn into a fake "browsers judged
+	// like bots" signal (observed live: 2 cookie rejects vs 2 accepted
+	// submissions rendering 100%). Unlabeled samples predate the kind label and
+	// read as submission-stage, matching the legacy total's meaning.
+	const rejectedKindCounts = new Map();
 	for (const sample of samples) {
-		if (sample.name !== "cs_appsec_challenge_exempt_total") continue;
-		const reason = optionalString(sample.labels?.reason).toLocaleLowerCase() || "unknown";
-		exemptReasonCounts.set(reason, (exemptReasonCounts.get(reason) ?? 0) + sample.value);
+		if (sample.name === "cs_appsec_challenge_exempt_total") {
+			const reason = optionalString(sample.labels?.reason).toLocaleLowerCase() || "unknown";
+			exemptReasonCounts.set(reason, (exemptReasonCounts.get(reason) ?? 0) + sample.value);
+		} else if (sample.name === "cs_appsec_challenge_rejected_total") {
+			const kind = optionalString(sample.labels?.kind).toLocaleLowerCase() || "submission";
+			rejectedKindCounts.set(kind, (rejectedKindCounts.get(kind) ?? 0) + sample.value);
+		}
 	}
+	const submissionRejected =
+		rejectedKindCounts.size > 0
+			? [...rejectedKindCounts.entries()]
+					.filter(([kind]) => kind !== "cookie")
+					.reduce((total, [, value]) => total + value, 0)
+			: null;
 	const countOrigins = (origins) =>
 		[...decisionOriginCounts.entries()]
 			.filter(([origin]) => origins.has(origin))
@@ -380,6 +399,7 @@ const summarizeCrowdsecMetrics = (samples) => {
 		bot_submitted: botChallengePresent ? optionalSum("cs_appsec_challenge_submitted_total") : null,
 		bot_accepted: botChallengePresent ? optionalSum("cs_appsec_challenge_accepted_total") : null,
 		bot_rejected: botChallengePresent ? optionalSum("cs_appsec_challenge_rejected_total") : null,
+		bot_submission_rejected: botChallengePresent ? submissionRejected : null,
 		bot_exempt: botChallengePresent ? optionalSum("cs_appsec_challenge_exempt_total") : null,
 		bot_exempt_reasons: [...exemptReasonCounts.entries()]
 			.map(([name, count]) => ({ name, count }))

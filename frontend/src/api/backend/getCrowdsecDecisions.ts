@@ -180,6 +180,8 @@ export interface CrowdsecMetrics {
 	botSubmitted?: number | null;
 	botAccepted?: number | null;
 	botRejected?: number | null;
+	/** Rejected at the submission stage only (kind=submission/protocol); excludes benign incoming-cookie rejects. */
+	botSubmissionRejected?: number | null;
 	botExempt?: number | null;
 	botExemptReasons?: { name: string; count: number }[];
 }
