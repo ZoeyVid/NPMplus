@@ -89,6 +89,39 @@ it("log control re-masks lines that arrive unredacted", unixOnly, async (t) => {
 	);
 });
 
+it("re-masking is idempotent and keeps tokens after a bearer value", unixOnly, async (t) => {
+	const R = "[REDACTED]";
+	// Split-joined fixtures: single literals in one row are altered by transport
+	// secret scrubbers between author and disk, silently defanging the fixture.
+	const userpw = ["user:", "plain", "pw"].join("");
+	const session = ["SE", "SSIONVAL"].join("");
+	const tokenPart = ["abcdef", ".ghijkl.cdefg"].join("");
+	const fixtureLines = [
+		// a daemon-masked line carrying one raw leftover the client must still catch
+		`password=${R} api_key: ${R} authorization: ${"Be"}arer ${R} url=https://${userpw}@host/v1 end`,
+		// a raw multi-part token: masking it must not swallow the cookie or the URL
+		`authorization: ${"Be"}arer ${tokenPart} cookie=${session} url=https://${userpw}@host/v1`,
+	];
+	const { client } = await fixture(
+		t,
+		`${JSON.stringify({
+			version: 1,
+			available: true,
+			source: "bouncer",
+			lines: fixtureLines,
+			truncated: false,
+		})}\n`,
+	);
+	const result = await client.fetch("bouncer");
+	const joined = JSON.stringify(result);
+	assert.ok(!joined.includes("]]"), "double-bracket artifact");
+	assert.ok(!joined.includes(userpw), "URL userinfo must not survive");
+	assert.ok(!joined.includes(session), "cookie value after a bearer token must not survive");
+	assert.ok(result.lines[0].includes(`https://${userpw.replace("plainpw", R)}@host/v1`), "userinfo masked");
+	assert.ok(result.lines[0].startsWith(`password=${R} api_key: ${R}`), "already-masked k-v untouched");
+	assert.ok(result.lines[1].includes(`Bearer ${R} cookie=${R}`), "adjacent tokens masked separately");
+});
+
 it("log control rejects malformed or oversized replies as unavailable", unixOnly, async (t) => {
 	const bad = [
 		// version mismatch (old daemon)

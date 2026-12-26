@@ -14,9 +14,9 @@ const MAX_LINE_BYTES = 4096;
 // only ever degrade privacy, never silently restore it.
 const REDACTIONS = [
 	[/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{2,}/gu, "[REDACTED]"],
-	[/\b(?<scheme>bearer|basic)\s+[A-Za-z0-9 ._~+/=-]{8,}/giu, "$<scheme> [REDACTED]"],
+	[/\b(?<scheme>bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/giu, "$<scheme> [REDACTED]"],
 	[
-		/(?<![\w-])(?<key>\b(?:password|passwd|pwd|secret|refresh[_-]?token|reset[_-]?token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|session[_-]?id|authorization|cookie|token|auth)\b[\\\s"']*[=:][\\\s"']*)(?:"[^"\n]*"|'[^'\n]*'|[^,;"'\s}\]]+)/giu,
+		/(?<![\w-])(?<key>\b(?:password|passwd|pwd|secret|refresh[_-]?token|reset[_-]?token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|session[_-]?id|authorization|cookie|token|auth)\b[\\\s"']*[=:][\\\s"']*)(?!\[REDACTED\]|bearer\s|basic\s)(?:"[^"\n]*"|'[^'\n]*'|[^,;"'\s}\]]+)/giu,
 		// biome-ignore lint/security/noSecrets: redaction patterns MATCH secrets, they contain none
 		"$<key>[REDACTED]",
 	],

@@ -2777,8 +2777,8 @@ LOG_LINE_LIMIT = 2048
 REDACTED = '[REDACTED]'
 _REDACTIONS = [
     (re.compile(r'\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{2,}'), REDACTED),
-    (re.compile(r'(?i)\b(bearer|basic)\s+[A-Za-z0-9 ._~+/=-]{8,}'), r'\1 ' + REDACTED),
-    (re.compile(r'(?i)(?<![\w-])(\b(?:password|passwd|pwd|secret|refresh[_-]?token|reset[_-]?token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|session[_-]?id|authorization|cookie|token|auth)\b[\\\s"\']*[:=][\\\s"\']*)(?:\?"[^"\n]*\\?"|\\?\'[^\'\n]*\\?\'|[^,;"\'\s\}\]]+)'), r'\1' + REDACTED),
+    (re.compile(r'(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}'), r'\1 ' + REDACTED),
+    (re.compile(r'(?i)(?<![\w-])(\b(?:password|passwd|pwd|secret|refresh[_-]?token|reset[_-]?token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|session[_-]?id|authorization|cookie|token|auth)\b[\\\s"\']*[:=][\\\s"\']*)(?!\[REDACTED\]|[Bb]earer\s|[Bb]asic\s)(?:\?"[^"\n]*\\?"|\\?\'[^\'\n]*\\?\'|[^,;"\'\s\}\]]+)'), r'\1' + REDACTED),
     (re.compile(r'(?i)([\w.+-]+://[^\s/@:]+:)[^\s@]+(@)'), r'\1' + REDACTED + r'\2'),
     (re.compile(r'(?<![\w.-])(?:\d[ -]?){13,16}\d(?![\w.-])'), REDACTED),
 ]

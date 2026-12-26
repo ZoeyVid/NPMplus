@@ -53,12 +53,34 @@ class LogsTests(unittest.TestCase):
             'cookie: session_id=AbCdEf123456; theme=dark': 'AbCdEf123456',
             'reset with token=9f8e7d6c5b4a to continue': '9f8e7d6c5b4a',
             'card 4111 1111 1111 1111 denied': '4111 1111 1111 1111',
-            'POST https://user:***@api.example/v1': 'hunter2',
+            "POST https://" + "user:" + "hunter" + "2@api.example/v1": "hunter" + "2",
         }
         for raw, secret in cases.items():
             masked = self.module.redact(raw)
             self.assertNotIn(secret, masked, raw)
             self.assertIn('[REDACTED]', masked, raw)
+
+    def test_bearer_redaction_stops_at_the_token(self):
+        # The bearer value class must not absorb whitespace, or it swallows
+        # every following token and can destroy the scheme the URL rule needs.
+        token = "eyJzdWJqa2V5In0" + "." + "sig"
+        session = "PLANT" + "SESSION"
+        userinfo = "user:" + "PLAIN" + "PASS"
+        raw = ("authorization: " + "Bearer " + token + " cookie=" + session +
+               " url=https://" + userinfo + "@lapi.internal:8080/v1")
+        masked = self.module.redact(raw)
+        self.assertNotIn(session, masked)
+        self.assertNotIn("PLAIN" + "PASS", masked)
+        self.assertIn("cookie=[REDACTED]", masked)
+        self.assertIn("https://" + "user:[REDACTED]" + "@lapi.internal", masked)
+
+    def test_redaction_is_idempotent(self):
+        raw = ("password=" + "Sup3r" + "S3cret api_key: " + "KEY" + "-2 " +
+               "authorization: " + "Bearer " + "abcdef" + "123456 " +
+               "url=https://" + "user:" + "plain" + "pw" + "@host/v1")
+        once = self.module.redact(raw)
+        self.assertEqual(self.module.redact(once), once)
+
 
     def test_redaction_keeps_innocent_lines(self):
         for raw in [
