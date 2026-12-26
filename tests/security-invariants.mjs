@@ -278,6 +278,33 @@ const read = (path) => {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// Rule 10: bot-challenge mode switching keeps its fixed-verb protocol. The
+// route accepts exactly {mode: one of three}; the client maps mode to verb
+// through a closed literal table and never builds verb bytes from input; the
+// installer daemon dispatches only against fixed byte literals. Widening any
+// of these three surfaces lets a caller steer host configuration, which is
+// the entire threat model of the socket.
+// ---------------------------------------------------------------------------
+{
+	const route = read("backend/routes/crowdsec/bot-mode.js");
+	const client = read("backend/internal/bot-mode.js");
+	const installer = read("setup-npmplus.sh");
+	if (route !== null && client !== null && installer !== null) {
+		if ((route.match(/requireAdmin\(res\)/g) || []).length < 2)
+			fail("bot-mode-control", "the bot-mode route no longer gates both verbs on admin");
+		if (!/Object\.keys\(req\.body\)\.length !== 1/.test(route) || !/MODES\.has\(req\.body\?\.mode\)/.test(route))
+			fail("bot-mode-control", "the bot-mode route no longer pins its body to exactly one known mode key");
+		for (const verb of ["BOTMODE:BAL", "BOTMODE:PER", "BOTMODE:STR"]) {
+			if (!client.includes(verb)) fail("bot-mode-control", `client lost the fixed verb literal ${verb}`);
+		}
+		if (/`[A-Z]+:\$\{/.test(client) || /socket\.write\([^)]*\+/.test(client))
+			fail("bot-mode-control", "client builds socket verbs dynamically instead of from the closed map");
+		if (!/request in BOT_MODE_VERBS/.test(installer) || !/b'BOTMODE:BAL\\n'/.test(installer))
+			fail("bot-mode-control", "the control daemon no longer dispatches bot-mode verbs against fixed byte literals");
+	}
+}
+
 if (failures.length > 0) {
 	console.error("security invariant violations:");
 	for (const failure of failures) {
