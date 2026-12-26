@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { createStream, getStream, updateStream } from "src/api/backend";
+import { useQuery } from "@tanstack/react-query";
+import { getStream } from "src/api/backend";
 
 const fetchStream = (id) => {
 	if (id === "new") {
@@ -35,9 +35,4 @@ const useStream = (id) =>
 		gcTime: 0,
 	});
 
-const useSetStream = () =>
-	useMutation({
-		mutationFn: (values) => (values.id ? updateStream(values) : createStream(values)),
-	});
-
-export { useSetStream, useStream };
+export { useStream };

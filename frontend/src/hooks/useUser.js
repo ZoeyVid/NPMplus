@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { createUser, getUser, updateUser } from "src/api/backend";
+import { useQuery } from "@tanstack/react-query";
+import { getUser } from "src/api/backend";
 
 const fetchUser = (id) => {
 	if (id === "new") {
@@ -24,9 +24,4 @@ const useUser = (id, scope) =>
 		gcTime: 0,
 	});
 
-const useSetUser = () =>
-	useMutation({
-		mutationFn: (values) => (values.id ? updateUser(values) : createUser(values)),
-	});
-
-export { useSetUser, useUser };
+export { useUser };

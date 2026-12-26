@@ -2,6 +2,7 @@ import { IconSettings } from "@tabler/icons-react";
 import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useMemo, useState } from "react";
+import { createProxyHost, updateProxyHost } from "src/api/backend";
 import {
 	AccessFields,
 	Alert,
@@ -20,7 +21,7 @@ import {
 	showModal,
 	UpstreamHostInput,
 } from "src/components";
-import { useGroupSuggestions, useProxyHost, useProxyHosts, useSetProxyHost, useUser } from "src/hooks";
+import { useGroupSuggestions, useProxyHost, useProxyHosts, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateNumber, validateUpstreamUrl } from "src/modules/Validations";
@@ -37,7 +38,6 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useProxyHost(id);
 	const { data: allProxyHosts } = useProxyHosts();
 	const suggestions = useGroupSuggestions(allProxyHosts);
-	const { mutateAsync: setProxyHost } = useSetProxyHost();
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("proxyHosts", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
@@ -115,7 +115,7 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 		};
 
 		try {
-			await setProxyHost(payload);
+			await (payload.id ? updateProxyHost(payload) : createProxyHost(payload));
 			showObjectSuccess("proxy-host", "saved");
 			remove();
 		} catch (err) {

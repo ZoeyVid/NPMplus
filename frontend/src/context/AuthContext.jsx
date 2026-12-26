@@ -52,7 +52,6 @@ function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 		localStorage.removeItem("auth");
 		setAuthenticated(false);
 		queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "health" });
-		queryClient.getMutationCache().clear();
 	};
 
 	const logoutEverywhere = async () => {
@@ -60,7 +59,6 @@ function AuthProvider({ children, tokenRefreshInterval = 15 * 60 * 1000 }) {
 		localStorage.removeItem("auth");
 		setAuthenticated(false);
 		queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "health" });
-		queryClient.getMutationCache().clear();
 	};
 
 	const refresh = async () => {

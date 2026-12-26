@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { createDeadHost, getDeadHost, updateDeadHost } from "src/api/backend";
+import { useQuery } from "@tanstack/react-query";
+import { getDeadHost } from "src/api/backend";
 
 const fetchDeadHost = (id) => {
 	if (id === "new") {
@@ -32,9 +32,4 @@ const useDeadHost = (id) =>
 		gcTime: 0,
 	});
 
-const useSetDeadHost = () =>
-	useMutation({
-		mutationFn: (values) => (values.id ? updateDeadHost(values) : createDeadHost(values)),
-	});
-
-export { useDeadHost, useSetDeadHost };
+export { useDeadHost };

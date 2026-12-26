@@ -1,5 +1,6 @@
 import { Form, Formik } from "formik";
 import { useState } from "react";
+import { createDeadHost, updateDeadHost } from "src/api/backend";
 import {
 	Alert,
 	Button,
@@ -14,7 +15,7 @@ import {
 	SSLOptionsFields,
 	showModal,
 } from "src/components";
-import { useDeadHost, useDeadHosts, useGroupSuggestions, useSetDeadHost, useUser } from "src/hooks";
+import { useDeadHost, useDeadHosts, useGroupSuggestions, useUser } from "src/hooks";
 import { T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid } from "src/modules/Validations";
@@ -26,7 +27,6 @@ const showDeadHostModal = (id, isClone) => {
 
 const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useDeadHost(id);
-	const { mutateAsync: setDeadHost } = useSetDeadHost();
 	const { data: allDeadHosts } = useDeadHosts();
 	const suggestions = useGroupSuggestions(allDeadHosts);
 	const { data: currentUser } = useUser("me");
@@ -42,7 +42,7 @@ const DeadHostModal = ({ id, isClone, remove, close, formRef }) => {
 		};
 
 		try {
-			await setDeadHost(payload);
+			await (payload.id ? updateDeadHost(payload) : createDeadHost(payload));
 			showObjectSuccess("dead-host", "saved");
 			remove();
 		} catch (err) {
