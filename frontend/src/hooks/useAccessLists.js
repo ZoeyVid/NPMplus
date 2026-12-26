@@ -3,7 +3,7 @@ import { getAccessLists } from "src/api/backend";
 
 const accessListsTableQuery = {
 	queryKey: ["access-lists", "table"],
-	queryFn: () => getAccessLists(["owner", "items", "clients"]),
+	queryFn: () => getAccessLists(["owner", "items", "clients", "proxy_hosts"]),
 };
 
 const useAccessListsTable = () => useQuery(accessListsTableQuery);

@@ -17,6 +17,7 @@ import {
 	GravatarFormatter,
 	HasPermission,
 	IdFormatter,
+	InUseFormatter,
 	StatusFormatter,
 	ValueWithDateFormatter,
 } from "src/components";
@@ -92,7 +93,9 @@ export default function Table({
 		columnHelper.accessor((row) => (type === "proxy" ? row.proxyHostCount : row.streamCount), {
 			id: "count",
 			header: intl.formatMessage({ id: hosts }),
-			cell: (info) => <T id={`${hosts}.count`} data={{ count: info.getValue() }} />,
+			cell: (info) => (
+				<InUseFormatter proxyHosts={info.row.original.proxyHosts} streams={info.row.original.streams} />
+			),
 		}),
 		columnHelper.accessor((row) => (row.nginxOnline ? "2online" : "1offline"), {
 			id: "status",
@@ -148,17 +151,21 @@ export default function Table({
 									<IconCopy size={16} />
 									<T id="action.clone" />
 								</button>
-								<div className="dropdown-divider" />
-								<button
-									type="button"
-									className="dropdown-item"
-									onClick={() => {
-										onDelete?.(info.row.original.id);
-									}}
-								>
-									<IconTrash size={16} />
-									<T id="action.delete" />
-								</button>
+								{!(info.row.original.proxyHostCount || info.row.original.streamCount) && (
+									<>
+										<div className="dropdown-divider" />
+										<button
+											type="button"
+											className="dropdown-item"
+											onClick={() => {
+												onDelete?.(info.row.original.id);
+											}}
+										>
+											<IconTrash size={16} />
+											<T id="action.delete" />
+										</button>
+									</>
+								)}
 							</div>
 						</span>
 					</HasPermission>

@@ -13,12 +13,12 @@ import {
 } from "@tanstack/react-table";
 import {
 	ActionButton,
-	CertificateInUseFormatter,
 	DateFormatter,
 	DomainsFormatter,
 	EmptyData,
 	GravatarFormatter,
 	HasPermission,
+	InUseFormatter,
 	providerTranslations,
 } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
@@ -69,7 +69,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 				className: "w-1",
 			},
 		}),
-		columnHelper.accessor((row) => row.domainNames.join(", "), {
+		columnHelper.accessor((row) => row.niceName, {
 			id: "domainNames",
 			header: intl.formatMessage({ id: "column.name" }),
 			cell: (info) => {
@@ -80,6 +80,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 						createdOn={value.createdOn}
 						niceName={value.niceName}
 						provider={value.provider}
+						ssl
 					/>
 				);
 			},
@@ -116,7 +117,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 			cell: (info) => {
 				const r = info.row.original;
 				return (
-					<CertificateInUseFormatter
+					<InUseFormatter
 						proxyHosts={[...r.proxyHosts, ...r.mtlsProxyHosts]}
 						redirectionHosts={[...r.redirectionHosts, ...r.mtlsRedirectionHosts]}
 						deadHosts={[...r.deadHosts, ...r.mtlsDeadHosts]}

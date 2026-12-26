@@ -79,7 +79,7 @@ export default function TableWrapper() {
 										<div className="dropdown">
 											<button
 												type="button"
-												className="btn btn-sm dropdown-toggle btn-pink mt-1"
+												className="btn btn-sm dropdown-toggle btn-pink"
 												data-bs-toggle="dropdown"
 											>
 												<T id="object.add" tData={{ object: "certificate" }} />

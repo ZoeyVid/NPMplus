@@ -3,7 +3,7 @@ import { getUpstreams } from "src/api/backend";
 
 const upstreamsTableQuery = (type) => ({
 	queryKey: [`${type}-upstreams`, "table"],
-	queryFn: () => getUpstreams(type, ["owner"]),
+	queryFn: () => getUpstreams(type, ["owner", type === "proxy" ? "proxy_hosts" : "streams"]),
 });
 
 const useUpstreamsTable = (type) => useQuery(upstreamsTableQuery(type));

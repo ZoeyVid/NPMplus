@@ -16,6 +16,16 @@ const referencePattern = /^(?:https?:\/\/)?up_(?<id>\d+)(?:\/|$)/u;
 const ipPattern = /^(?:(?:[0-9]{1,3}\.){3}[0-9]{1,3}|\[[0-9a-fA-F:]+\])$/u;
 const authRequestEnvPattern = /^AUTH_REQUEST_\w+_UPSTREAM$/u;
 
+const getUpstreamId = (value) => Number(referencePattern.exec(value)?.groups.id);
+
+const getHostIds = (references, upstreamId) => {
+	const hostIds = new Set();
+	for (const [hostId, value] of references) {
+		if (getUpstreamId(value) === upstreamId) hostIds.add(hostId);
+	}
+	return hostIds;
+};
+
 const checkUpstreamData = (access, data, existingData = {}) => {
 	const combinedData = { method: "round_robin", ...existingData, ...data };
 
@@ -50,9 +60,11 @@ const createInternalUpstream = ({
 	model,
 	serverModel,
 	countField,
+	hostsField,
 	getReferences,
 	hostModel,
 	hostType,
+	hostColumns,
 	hostGraph,
 }) => {
 	const internalUpstream = {
@@ -135,12 +147,7 @@ const createInternalUpstream = ({
 			const savedRow = await internalUpstream.get(access, { id: thisData.id });
 			const offlineHosts = await hostModel
 				.query()
-				.whereIn(
-					"id",
-					(await getReferences())
-						.filter(([, value]) => Number(referencePattern.exec(value)?.groups.id) === thisData.id)
-						.map(([hostId]) => hostId),
-				)
+				.whereIn("id", [...getHostIds(await getReferences(), thisData.id)])
 				.where("npmplus_nginx_online", 0)
 				.withGraphFetched(hostGraph);
 
@@ -190,11 +197,7 @@ const createInternalUpstream = ({
 				throw new errs.ItemNotFoundError(data.id);
 			}
 
-			row[countField] = new Set(
-				(await getReferences(trx))
-					.filter(([, value]) => Number(referencePattern.exec(value)?.groups.id) === row.id)
-					.map(([hostId]) => hostId),
-			).size;
+			row[countField] = getHostIds(await getReferences(trx), row.id).size;
 
 			return row;
 		},
@@ -216,9 +219,7 @@ const createInternalUpstream = ({
 
 			if (type === "proxy") {
 				const envs = Object.keys(process.env).filter(
-					(name) =>
-						authRequestEnvPattern.test(name) &&
-						Number(referencePattern.exec(process.env[name])?.groups.id) === row.id,
+					(name) => authRequestEnvPattern.test(name) && getUpstreamId(process.env[name]) === row.id,
 				);
 				if (envs.length > 0) {
 					throw new errs.ValidationError(`Upstream is still in use by ${envs.join(", ")}`);
@@ -264,20 +265,19 @@ const createInternalUpstream = ({
 				query.andWhere("owner_user_id", access.token.getUserId(1));
 			}
 
-			if (expand) {
+			if (expand?.includes("owner")) {
 				query
-					.withGraphFetched(`[${expand.join(", ")}]`)
+					.withGraphFetched("owner")
 					.modifyGraph("owner", (builder) => builder.select("id", "name", "avatar"));
 			}
 
 			const rows = await query;
 			const references = await getReferences();
+			const hosts = expand?.includes(hostsField) && (await hostModel.query().select(hostColumns));
 			for (const row of rows) {
-				row[countField] = new Set(
-					references
-						.filter(([, value]) => Number(referencePattern.exec(value)?.groups.id) === row.id)
-						.map(([hostId]) => hostId),
-				).size;
+				const hostIds = getHostIds(references, row.id);
+				row[countField] = hostIds.size;
+				if (hosts) row[hostsField] = hosts.filter(({ id }) => hostIds.has(id));
 			}
 			return rows;
 		},
@@ -314,7 +314,7 @@ const createInternalUpstream = ({
 			const ids = new Set(
 				values
 					.filter((value) => !existingValues.includes(value))
-					.map((value) => Number(referencePattern.exec(value)?.groups.id))
+					.map(getUpstreamId)
 					.filter(Boolean),
 			);
 			if (ids.size === 0) return;
@@ -388,8 +388,10 @@ const internalProxyUpstream = createInternalUpstream({
 	model: proxyUpstreamModel,
 	serverModel: proxyUpstreamServerModel,
 	countField: "proxy_host_count",
+	hostsField: "proxy_hosts",
 	hostModel: proxyHostModel,
 	hostType: "proxy_host",
+	hostColumns: ["id", "domain_names"],
 	hostGraph: "[access_lists.[clients,items],certificate,locations.access_lists.[clients,items]]",
 	getReferences: async (trx) =>
 		[
@@ -408,7 +410,7 @@ const internalProxyUpstream = createInternalUpstream({
 				"npmplus_auth_request_upstream",
 			)),
 		].flatMap((row) => [
-			[row.id, row.forward_scheme === "path" ? undefined : row.forward_host],
+			[row.id, ["path", "empty"].includes(row.forward_scheme) ? undefined : row.forward_host],
 			[
 				row.id,
 				row.npmplus_auth_request_upstream ||
@@ -424,8 +426,10 @@ const internalStreamUpstream = createInternalUpstream({
 	model: streamUpstreamModel,
 	serverModel: streamUpstreamServerModel,
 	countField: "stream_count",
+	hostsField: "streams",
 	hostModel: streamModel,
 	hostType: "stream",
+	hostColumns: ["id", "incoming_port", "npmplus_name"],
 	hostGraph: "certificate",
 	getReferences: async (trx) =>
 		(await (trx ?? db())("stream").select("id", "forwarding_host")).map(({ id, forwarding_host }) => [

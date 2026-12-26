@@ -11,11 +11,11 @@ function TableHeader(props) {
 					{headerGroup.headers.map((header) => {
 						const { column } = header;
 						const { className } = column.columnDef.meta ?? {};
-						const sorted = column.getIsSorted();
+						const sorted = column.getIsSorted?.();
 						const label = typeof column.columnDef.header === "string" ? column.columnDef.header : null;
 						return (
 							<th key={header.id} className={className}>
-								{label && column.getCanSort() ? (
+								{label && column.getCanSort?.() ? (
 									<button
 										type="button"
 										className={cn("table-sort bg-transparent w-auto", sorted)}

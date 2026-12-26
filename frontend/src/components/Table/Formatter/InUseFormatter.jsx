@@ -6,7 +6,7 @@ const getSection = (title, items) => {
 		return null;
 	}
 	return (
-		<>
+		<div>
 			<div>
 				<strong>
 					<T id={title} />
@@ -17,7 +17,7 @@ const getSection = (title, items) => {
 					{host.domainNames.join(", ")}
 				</div>
 			))}
-		</>
+		</div>
 	);
 };
 
@@ -26,7 +26,7 @@ const getSectionStream = (items) => {
 		return null;
 	}
 	return (
-		<>
+		<div>
 			<div>
 				<strong>
 					<T id="streams" />
@@ -34,21 +34,22 @@ const getSectionStream = (items) => {
 			</div>
 			{items.map((stream) => (
 				<div key={stream.id} className="ms-1">
-					{`${stream.forwardingHost}${stream.forwardingPort ? `:${stream.forwardingPort}` : ""}`}
+					{stream.incomingPort}
+					{stream.npmplusName && <> &ndash; {stream.npmplusName}</>}
 				</div>
 			))}
-		</>
+		</div>
 	);
 };
 
-export function CertificateInUseFormatter({ proxyHosts, redirectionHosts, deadHosts, streams, isDefault }) {
+export function InUseFormatter({ proxyHosts = [], redirectionHosts = [], deadHosts = [], streams = [], isDefault }) {
 	const totalCount = proxyHosts.length + redirectionHosts.length + deadHosts.length + streams.length;
 	if (totalCount === 0 && !isDefault) {
 		return <TrueFalseFormatter value={false} falseLabel="certificate.not-in-use" />;
 	}
 
 	const popover = (
-		<>
+		<div className="d-flex flex-column gap-2">
 			{isDefault && (
 				<div>
 					<strong>
@@ -60,7 +61,7 @@ export function CertificateInUseFormatter({ proxyHosts, redirectionHosts, deadHo
 			{getSection("redirection-hosts", redirectionHosts)}
 			{getSection("dead-hosts", deadHosts)}
 			{getSectionStream(streams)}
-		</>
+		</div>
 	);
 
 	return (

@@ -326,7 +326,7 @@ const internalAccessList = {
 			)
 			.leftJoin("proxy_host", "proxy_host.id", "npmplus_proxy_host_access_list.proxy_host_id")
 			.groupBy("access_list.id")
-			.allowGraph("[owner,items,clients]")
+			.allowGraph("[owner,items,clients,proxy_hosts]")
 			.orderBy("access_list.name", "ASC");
 
 		if (access.visibility !== "all") {
@@ -336,7 +336,12 @@ const internalAccessList = {
 		if (expand) {
 			query
 				.withGraphFetched(`[${expand.join(", ")}]`)
-				.modifyGraph("owner", (builder) => builder.select("id", "name", "avatar"));
+				.modifyGraph("owner", (builder) => builder.select("id", "name", "avatar"))
+				.modifyGraph("proxy_hosts", (builder) =>
+					builder
+						.select("proxy_host.id", "proxy_host.domain_names")
+						.groupBy("proxy_host.id", "npmplus_proxy_host_access_list.access_list_id"),
+				);
 		}
 
 		return query;
