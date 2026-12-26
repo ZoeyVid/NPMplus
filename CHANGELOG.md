@@ -4,6 +4,15 @@ All notable changes to the NPMplus Security Fork are documented here. The fork u
 
 ## Unreleased
 
+## v2.17.1-mangyan1.rc.4 - 2026-12-26
+
+Supersedes rc.3 with two update-path fixes found in alpha rehearsal.
+
+- `--update` no longer aborts the whole monthly update when bot-challenge convergence declines to rewrite an operator-customized AppSec configuration list; it warns with the file to review and the rest of the update completes. The posture converges after the operator folds the six docs-listed posture lines into `/opt/crowdsec/conf/acquis.d/npmplus.yaml`, and later updates are no-ops.
+- The bot-challenge readiness check now measures from the restart timestamp instead of a fixed five-minute window, so it cannot pass on the previous boot's `WAF challenge runtime initialized` line.
+
+See the [release notes](.github/release-notes/v2.17.1-mangyan1.rc.4.md) for installation and validation guidance.
+
 ## v2.17.1-mangyan1.rc.3 - 2026-12-26
 
 Third release candidate of the 2.17.1 line: the CrowdSec bot-challenge campaign reaches its default-on form, alongside the CRS control daemon, the bot-detection funnel metrics and two upstream reconciliations.
