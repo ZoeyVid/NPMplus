@@ -400,7 +400,7 @@ const internalCertificate = {
 					(builder) => builder.select("id", "domain_names"),
 				)
 				.modifyGraph("[streams, mtls_streams]", (builder) =>
-					builder.select("id", "forwarding_host", "forwarding_port"),
+					builder.select("id", "incoming_port", "npmplus_name"),
 				);
 		}
 

@@ -4,7 +4,7 @@ import { intl, T } from "src/locale";
 import { showAccessListModal } from "src/modals";
 
 const AccessLine = ({ icon: Icon, title, children }) => (
-	<div className="d-flex align-items-center gap-2" title={title}>
+	<div className="d-flex align-items-center gap-2 text-nowrap" title={title}>
 		<Icon size={16} className="text-secondary flex-shrink-0" />
 		{children}
 	</div>
@@ -26,7 +26,7 @@ export function AccessListFormatter({ access, authRequest, locations }) {
 				<AccessLine icon={IconLock}>
 					<button
 						type="button"
-						className="p-0 border-0 bg-transparent text-primary text-start"
+						className="p-0 border-0 btn-link text-start text-wrap"
 						onClick={() => showAccessListModal(access[0].id)}
 					>
 						{access[0].name}

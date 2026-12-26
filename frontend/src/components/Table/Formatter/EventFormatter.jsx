@@ -89,10 +89,12 @@ export function EventFormatter({ row }) {
 		<div className="flex-fill">
 			<div className="font-weight-medium">
 				{getIcon(row)}
-				<T id={`object.event.${row.action}`} tData={{ object: row.objectType }} />
-				&nbsp; &mdash; <span className="badge">{getEventValue(row)}</span>
+				<T id={`object.event.${row.action}`} tData={{ object: row.objectType }} /> &mdash;{" "}
+				<span className={cn("badge", { "font-monospace": row.meta?.domainNames?.length })}>
+					{getEventValue(row)}
+				</span>
 			</div>
-			<div className="text-secondary mt-1">{formatDateTime(row.createdOn)}</div>
+			<div className="text-secondary small mt-1">{formatDateTime(row.createdOn)}</div>
 		</div>
 	);
 }

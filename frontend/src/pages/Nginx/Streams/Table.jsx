@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-table";
 import {
 	CertificateFormatter,
+	DestinationFormatter,
 	EditButton,
 	EmptyData,
 	GravatarFormatter,
@@ -90,7 +91,14 @@ export default function Table({
 		columnHelper.accessor((row) => forwardingSummary(row, upstreams), {
 			id: "destination",
 			header: intl.formatMessage({ id: "column.destination" }),
-			cell: (info) => info.getValue(),
+			cell: (info) => (
+				<DestinationFormatter
+					type="stream"
+					value={info.getValue()}
+					host={info.row.original.forwardingHost}
+					upstreams={upstreams}
+				/>
+			),
 		}),
 		columnHelper.accessor(
 			(row) => {
@@ -109,14 +117,14 @@ export default function Table({
 				cell: (info) => {
 					const value = info.row.original;
 					return (
-						<>
+						<div className="badges-list">
 							{value.tcpForwarding ? (
-								<span className="badge badge-lg font-monospace">
+								<span className="badge font-monospace">
 									<T id="streams.tcp" />
 								</span>
 							) : null}
 							{value.npmplusProxyProtocolForwarding ? (
-								<span className="badge badge-lg font-monospace">
+								<span className="badge font-monospace">
 									<T
 										id={
 											value.npmplusProxyProtocolForwarding === 1
@@ -127,16 +135,16 @@ export default function Table({
 								</span>
 							) : null}
 							{value.npmplusProxyTls ? (
-								<span className="badge badge-lg font-monospace">
+								<span className="badge font-monospace">
 									<T id="streams.tls" />
 								</span>
 							) : null}
 							{value.udpForwarding ? (
-								<span className="badge badge-lg font-monospace">
+								<span className="badge font-monospace">
 									<T id="streams.udp" />
 								</span>
 							) : null}
-						</>
+						</div>
 					);
 				},
 			},

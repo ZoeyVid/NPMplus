@@ -6,7 +6,7 @@ export function TrueFalseFormatter({
 	trueLabel = "enabled",
 	trueColor = "lime",
 	falseLabel = "disabled",
-	falseColor = "red",
+	falseColor = "secondary",
 }) {
 	return (
 		<span className={cn("status", `status-${value ? trueColor : falseColor}`)}>

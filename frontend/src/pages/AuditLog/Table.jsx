@@ -1,3 +1,4 @@
+import { IconEye } from "@tabler/icons-react";
 import {
 	createColumnHelper,
 	createSortedRowModel,
@@ -8,9 +9,9 @@ import {
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
-import { EventFormatter, GravatarFormatter } from "src/components";
+import { ActionButton, EventFormatter, GravatarFormatter } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
-import { intl, T } from "src/locale";
+import { intl } from "src/locale";
 
 const features = tableFeatures({
 	rowSortingFeature,
@@ -48,21 +49,16 @@ export default function Table({ data, isFetching, onSelectItem }) {
 		columnHelper.accessor((row) => row.npmplusIp, {
 			id: "ip",
 			header: intl.formatMessage({ id: "audit-log.ip" }),
-			cell: (info) => info.getValue() || "-",
+			cell: (info) => info.getValue() || <span className="text-secondary">—</span>,
 		}),
 		columnHelper.display({
 			id: "details",
 			cell: (info) => (
-				<button
-					type="button"
-					className="btn btn-action btn-sm px-1"
-					onClick={(e) => {
-						e.preventDefault();
-						onSelectItem?.(info.row.original);
-					}}
-				>
-					<T id="action.view-details" />
-				</button>
+				<ActionButton
+					icon={IconEye}
+					label="action.view-details"
+					onClick={() => onSelectItem?.(info.row.original)}
+				/>
 			),
 			meta: {
 				className: "text-end w-1",

@@ -14,7 +14,11 @@ const DomainLink = ({ domain, color, ssl }) => {
 			target="_blank"
 			rel="noopener"
 			onClick={onClick}
-			className={cn("badge", color ? `bg-${color}-lt` : null, "font-monospace", "me-2")}
+			className={cn(
+				"badge",
+				color ? `bg-${color}-lt` : null,
+				"justify-content-start font-monospace text-start text-wrap text-break",
+			)}
 		>
 			{domain}
 		</a>
@@ -26,14 +30,14 @@ export function DomainsFormatter({ domains, createdOn, niceName, provider, color
 
 	if (domains.length === 0 && !niceName) {
 		elms.push(
-			<span key="nice-name" className="badge bg-danger-lt me-2">
+			<span key="nice-name" className="badge bg-danger-lt">
 				<T id="unknown" />
 			</span>,
 		);
 	}
 	if (niceName && provider !== "acme") {
 		elms.push(
-			<span key="nice-name" className="badge bg-info-lt me-2">
+			<span key="nice-name" className="badge bg-info-lt">
 				{niceName}
 			</span>,
 		);
@@ -43,8 +47,8 @@ export function DomainsFormatter({ domains, createdOn, niceName, provider, color
 
 	return (
 		<div className="flex-fill">
-			<div className="font-weight-medium">{elms}</div>
-			<div className="text-secondary mt-1">
+			<div className="badges-list font-weight-medium">{elms}</div>
+			<div className="text-secondary small text-nowrap mt-1">
 				<T id="created-on" data={{ date: formatDateTime(createdOn) }} />
 			</div>
 		</div>
