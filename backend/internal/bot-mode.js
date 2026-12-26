@@ -72,7 +72,8 @@ export const createBotModeControl = (socketPath = "/run/npmplus-crs-control/cont
 				return { accepted: true, state: data.state };
 			if (data?.accepted === false && REASONS.has(data.reason))
 				throw publicError(`crowdsec.bot-mode.control-${data.reason}`, data.reason === "cooldown" ? 429 : 409);
-			if (data?.accepted === false && data.reason === "invalid") throw publicError("crowdsec.bot-mode.control-invalid", 400);
+			if (data?.accepted === false && data.reason === "invalid")
+				throw publicError("crowdsec.bot-mode.control-invalid", 400);
 			throw publicError("crowdsec.bot-mode.control-unavailable", 503);
 		},
 	};

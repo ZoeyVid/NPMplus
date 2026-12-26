@@ -305,6 +305,43 @@ const read = (path) => {
 	}
 }
 
+
+// ---------------------------------------------------------------------------
+// Rule 11: log reads keep masking before egress and stay fail-closed. The
+// daemon masks every line inside log_lines before any byte is sent; the
+// client re-masks and bounds the reply; the route gates admin + private
+// source. Losing any layer turns the log tail into a credential reader.
+// ---------------------------------------------------------------------------
+{
+	const route = read("backend/routes/crowdsec/logs.js");
+	const client = read("backend/internal/crowdsec-logs.js");
+	const installer = read("setup-npmplus.sh");
+	if (route !== null && client !== null && installer !== null) {
+		if (!route.includes("requireAdmin(res)") || !route.includes("isPrivateAddress(req.ip)"))
+			fail("crowdsec-logs", "the logs route no longer gates admin AND private network");
+		if (!route.includes("SOURCES.has(req.query?.source)"))
+			fail("crowdsec-logs", "the logs route no longer pins source to the closed set");
+		if (route.indexOf("internalAuditLog.add") > route.indexOf("logsControl.fetch") || route.indexOf("internalAuditLog.add") === -1)
+			fail("crowdsec-logs", "the logs route no longer audits before dialing the host");
+		for (const verb of ["LOG:AGN", "LOG:LAP", "LOG:BON"]) {
+			if (!client.includes(verb)) fail("crowdsec-logs", `client lost the fixed verb literal ${verb}`);
+		}
+		if (/socket\.write\(\$\{(?!verb)/.test(client) || /socket\.write\([^)]*\+/.test(client))
+			fail("crowdsec-logs", "client builds socket verbs dynamically instead of from the closed map");
+		if (!/\.lines\.map\(redact\)/.test(client)) fail("crowdsec-logs", "client stopped re-masking every line");
+		if (!/data\.lines\.length > MAX_LINES/.test(client)) fail("crowdsec-logs", "client stopped bounding the line count");
+		if (!/request in LOG_VERBS/.test(installer) || !/b'LOG:AGN\\n'/.test(installer))
+			fail("crowdsec-logs", "the daemon no longer dispatches log verbs against fixed byte literals");
+		if (!/kept\.append\(redact\(/.test(installer))
+			fail("crowdsec-logs", "the daemon stopped masking lines inside log_lines before send");
+		const block = installer.match(/_REDACTIONS = \[([\s\S]*?)\n\]/);
+		if (block === null || (block[1].match(/re\.compile/g) || []).length < 5)
+			fail("crowdsec-logs", "the daemon redaction engine lost a pattern class");
+		if (!/pattern\.sub\(replacement, line\)/.test(installer))
+			fail("crowdsec-logs", "daemon redaction became a no-op");
+	}
+}
+
 if (failures.length > 0) {
 	console.error("security invariant violations:");
 	for (const failure of failures) {

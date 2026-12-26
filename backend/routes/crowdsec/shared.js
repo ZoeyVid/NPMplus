@@ -40,6 +40,7 @@ const withManualBanReasons = async (decisions) => {
 	try {
 		const alerts = readContract(
 			normalizeCrowdsecAlerts,
+			// biome-ignore lint/security/noSecrets: fixed LAPI pagination query, carries no credential
 			await lapiMachineFetch("/v1/alerts?limit=200&sort=DESC"),
 			"alerts",
 		);

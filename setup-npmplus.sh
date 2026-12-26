@@ -2768,6 +2768,27 @@ THRESHOLD_CONFIGS = {'balanced': 'crowdsecurity/appsec-bot-challenge-scoring-bal
 BOT_MODE_VERBS = {b'BOTMODE:BAL\n': 'balanced', b'BOTMODE:PER\n': 'permissive', b'BOTMODE:STR\n': 'strict'}
 POLICY_CONFIGS = ('npmplus/bot-challenge-policy', 'npmplus/crs-observe')
 
+LOG_VERBS = {b'LOG:AGN\n': 'agent', b'LOG:LAP\n': 'lapi', b'LOG:BON\n': 'bouncer'}
+LOG_SOURCES = {'agent': {'container': 'crowdsec', 'patterns': ('module=agent', 'type=agent')}, 'lapi': {'container': 'crowdsec', 'patterns': ('module=lapi',)}, 'bouncer': {'container': 'npmplus', 'patterns': ('[crowdsec]',)}}
+LOG_ROOT = Path('/var/lib/docker/containers')
+LOG_TAIL_BYTES = 1048576
+LOG_MAX_LINES = 500
+LOG_LINE_LIMIT = 2048
+REDACTED = '[REDACTED]'
+_REDACTIONS = [
+    (re.compile(r'\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{2,}'), REDACTED),
+    (re.compile(r'(?i)\b(bearer|basic)\s+[A-Za-z0-9 ._~+/=-]{8,}'), r'\1 ' + REDACTED),
+    (re.compile(r'(?i)(?<![\w-])(\b(?:password|passwd|pwd|secret|refresh[_-]?token|reset[_-]?token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|session[_-]?id|authorization|cookie|token|auth)\b[\\\s"\']*[:=][\\\s"\']*)(?:\?"[^"\n]*\\?"|\\?\'[^\'\n]*\\?\'|[^,;"\'\s\}\]]+)'), r'\1' + REDACTED),
+    (re.compile(r'(?i)([\w.+-]+://[^\s/@:]+:)[^\s@]+(@)'), r'\1' + REDACTED + r'\2'),
+    (re.compile(r'(?<![\w.-])(?:\d[ -]?){13,16}\d(?![\w.-])'), REDACTED),
+]
+
+
+def redact(line):
+    for pattern, replacement in _REDACTIONS:
+        line = pattern.sub(replacement, line)
+    return line
+
 
 def bouncer_fd():
     # /opt/npmplus is a bind mount; reject symlinks and foreign hardlinks.
@@ -2979,6 +3000,37 @@ def recover(fd, original, changed, changed_text):
     healthy()
 
 
+def container_id(name):
+    out = subprocess.run([DOCKER, 'inspect', '-f', '{{.Id}}', name], check=True, timeout=10,
+                         capture_output=True, text=True,
+                         env={'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C.UTF-8'}).stdout
+    return out.strip()
+
+
+def tail_json_log(path):
+    fd = os.open(str(path), os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 268435456:
+            raise ValueError('invalid log file')
+        start = max(0, info.st_size - LOG_TAIL_BYTES)
+        os.lseek(fd, start, os.SEEK_SET)
+        chunks = []
+        remaining = info.st_size - start
+        while remaining > 0:
+            chunk = os.read(fd, min(65536, remaining))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+    finally:
+        os.close(fd)
+    text = b''.join(chunks).decode('utf-8', 'replace')
+    if start > 0:
+        head, sep, rest = text.partition(chr(10))
+        text = rest if sep else ''
+    return text.splitlines(), start > 0
+
 class Control:
     def __init__(self):
         self.guard = threading.Lock()
@@ -3082,6 +3134,31 @@ class Control:
             with self.guard:
                 self.state = state
                 self.save()
+
+    def log_lines(self, source):
+        shape = {'version': 1, 'available': False, 'source': source, 'lines': [], 'truncated': False}
+        spec = LOG_SOURCES[source]
+        try:
+            cid = container_id(spec['container'])
+            if re.fullmatch(r'[0-9a-f]{64}', cid) is None:
+                return shape
+            lines, partial_head = tail_json_log(LOG_ROOT / cid / (cid + '-json.log'))
+        except Exception:
+            return shape
+        kept = []
+        for raw in lines:
+            try:
+                record = json.loads(raw)
+                text = record['log']
+            except Exception:
+                continue
+            if not isinstance(text, str) or not any(p in text for p in spec['patterns']):
+                continue
+            kept.append(redact(text.rstrip(chr(10))[:LOG_LINE_LIMIT]))
+        shape['available'] = True
+        shape['lines'] = kept[-LOG_MAX_LINES:]
+        shape['truncated'] = len(kept) > LOG_MAX_LINES or partial_head
+        return shape
 
     def bot_status(self):
         with self.guard:
@@ -3243,6 +3320,8 @@ def respond(connection, control):
         result = control.status()
     elif request == b'BOTSTAT\n':
         result = control.bot_status()
+    elif request in LOG_VERBS:
+        result = control.log_lines(LOG_VERBS[request])
     elif request in BOT_MODE_VERBS:
         result = control.bot_set(BOT_MODE_VERBS[request])
     elif request == b'ENABLE\n':
