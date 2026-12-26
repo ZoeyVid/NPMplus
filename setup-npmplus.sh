@@ -11,7 +11,7 @@ set -euo pipefail
 
 # bump this on every meaningful change - the script compares it against the
 # copy on github at startup and tells the operator when theirs is stale
-SCRIPT_VERSION="1.76"
+SCRIPT_VERSION="1.77"
 
 DATA_DIR="/opt/npmplus"
 CROWDSEC_DIR="/opt/crowdsec"
@@ -2516,6 +2516,11 @@ if missing:
             os.unlink(temporary)
 PYTHON
 	docker exec crowdsec crowdsec -t -c /etc/crowdsec/config.yaml
+	# Anchor the readiness grep at the restart: a fixed 5m window can still match
+	# the previous boot's line and declare victory while the new agent never
+	# initialized (or crash-looped).
+	local restart_ts
+	restart_ts=$(date +%s)
 	docker compose -f "$COMPOSE_FILE" restart crowdsec
 	# The docs' own verification step doubles as the readiness gate: the challenge
 	# runtime initializes after the health endpoint flips green, and only the
@@ -2523,7 +2528,7 @@ PYTHON
 	# bouncer's AppSec path is actually serving, never mid-fail-closed window.
 	local verified=
 	for _ in $(seq 1 45); do
-		grep -q "WAF challenge runtime initialized" < <(docker logs crowdsec --since 5m 2>&1) && { verified=1; break; }
+		grep -q "WAF challenge runtime initialized" < <(docker logs crowdsec --since "$restart_ts" 2>&1) && { verified=1; break; }
 		sleep 2
 	done
 	[[ -n "$verified" ]] || {
@@ -4547,7 +4552,10 @@ if [[ "${1:-}" == "--update" ]]; then
 		# every appsec-enabled install converges on the docs bot-challenge
 		# posture: an appsec acquisition is present
 		if grep -qE '^source:[[:space:]]*appsec[[:space:]]*$' "$CROWDSEC_DIR/conf/acquis.d/npmplus.yaml" 2>/dev/null; then
-			enable_crowdsec_bot_challenge
+			# Optional hardening: an operator-custom AppSec list makes the merge
+			# refuse (its stderr names the file). The monthly update must still
+			# complete and roll forward the rest of the stack.
+			enable_crowdsec_bot_challenge || echo "warning: bot challenge incomplete - run: setup-npmplus.sh --update" >&2
 		fi
 	fi
 	if grep -q "container_name: npmplus-caddy" "$COMPOSE_FILE"; then
