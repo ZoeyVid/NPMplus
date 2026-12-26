@@ -5,7 +5,6 @@ import { publicError } from "./crowdsec.js";
 // closed: no caller, route or query string can influence the bytes that reach
 // the host daemon — an unknown source never dials the socket at all.
 const SOURCES = { agent: "LOG:AGN", lapi: "LOG:LAP", bouncer: "LOG:BON" };
-const SOURCE_NAMES = Object.keys(SOURCES);
 const MAX_BODY = 2_000_000;
 const MAX_LINES = 500;
 const MAX_LINE_BYTES = 4096;
@@ -14,11 +13,16 @@ const MAX_LINE_BYTES = 4096;
 // the daemon; the web app re-masks anyway so a regression on either side can
 // only ever degrade privacy, never silently restore it.
 const REDACTIONS = [
-	[/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{2,}/g, "[REDACTED]"],
-	[/\b(bearer|basic)\s+[A-Za-z0-9 ._~+/=-]{8,}/gi, "$1 [REDACTED]"],
-	[/(?<![\w-])(\b(?:password|passwd|pwd|secret|refresh[_-]?token|reset[_-]?token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|session[_-]?id|authorization|cookie|token|auth)\b[\\\s"']*[=:][\\\s"']*)(?:"[^"\n]*"|'[^'\n]*'|[^,;"'\s}\]]+)/gi, "$1[REDACTED]"],
-	[/([\w.+-]+:\/\/[^\s/@:]+:)[^\s@]+(@)/g, "$1[REDACTED]$2"],
-	[/(?<![\w.-])(?:\d[ -]?){13,16}\d(?![\w.-])/g, "[REDACTED]"],
+	[/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{2,}/gu, "[REDACTED]"],
+	[/\b(?<scheme>bearer|basic)\s+[A-Za-z0-9 ._~+/=-]{8,}/giu, "$<scheme> [REDACTED]"],
+	[
+		/(?<![\w-])(?<key>\b(?:password|passwd|pwd|secret|refresh[_-]?token|reset[_-]?token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|session[_-]?id|authorization|cookie|token|auth)\b[\\\s"']*[=:][\\\s"']*)(?:"[^"\n]*"|'[^'\n]*'|[^,;"'\s}\]]+)/giu,
+		// biome-ignore lint/security/noSecrets: redaction patterns MATCH secrets, they contain none
+		"$<key>[REDACTED]",
+	],
+	// biome-ignore lint/security/noSecrets: redaction patterns MATCH secrets, they contain none
+	[/(?<prefix>[\w.+-]+:\/\/[^\s/@:]+:)[^\s@]+(?<suffix>@)/gu, "$<prefix>[REDACTED]$<suffix>"],
+	[/(?<![\w.-])(?:\d[ -]?){13,16}\d(?![\w.-])/gu, "[REDACTED]"],
 ];
 
 const redact = (line) => REDACTIONS.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), line);

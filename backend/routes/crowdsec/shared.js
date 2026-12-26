@@ -94,15 +94,6 @@ const crsControlLimit = rateLimit({
 	handler: (_, res) => res.status(429).send({ error: { message: "crowdsec.crs.control-cooldown" } }),
 });
 
-const logsLimit = rateLimit({
-	windowMs: 15 * 60 * 1000,
-	limit: 30,
-	standardHeaders: "draft-8",
-	legacyHeaders: false,
-	skip: (_, res) => !requireAdmin(res),
-	handler: (_, res) => res.status(429).send({ error: { message: "crowdsec.logs.rate-limited" } }),
-});
-
 const queryString = (value, maxLength = 256) =>
 	typeof value === "string" && value.length <= maxLength ? value.trim() : "";
 
@@ -214,7 +205,6 @@ export {
 	queryString,
 	readAlertsSample,
 	readContract,
-	logsLimit,
 	requireAdmin,
 	SCOPE_PATTERN,
 	topCounts,

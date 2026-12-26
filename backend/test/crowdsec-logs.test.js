@@ -39,9 +39,13 @@ const userPermissionModel = (await import("../models/user_permission.js")).defau
 await migrateUp();
 
 const insertUser = async ({ email, password, npmplus_is_admin }) => {
-	const user = await userModel
-		.query()
-		.insertAndFetch({ email, name: "Test", nickname: "tester", avatar: "", npmplus_is_admin: npmplus_is_admin ? 1 : 0 });
+	const user = await userModel.query().insertAndFetch({
+		email,
+		name: "Test",
+		nickname: "tester",
+		avatar: "",
+		npmplus_is_admin: npmplus_is_admin ? 1 : 0,
+	});
 	await authModel.query().insert({ user_id: user.id, type: "password", secret: password, meta: {} });
 	await userPermissionModel.query().insert({
 		user_id: user.id,
@@ -64,10 +68,6 @@ const server = app.listen(0, "127.0.0.1");
 const listening = new Promise((resolve, reject) => {
 	server.on("listening", resolve);
 	server.on("error", reject);
-});
-
-after(() => {
-	server.close();
 });
 
 const api = async (method, path, { body, cookie, forwarded } = {}) => {
@@ -104,8 +104,20 @@ const adminCookie = await login("logs-admin@example.com", "Admin-Pass-1");
 const peonCookie = await login("logs-peon@example.com", "Peon-Pass-1");
 
 const realFetch = logsControl.fetch;
-const shape = { available: true, source: "agent", lines: ['level=info msg="hello" module=agent'], truncated: false, count: 1 };
+const shape = {
+	available: true,
+	source: "agent",
+	lines: ['level=info msg="hello" module=agent'],
+	truncated: false,
+	count: 1,
+};
 let dials = [];
+
+after(() => {
+	logsControl.fetch = realFetch;
+	server.close();
+	process.exit(0);
+});
 
 it("log route is admin-only and LAN-only", async () => {
 	dials = [];
@@ -138,7 +150,9 @@ it("log route serves masked lines only for a closed set of sources", async () =>
 	assert.equal(missing.status, 400);
 	assert.equal(missing.body?.error?.message, "crowdsec.logs.invalid");
 	for (const source of ["shutdown", "../../etc/passwd", "AGENT", "agent%00"]) {
-		const bad = await api("GET", `/api/crowdsec/logs?source=${encodeURIComponent(source)}`, { cookie: adminCookie });
+		const bad = await api("GET", `/api/crowdsec/logs?source=${encodeURIComponent(source)}`, {
+			cookie: adminCookie,
+		});
 		assert.equal(bad.status, 400, source);
 		assert.equal(bad.body?.error?.message, "crowdsec.logs.invalid", source);
 	}
@@ -164,8 +178,4 @@ it("log route is read-only and prefetch-friendly", async () => {
 	// not, so OPTIONS can never reach the handler and never serves lines
 	const options = await api("OPTIONS", "/api/crowdsec/logs", { cookie: adminCookie });
 	assert.ok([404, 405].includes(options.status), `OPTIONS must not be served, got ${options.status}`);
-});
-
-after(() => {
-	logsControl.fetch = realFetch;
 });
