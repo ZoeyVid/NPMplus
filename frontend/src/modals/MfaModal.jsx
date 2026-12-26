@@ -1,9 +1,10 @@
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { QRCodeSVG } from "qrcode.react";
-import { useCallback, useEffect, useState } from "react";
-import { disableTotp, enableTotp, getMfaStatus, regenerateBackupCodes, startTotpSetup } from "src/api/backend";
+import { useState } from "react";
+import { disableTotp, enableTotp, regenerateBackupCodes, startTotpSetup } from "src/api/backend";
 import { Alert, Button, CopyButton, KeepSessionsField, Modal, showModal } from "src/components";
+import { useMfaStatus } from "src/hooks";
 import { intl, T } from "src/locale";
 import { validateString } from "src/modules/Validations";
 
@@ -12,29 +13,13 @@ const showMfaModal = (id) => {
 };
 
 const MfaModal = ({ id, close, formRef }) => {
+	const { data: status, error: statusError } = useMfaStatus(id);
 	const [error, setError] = useState(null);
-	const [step, setStep] = useState("loading");
-	const [isEnabled, setIsEnabled] = useState(false);
-	const [backupCodesRemaining, setBackupCodesRemaining] = useState(0);
+	const [step, setStep] = useState("status");
 	const [setupData, setSetupData] = useState(null);
 	const [backupCodes, setBackupCodes] = useState([]);
 	const [showCode, setShowCode] = useState(false);
-
-	const loadStatus = useCallback(async () => {
-		try {
-			const status = await getMfaStatus(id);
-			setIsEnabled(status.totpEnabled);
-			setBackupCodesRemaining(status.backupCodesRemaining);
-			setStep("status");
-		} catch (err) {
-			setError(<T id={err.message} />);
-			setStep("error");
-		}
-	}, [id]);
-
-	useEffect(() => {
-		void loadStatus();
-	}, [loadStatus]);
+	const isEnabled = status?.totpEnabled;
 
 	const handleStartSetup = async () => {
 		setError(null);
@@ -55,7 +40,7 @@ const MfaModal = ({ id, close, formRef }) => {
 				setBackupCodes(result.backupCodes);
 				setStep("backup");
 			} else {
-				await loadStatus();
+				setStep("status");
 			}
 		} catch (err) {
 			setError(<T id={err.message} />);
@@ -66,7 +51,6 @@ const MfaModal = ({ id, close, formRef }) => {
 		setError(null);
 		try {
 			await disableTotp(id, values);
-			setIsEnabled(false);
 			setStep("status");
 		} catch (err) {
 			setError(<T id={err.message} />);
@@ -85,13 +69,20 @@ const MfaModal = ({ id, close, formRef }) => {
 	};
 
 	const handleBackupDone = () => {
-		setIsEnabled(true);
 		setBackupCodes([]);
-		void loadStatus();
+		setStep("status");
 	};
 
 	const renderContent = () => {
-		if (step === "loading") {
+		if (step === "status" && statusError) {
+			return (
+				<Alert variant="danger">
+					<T id={statusError.message} />
+				</Alert>
+			);
+		}
+
+		if (!status) {
 			return (
 				<div className="text-center py-4">
 					<div className="spinner-border" />
@@ -115,7 +106,7 @@ const MfaModal = ({ id, close, formRef }) => {
 						</div>
 						{isEnabled && (
 							<p className="text-secondary small mb-0">
-								<T id="mfa.backup-codes-remaining" data={{ count: backupCodesRemaining }} />
+								<T id="mfa.backup-codes-remaining" data={{ count: status.backupCodesRemaining }} />
 							</p>
 						)}
 					</div>
@@ -404,7 +395,7 @@ const MfaModal = ({ id, close, formRef }) => {
 				)}
 				{renderContent()}
 			</div>
-			{["loading", "error", "status"].includes(step) && (
+			{step === "status" && (
 				<div className="modal-footer">
 					<Button onClick={close} autoFocus>
 						<T id="action.close" />
