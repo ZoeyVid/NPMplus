@@ -45,6 +45,7 @@ class BotChallengeTests(unittest.TestCase):
     def enable(self, fail_install=False, no_runtime_line=False):
         code = '''set -euo pipefail
 say() { :; }
+sleep() { :; }
 write_root_file() { mkdir -p "$(dirname "$1")"; cat >"$1"; chmod "$2" "$1"; }
 docker() {
   printf '%s\\n' "$*" >>"$FIXTURE_ROOT/calls"

@@ -2517,19 +2517,27 @@ if missing:
 PYTHON
 	docker exec crowdsec crowdsec -t -c /etc/crowdsec/config.yaml
 	docker compose -f "$COMPOSE_FILE" restart crowdsec
+	# The docs' own verification step doubles as the readiness gate: the challenge
+	# runtime initializes after the health endpoint flips green, and only the
+	# post-restart agent can log the line. Installing completes only once the
+	# bouncer's AppSec path is actually serving, never mid-fail-closed window.
+	local verified=
+	for _ in $(seq 1 45); do
+		grep -q "WAF challenge runtime initialized" < <(docker logs crowdsec --since 5m 2>&1) && { verified=1; break; }
+		sleep 2
+	done
+	[[ -n "$verified" ]] || {
+		echo "bot challenge verification failed: crowdsec never logged 'WAF challenge runtime initialized' - inspect: docker logs crowdsec" >&2
+		return 1
+	}
 	local health=starting
-	for _ in $(seq 1 60); do
+	for _ in $(seq 1 30); do
 		health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' crowdsec 2>/dev/null || true)
 		[[ "$health" == "healthy" || "$health" == "none" ]] && break
 		sleep 2
 	done
 	[[ "$health" == "healthy" || "$health" == "none" ]] || {
 		echo "crowdsec did not return to health after enabling the bot challenge" >&2
-		return 1
-	}
-	# The docs' own verification step: the challenge runtime must come up.
-	grep -q "WAF challenge runtime initialized" < <(docker logs crowdsec --since 3m 2>&1) || {
-		echo "bot challenge verification failed: crowdsec never logged 'WAF challenge runtime initialized' - inspect: docker logs crowdsec" >&2
 		return 1
 	}
 	say "crowdsec bot challenge enabled (balanced threshold, good-bot and path exclusions)"
@@ -2742,7 +2750,7 @@ def managed():
     policy = CONF / 'appsec-configs/npmplus-crs-observe.yaml'
     return (len(items) == len(lists[0].group(1).splitlines())
             and 'crowdsecurity/appsec-default' in items
-            and all(i.startswith('crowdsecurity/') or i == 'npmplus/crs-observe' for i in items)
+            and all(i.startswith('crowdsecurity/') or i in ('npmplus/crs-observe', 'npmplus/bot-challenge-policy') for i in items)
             and (not policy.exists() or '# NPMPLUS_CRS_OBSERVE_VERSION=1' in policy.read_text().splitlines()))
 
 
@@ -2822,7 +2830,7 @@ def remove_observation_acquisition():
     items = re.findall(r'^  - ([\w/-]+)\s*$', lists[0].group(1), re.M)
     if (len(items) != len(lists[0].group(1).splitlines())
             or 'npmplus/crs-observe' not in items
-            or any(not (i.startswith('crowdsecurity/') or i == 'npmplus/crs-observe') for i in items)):
+            or any(not (i.startswith('crowdsecurity/') or i in ('npmplus/crs-observe', 'npmplus/bot-challenge-policy')) for i in items)):
         raise ValueError('configuration changed')
     remaining = [line for line in lists[0].group(1).splitlines() if line != '  - npmplus/crs-observe']
     fd, temporary = tempfile.mkstemp(dir=path.parent)
