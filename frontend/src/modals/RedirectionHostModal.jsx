@@ -1,6 +1,7 @@
 import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
+import { createRedirectionHost, updateRedirectionHost } from "src/api/backend";
 import {
 	Alert,
 	Button,
@@ -15,13 +16,7 @@ import {
 	SSLOptionsFields,
 	showModal,
 } from "src/components";
-import {
-	useGroupSuggestions,
-	useRedirectionHost,
-	useRedirectionHosts,
-	useSetRedirectionHost,
-	useUser,
-} from "src/hooks";
+import { useGroupSuggestions, useRedirectionHost, useRedirectionHosts, useUser } from "src/hooks";
 import { T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
@@ -33,7 +28,6 @@ const showRedirectionHostModal = (id, isClone) => {
 
 const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useRedirectionHost(id);
-	const { mutateAsync: setRedirectionHost } = useSetRedirectionHost();
 	const { data: allRedirectionHosts } = useRedirectionHosts();
 	const suggestions = useGroupSuggestions(allRedirectionHosts);
 	const { data: currentUser } = useUser("me");
@@ -54,7 +48,7 @@ const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 		};
 
 		try {
-			await setRedirectionHost(payload);
+			await (payload.id ? updateRedirectionHost(payload) : createRedirectionHost(payload));
 			showObjectSuccess("redirection-host", "saved");
 			remove();
 		} catch (err) {

@@ -1,6 +1,7 @@
 import cn from "clsx";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
+import { createAccessList, updateAccessList } from "src/api/backend";
 import {
 	AccessClientFields,
 	AccessGeoFields,
@@ -15,7 +16,7 @@ import {
 	toClientRows,
 	toItemRows,
 } from "src/components";
-import { useAccessList, useAccessLists, useGroupSuggestions, useSetAccessList, useUser } from "src/hooks";
+import { useAccessList, useAccessLists, useGroupSuggestions, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
@@ -27,7 +28,6 @@ const showAccessListModal = (id) => {
 
 const AccessListModal = ({ id, remove, close, formRef }) => {
 	const { data, isPending, error } = useAccessList(id);
-	const { mutateAsync: setAccessList } = useSetAccessList();
 	const { data: allAccessLists } = useAccessLists();
 	const suggestions = useGroupSuggestions(allAccessLists);
 	const { data: currentUser } = useUser("me");
@@ -85,7 +85,7 @@ const AccessListModal = ({ id, remove, close, formRef }) => {
 		}));
 
 		try {
-			await setAccessList(payload);
+			await (payload.id ? updateAccessList(payload) : createAccessList(payload));
 			showObjectSuccess("access-list", "saved");
 			remove();
 		} catch (err) {
