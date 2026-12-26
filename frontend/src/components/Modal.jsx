@@ -23,6 +23,7 @@ const showModal = (Comp, props) => {
 	const key = nextKey++;
 	const remove = () => setModals(modals.filter((modal) => modal.key !== key));
 	setModals([...modals, { key, Comp, props, remove }]);
+	return remove;
 };
 
 function Modal({ locked, backdrop, size, scrollable, centered, children }) {
