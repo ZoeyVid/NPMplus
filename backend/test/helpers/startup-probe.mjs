@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createContext, SourceTextModule, SyntheticModule } from "node:vm";
 
 const failures = JSON.parse(process.argv[2]);
-const counts = { reload: 0, listen: 0, timers: 0, telemetry: 0 };
+const counts = { reload: 0, listen: 0, timers: 0, telemetry: 0, heartbeat: 0 };
 const pending = [];
 const failedAttempts = [];
 const noop = () => {};
@@ -27,6 +27,7 @@ const exportsByPath = {
 		},
 	},
 	"./internal/certificate.js": { default: { initTimer: () => counts.timers++ } },
+	"./internal/crowdsec.js": { startCrowdsecHeartbeat: () => counts.heartbeat++ },
 	"./internal/ip_ranges.js": { default: { generateConfig: async () => {} } },
 	"./internal/nginx.js": {
 		default: {

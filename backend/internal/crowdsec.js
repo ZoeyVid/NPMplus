@@ -242,3 +242,47 @@ export const lapiMachineFetch = async (
 	if (!response.ok) throw publicError("crowdsec.lapi-error", 502);
 	return readJson(response);
 };
+
+// The installer creates the npmplus-ui LAPI machine, but the pinned lua bouncer
+// (mzhin/lua-cs-bouncer) neither registers nor heartbeats, so `cscli machines
+// inspect npmplus-ui` would show Last Heartbeat <nil> forever and LAPI can
+// never tell the UI integration apart from a stale credential. This backend
+// owns the machine credentials, so the heartbeat belongs here.
+const HEARTBEAT_INTERVAL_MS = 60_000;
+
+export const sendCrowdsecHeartbeat = async () => {
+	// LAPI answers the beat with 200 and an empty body; reading it as JSON
+	// would fail every successful heartbeat as crowdsec.invalid-response
+	await lapiMachineFetch("/v1/heartbeat", "GET", true, {
+		readJson: async (response) => {
+			await response.arrayBuffer();
+			return null;
+		},
+	});
+	clearOutage("crowdsec:heartbeat");
+};
+
+let heartbeatTimer;
+
+export const startCrowdsecHeartbeat = () => {
+	if (heartbeatTimer) return heartbeatTimer;
+	const beat = async () => {
+		try {
+			await sendCrowdsecHeartbeat();
+		} catch (err) {
+			// an install deployed without CrowdSec fails before any network call;
+			// that is the expected steady state there, not an outage
+			if (err?.message === "crowdsec.not-wired-machine") {
+				debug(logger, `CrowdSec heartbeat skipped, machine not wired: ${err}`);
+				return;
+			}
+			// same reasoning as the honeypot bridge: debug() mutes this scope, so
+			// a dead LAPI must surface through the outage channel instead
+			reportOutage("crowdsec:heartbeat", globalLogger, `CrowdSec heartbeat failed: ${err}`);
+		}
+	};
+	void beat();
+	heartbeatTimer = setInterval(() => void beat(), HEARTBEAT_INTERVAL_MS);
+	heartbeatTimer.unref();
+	return heartbeatTimer;
+};

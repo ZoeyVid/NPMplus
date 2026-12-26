@@ -4,6 +4,7 @@ import { rm } from "node:fs/promises";
 import app from "./app.js";
 import db from "./db.js";
 import internalCertificate from "./internal/certificate.js";
+import { startCrowdsecHeartbeat } from "./internal/crowdsec.js";
 import internalIpRanges from "./internal/ip_ranges.js";
 import internalNginx from "./internal/nginx.js";
 import { startTelemetry } from "./internal/security-telemetry.js";
@@ -30,6 +31,7 @@ async function appStart() {
 			logger.info(`Backend PID ${process.pid} listening on unix socket...`);
 			internalCertificate.initTimer();
 			startTelemetry();
+			startCrowdsecHeartbeat();
 			if (process.env.TRUST_CLOUDFLARE === "true") {
 				internalIpRanges.initTimer();
 				void internalIpRanges.fetch();
