@@ -47,15 +47,13 @@ const PEON_EMAIL = "peon@example.com";
 const PEON_PASSWORD = "Peon-Pass-1";
 
 const insertUser = async ({ email, password, npmplus_is_admin }) => {
-	const user = await userModel
-		.query()
-		.insertAndFetch({
-			email,
-			name: "Test",
-			nickname: "tester",
-			avatar: "",
-			npmplus_is_admin: npmplus_is_admin ? 1 : 0,
-		});
+	const user = await userModel.query().insertAndFetch({
+		email,
+		name: "Test",
+		nickname: "tester",
+		avatar: "",
+		npmplus_is_admin: npmplus_is_admin ? 1 : 0,
+	});
 	await authModel.query().insert({ user_id: user.id, type: "password", secret: password, meta: {} });
 	await userPermissionModel.query().insert({
 		user_id: user.id,
