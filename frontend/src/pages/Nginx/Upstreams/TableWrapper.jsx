@@ -50,8 +50,6 @@ export default function TableWrapper({ type }) {
 		onEdit: (id) => showUpstreamModal(type, id),
 		onClone: (id) => showUpstreamModal(type, id, true),
 		onDelete: (id) => {
-			const upstream = data?.find((item) => item.id === id);
-			const count = type === "proxy" ? upstream?.proxyHostCount : upstream?.streamCount;
 			showDeleteConfirmModal({
 				title: <T id="object.delete" tData={{ object }} />,
 				onConfirm: async () => {
@@ -59,10 +57,7 @@ export default function TableWrapper({ type }) {
 					showObjectSuccess(object, "deleted");
 				},
 				children: <T id="object.delete.content" tData={{ object }} />,
-				subject: upstream?.name,
-				details: count ? (
-					<T id={`${type === "proxy" ? "proxy-hosts" : "streams"}.count`} data={{ count }} />
-				) : null,
+				subject: data?.find((item) => item.id === id)?.name,
 			});
 		},
 		onNew: () => showUpstreamModal(type, "new"),

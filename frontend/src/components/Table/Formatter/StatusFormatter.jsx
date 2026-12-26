@@ -24,7 +24,7 @@ export function StatusFormatter({ enabled, nginxOnline, nginxErr }) {
 
 	if (enabled && !nginxOnline) {
 		return (
-			<Popover placement="top" content={<T id="action.view-details" />}>
+			<Popover placement="bottom" content={<T id="action.view-details" />}>
 				<button
 					type="button"
 					className="p-0 border-0 bg-transparent"

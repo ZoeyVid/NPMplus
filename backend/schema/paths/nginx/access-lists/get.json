@@ -24,7 +24,8 @@
 					"enum": [
 						"owner",
 						"items",
-						"clients"
+						"clients",
+						"proxy_hosts"
 					]
 				}
 			}

@@ -1,26 +1,8 @@
-import {
-	createColumnHelper,
-	createSortedRowModel,
-	rowSortingFeature,
-	sortFn_alphanumeric,
-	sortFn_datetime,
-	sortFn_text,
-	tableFeatures,
-	useTable,
-} from "@tanstack/react-table";
-import { EventFormatter, GravatarFormatter } from "src/components";
+import { IconEye } from "@tabler/icons-react";
+import { createColumnHelper, useTable } from "@tanstack/react-table";
+import { ActionButton, EventFormatter, GravatarFormatter } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
-import { intl, T } from "src/locale";
-
-const features = tableFeatures({
-	rowSortingFeature,
-	sortedRowModel: createSortedRowModel(),
-	sortFns: {
-		alphanumeric: sortFn_alphanumeric,
-		datetime: sortFn_datetime,
-		text: sortFn_text,
-	},
-});
+import { intl } from "src/locale";
 
 export default function Table({ data, isFetching, onSelectItem }) {
 	const columnHelper = createColumnHelper();
@@ -48,21 +30,16 @@ export default function Table({ data, isFetching, onSelectItem }) {
 		columnHelper.accessor((row) => row.npmplusIp, {
 			id: "ip",
 			header: intl.formatMessage({ id: "audit-log.ip" }),
-			cell: (info) => info.getValue() || "-",
+			cell: (info) => info.getValue() || <span className="text-secondary">—</span>,
 		}),
 		columnHelper.display({
 			id: "details",
 			cell: (info) => (
-				<button
-					type="button"
-					className="btn btn-action btn-sm px-1"
-					onClick={(e) => {
-						e.preventDefault();
-						onSelectItem?.(info.row.original);
-					}}
-				>
-					<T id="action.view-details" />
-				</button>
+				<ActionButton
+					icon={IconEye}
+					label="action.view-details"
+					onClick={() => onSelectItem?.(info.row.original)}
+				/>
 			),
 			meta: {
 				className: "text-end w-1",
@@ -71,14 +48,12 @@ export default function Table({ data, isFetching, onSelectItem }) {
 	];
 
 	const tableInstance = useTable({
-		features,
 		columns: columnHelper.columns(columns),
 		data,
 		getRowId: (row) => `${row.id}`,
 		meta: {
 			isFetching,
 		},
-		enableSortingRemoval: false,
 	});
 
 	return <TableLayout tableInstance={tableInstance} />;

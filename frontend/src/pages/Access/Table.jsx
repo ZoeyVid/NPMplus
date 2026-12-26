@@ -17,6 +17,7 @@ import {
 	GravatarFormatter,
 	HasPermission,
 	IdFormatter,
+	InUseFormatter,
 	ValueWithDateFormatter,
 } from "src/components";
 import { TableLayout } from "src/components/Table/TableLayout";
@@ -90,7 +91,7 @@ export default function Table({ data, isFetching, isFiltered, onEdit, onDelete, 
 		columnHelper.accessor((row) => row.proxyHostCount, {
 			id: "proxyHostCount",
 			header: intl.formatMessage({ id: "proxy-hosts" }),
-			cell: (info) => <T id="proxy-hosts.count" data={{ count: info.getValue() }} />,
+			cell: (info) => <InUseFormatter proxyHosts={info.row.original.proxyHosts} />,
 		}),
 		columnHelper.accessor((row) => row.id, {
 			id: "id",
