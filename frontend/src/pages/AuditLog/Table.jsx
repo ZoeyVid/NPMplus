@@ -58,7 +58,7 @@ export default function Table({ data, isFetching, onSelectItem }) {
 					className="btn btn-action btn-sm px-1"
 					onClick={(e) => {
 						e.preventDefault();
-						onSelectItem?.(info.row.original.id);
+						onSelectItem?.(info.row.original);
 					}}
 				>
 					<T id="action.view-details" />
