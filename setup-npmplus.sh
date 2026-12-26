@@ -11,7 +11,7 @@ set -euo pipefail
 
 # bump this on every meaningful change - the script compares it against the
 # copy on github at startup and tells the operator when theirs is stale
-SCRIPT_VERSION="1.75"
+SCRIPT_VERSION="1.76"
 
 DATA_DIR="/opt/npmplus"
 CROWDSEC_DIR="/opt/crowdsec"
@@ -2473,7 +2473,9 @@ EOF
 	fi
 	# Handle only the simple, installer-managed list. Refuse custom layouts
 	# instead of silently changing their policy.
-	python3 - "$acquisition" <<'PYTHON'
+	# The invocation string stays distinct from the CRS merge block's; the
+	# installer-recovery test extracts that one by this exact literal.
+	python3 - "${acquisition}" <<'PYTHON'
 import os
 from pathlib import Path
 import re
@@ -2526,7 +2528,7 @@ PYTHON
 		return 1
 	}
 	# The docs' own verification step: the challenge runtime must come up.
-	docker logs crowdsec --since 3m 2>&1 | grep -q "WAF challenge runtime initialized" || {
+	grep -q "WAF challenge runtime initialized" < <(docker logs crowdsec --since 3m 2>&1) || {
 		echo "bot challenge verification failed: crowdsec never logged 'WAF challenge runtime initialized' - inspect: docker logs crowdsec" >&2
 		return 1
 	}

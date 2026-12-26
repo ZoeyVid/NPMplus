@@ -149,6 +149,13 @@ COMPOSE_FILE="$DATA_DIR/compose.yaml"
         for item in POSTURE.splitlines():
             self.assertIn(item, lines)
 
+    def test_merge_block_invocations_stay_distinct(self):
+        # installer-recovery extracts the CRS merge block by the exact bare
+        # literal below; a second identical invocation would silently retarget
+        # that test onto this feature's block instead.
+        self.assertEqual(SOURCE.count('python3 - "$acquisition" <<\'PYTHON\''), 1)
+        self.assertEqual(SOURCE.count('python3 - "${acquisition}" <<\'PYTHON\''), 1)
+
     def test_wired_into_both_install_and_update_paths(self):
         # one definition plus exactly two call sites (fresh deploy, safe update)
         self.assertEqual(len(re.findall(r"enable_crowdsec_bot_challenge\b", SOURCE)), 3)
