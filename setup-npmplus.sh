@@ -11,7 +11,7 @@ set -euo pipefail
 
 # bump this on every meaningful change - the script compares it against the
 # copy on github at startup and tells the operator when theirs is stale
-SCRIPT_VERSION="1.75"
+SCRIPT_VERSION="1.76"
 
 DATA_DIR="/opt/npmplus"
 CROWDSEC_DIR="/opt/crowdsec"
@@ -2435,6 +2435,121 @@ EOF
 	say "CrowdSec AppSec enabled (default high-confidence rules)"
 }
 
+# Bot detection per docs.crowdsec.net/docs/next/appsec/bot_detection/: install
+# exactly one threshold bundle (the default, balanced >= 75), keep the hub configs
+# hub-managed, and ship only a small overlay of our own. The overlay pins the
+# challenge master_secret, because the agent's ephemeral default invalidates
+# every issued challenge cookie on each restart - which would surface to the
+# operator as a burst of rejected-browser-submission alerts after every update.
+enable_crowdsec_bot_challenge() {
+	local acquisition="$CROWDSEC_DIR/conf/acquis.d/npmplus.yaml"
+	local policy="$CROWDSEC_DIR/conf/appsec-configs/npmplus-bot-challenge-policy.yaml"
+	[[ -s "$acquisition" ]] || { echo "CrowdSec acquisition config is missing: $acquisition" >&2; return 1; }
+	normalize_crowdsec_appsec_acquisition
+	# A missing appsec-config listed by the acquisition is fatal at agent start,
+	# so the collection must land before the list is extended.
+	if ! docker exec crowdsec test -f /etc/crowdsec/collections/appsec-bot-challenge.yaml; then
+		docker exec crowdsec cscli collections install crowdsecurity/appsec-bot-challenge || {
+			echo "failed to install crowdsecurity/appsec-bot-challenge (hub unreachable?) - bot challenge not enabled" >&2
+			return 1
+		}
+	fi
+	# Refuse to replace an operator-owned policy; hub-managed files stay intact.
+	if [[ -e "$policy" || -L "$policy" ]] && ! grep -qx '# NPMPLUS_BOT_CHALLENGE_VERSION=1' "$policy"; then
+		echo "bot challenge policy is operator-owned; review $policy before enabling" >&2
+		return 1
+	fi
+	if [[ ! -s "$policy" ]]; then
+		mkdir -p "${policy%/*}"
+		local secret
+		secret=$(openssl rand -hex 32 2>/dev/null) || secret=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+		write_root_file "$policy" 600 <<EOF
+# NPMPLUS_BOT_CHALLENGE_VERSION=1
+name: npmplus/bot-challenge-policy
+default_remediation: ban
+challenge:
+  master_secret: "$secret"
+EOF
+	fi
+	# Handle only the simple, installer-managed list. Refuse custom layouts
+	# instead of silently changing their policy.
+	# The invocation string stays distinct from the CRS merge block's; the
+	# installer-recovery test extracts that one by this exact literal.
+	python3 - "${acquisition}" <<'PYTHON'
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+
+path = Path(sys.argv[1])
+text = path.read_text()
+lists = list(re.finditer(r"(?m)^appsec_configs:\n((?:[ 	]+[^\n]*\n)+)", text))
+if len(lists) != 1:
+    sys.exit("bot challenge requires one installer-managed AppSec configuration list")
+match = lists[0]
+items = re.findall(r"^  - ([\w/-]+)\s*$", match.group(1), re.M)
+managed = ("npmplus/crs-observe", "npmplus/bot-challenge-policy")
+if len(items) != len(match.group(1).splitlines()) or "crowdsecurity/appsec-default" not in items or any(not (i.startswith("crowdsecurity/") or i in managed) for i in items):
+    sys.exit("custom AppSec configuration detected; review its policy before enabling the bot challenge")
+lines = match.group(1).splitlines()
+posture = [
+    "  - crowdsecurity/appsec-bot-challenge-scoring",
+    "  - crowdsecurity/appsec-bot-challenge-scoring-balanced",
+    "  - crowdsecurity/appsec-bot-challenge-exclude-search-engines",
+    "  - crowdsecurity/appsec-bot-challenge-exclude-ai-crawlers",
+    "  - crowdsecurity/appsec-bot-challenge-exclude-api",
+    "  - npmplus/bot-challenge-policy",
+]
+missing = [line for line in posture if line not in lines]
+if missing:
+    lines.extend(missing)
+    replacement = "appsec_configs:\n" + "\n".join(lines) + "\n"
+    fd, temporary = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, "w") as output:
+            output.write(text[:match.start()] + replacement + text[match.end():])
+        os.chmod(temporary, path.stat().st_mode & 0o777)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+PYTHON
+	docker exec crowdsec crowdsec -t -c /etc/crowdsec/config.yaml
+	docker compose -f "$COMPOSE_FILE" restart crowdsec
+	# The docs' own verification step doubles as the readiness gate: the challenge
+	# runtime initializes after the health endpoint flips green, and only the
+	# post-restart agent can log the line. Installing completes only once the
+	# bouncer's AppSec path is actually serving, never mid-fail-closed window.
+	local verified=
+	for _ in $(seq 1 45); do
+		grep -q "WAF challenge runtime initialized" < <(docker logs crowdsec --since 5m 2>&1) && { verified=1; break; }
+		sleep 2
+	done
+	[[ -n "$verified" ]] || {
+		echo "bot challenge verification failed: crowdsec never logged 'WAF challenge runtime initialized' - inspect: docker logs crowdsec" >&2
+		return 1
+	}
+	local health=starting
+	for _ in $(seq 1 30); do
+		health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' crowdsec 2>/dev/null || true)
+		[[ "$health" == "healthy" || "$health" == "none" ]] && break
+		sleep 2
+	done
+	[[ "$health" == "healthy" || "$health" == "none" ]] || {
+		echo "crowdsec did not return to health after enabling the bot challenge" >&2
+		return 1
+	}
+	say "crowdsec bot challenge enabled (balanced threshold, good-bot and path exclusions)"
+}
+
+crowdsec_bot_challenge_configured() {
+	[[ -s "$CROWDSEC_DIR/conf/appsec-configs/npmplus-bot-challenge-policy.yaml" ]] &&
+		grep -qx '# NPMPLUS_BOT_CHALLENGE_VERSION=1' "$CROWDSEC_DIR/conf/appsec-configs/npmplus-bot-challenge-policy.yaml" &&
+		grep -qx '  - crowdsecurity/appsec-bot-challenge-scoring-balanced' "$CROWDSEC_DIR/conf/acquis.d/npmplus.yaml" 2>/dev/null &&
+		grep -qx '  - npmplus/bot-challenge-policy' "$CROWDSEC_DIR/conf/acquis.d/npmplus.yaml" 2>/dev/null
+}
+
 crowdsec_crs_observation_configured() {
 	[[ -s "$CROWDSEC_DIR/conf/appsec-configs/npmplus-crs-observe.yaml" ]] &&
 		grep -qx '# NPMPLUS_CRS_OBSERVE_VERSION=1' "$CROWDSEC_DIR/conf/appsec-configs/npmplus-crs-observe.yaml" &&
@@ -2492,7 +2607,7 @@ if len(lists) != 1:
     sys.exit("CRS observation requires one installer-managed AppSec configuration list")
 match = lists[0]
 items = re.findall(r"^  - ([\w/-]+)\s*$", match.group(1), re.M)
-if len(items) != len(match.group(1).splitlines()) or "crowdsecurity/appsec-default" not in items or any(not (i.startswith("crowdsecurity/") or i == "npmplus/crs-observe") for i in items):
+if len(items) != len(match.group(1).splitlines()) or "crowdsecurity/appsec-default" not in items or any(not (i.startswith("crowdsecurity/") or i in ("npmplus/crs-observe", "npmplus/bot-challenge-policy")) for i in items):
     sys.exit("custom AppSec configuration detected; review its policy before enabling CRS")
 lines = match.group(1).splitlines()
 if "  - npmplus/crs-observe" not in lines:
@@ -2635,7 +2750,7 @@ def managed():
     policy = CONF / 'appsec-configs/npmplus-crs-observe.yaml'
     return (len(items) == len(lists[0].group(1).splitlines())
             and 'crowdsecurity/appsec-default' in items
-            and all(i.startswith('crowdsecurity/') or i == 'npmplus/crs-observe' for i in items)
+            and all(i.startswith('crowdsecurity/') or i in ('npmplus/crs-observe', 'npmplus/bot-challenge-policy') for i in items)
             and (not policy.exists() or '# NPMPLUS_CRS_OBSERVE_VERSION=1' in policy.read_text().splitlines()))
 
 
@@ -2715,7 +2830,7 @@ def remove_observation_acquisition():
     items = re.findall(r'^  - ([\w/-]+)\s*$', lists[0].group(1), re.M)
     if (len(items) != len(lists[0].group(1).splitlines())
             or 'npmplus/crs-observe' not in items
-            or any(not (i.startswith('crowdsecurity/') or i == 'npmplus/crs-observe') for i in items)):
+            or any(not (i.startswith('crowdsecurity/') or i in ('npmplus/crs-observe', 'npmplus/bot-challenge-policy')) for i in items)):
         raise ValueError('configuration changed')
     remaining = [line for line in lists[0].group(1).splitlines() if line != '  - npmplus/crs-observe']
     fd, temporary = tempfile.mkstemp(dir=path.parent)
@@ -4429,6 +4544,11 @@ if [[ "${1:-}" == "--update" ]]; then
 			enable_crowdsec_appsec
 		fi
 		[[ "$ENABLE_CRS_ON_UPDATE" != "true" ]] || enable_crowdsec_crs_observation
+		# every appsec-enabled install converges on the docs bot-challenge
+		# posture: an appsec acquisition is present
+		if grep -qE '^source:[[:space:]]*appsec[[:space:]]*$' "$CROWDSEC_DIR/conf/acquis.d/npmplus.yaml" 2>/dev/null; then
+			enable_crowdsec_bot_challenge
+		fi
 	fi
 	if grep -q "container_name: npmplus-caddy" "$COMPOSE_FILE"; then
 		CADDY_IMAGE=$(pin_image "$CADDY_IMAGE_CHANNEL")
@@ -5227,6 +5347,12 @@ if [[ "$ADMIN_BOOTSTRAP_ENABLED" == "true" ]]; then
 fi
 
 install_host_tooling
+
+# the bot-challenge collection is hub content, so the install path must fetch it
+# after the agent is up; the enablement function converges the acquisition list
+if [[ "$USE_CROWDSEC" == "y" && "$USE_APPSEC" == "y" ]] && ! crowdsec_bot_challenge_configured; then
+	enable_crowdsec_bot_challenge || echo "warning: bot challenge incomplete - run: setup-npmplus.sh --update" >&2
+fi
 
 say "done"
 if [[ "$EXPOSE_ADMIN" == "y" ]]; then

@@ -196,6 +196,7 @@ class CrsControlTests(unittest.TestCase):
                    '  - crowdsecurity/appsec-default\n'
                    '  - crowdsecurity/appsec-bot-challenge-scoring\n'
                    '  - crowdsecurity/appsec-bot-challenge-exclude-api\n'
+                   '  - npmplus/bot-challenge-policy\n'
                    'source: appsec\n')
         self.acquisition.write_text(posture)
         control = self.module.Control()
@@ -209,7 +210,8 @@ class CrsControlTests(unittest.TestCase):
         status = control.status()
         self.assertEqual(status['state'], 'idle')
         self.assertTrue(status['eligible'])
-        # the control only removes ITS OWN line: the hub posture survives verbatim
+        # the control only removes ITS OWN line: the hub posture and the
+        # installer's own bot-challenge overlay survive verbatim
         self.assertEqual(self.acquisition.read_text(), posture)
 
     def test_foreign_npmplus_config_is_unmanaged_and_refused(self):

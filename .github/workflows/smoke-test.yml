@@ -36,6 +36,19 @@ jobs:
           - name: alternate
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: free host ports held by the runner egress proxy
+        # actions/runner-images#15496: some hosted runners start
+        # egress-outbound-proxy listening on 127.0.0.2:80/:443 from boot; any
+        # listener on a specific address of a port makes docker's 0.0.0.0 bind
+        # fail, which reds the deploy with "address already in use" depending
+        # only on which runner the job lands on. The unit is Restart=no and
+        # the runner's own traffic does not depend on it (verified upstream in
+        # zebrunner/mcloud#461), so stopping it is safe for the job.
+        run: |
+          if systemctl is-active --quiet egress-outbound-proxy 2>/dev/null; then
+            sudo systemctl stop egress-outbound-proxy
+          fi
+          sudo ss -ltnp 'sport = :80 or sport = :443' || true
       - name: point the script self-check at this tree
         # The script compares itself against SELF_URL (the published develop
         # copy) before --update/safe-update runs. On a branch or PR that

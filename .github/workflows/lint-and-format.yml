@@ -35,6 +35,7 @@ jobs:
           python3 ../tests/installer-recovery.py
           python3 ../tests/safe-update-recovery.py
           python3 ../tests/crs-observation.py
+          python3 ../tests/bot-challenge.py
           python3 ../tests/crs-control.py
           python3 ../tests/heal-migration.py
       - name: security invariants

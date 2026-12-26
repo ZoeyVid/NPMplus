@@ -74,6 +74,8 @@ COMPOSE_FILE="$DATA_DIR/compose.yaml"
         "  - crowdsecurity/appsec-bot-challenge-scoring\n"
         "  - crowdsecurity/appsec-bot-challenge-exclude-search-engines\n"
         "  - crowdsecurity/appsec-bot-challenge-exclude-ai-crawlers\n"
+        "  - crowdsecurity/appsec-bot-challenge-exclude-api\n"
+        "  - npmplus/bot-challenge-policy\n"
         "name: appsec\nsource: appsec\n"
     )
 
