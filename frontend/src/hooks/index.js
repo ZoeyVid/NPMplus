@@ -13,6 +13,7 @@ export * from "./useHealth";
 export * from "./useHostReport";
 export * from "./useProxyHost";
 export * from "./useProxyHosts";
+export * from "./useReachability";
 export * from "./useRedirectionHost";
 export * from "./useRedirectionHosts";
 export * from "./useSessions";
