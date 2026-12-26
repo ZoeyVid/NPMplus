@@ -4,6 +4,15 @@ All notable changes to the NPMplus Security Fork are documented here. The fork u
 
 ## Unreleased
 
+## v2.17.1-mangyan1.rc.5 - 2026-12-26
+
+Supersedes rc.3 and rc.4 with correct refusal reporting; the default bot-challenge posture is unchanged.
+
+- A declined bot-challenge merge on an operator-customized AppSec list now reports "entries not merged" with manual fold-in guidance, and no longer restarts crowdsec or prints the enabled banner; rc.4 reported success in that case while applying nothing.
+- Machines that already converged on the posture no longer restart crowdsec on every update; the idempotence check moved inside the installer enable path itself.
+
+See the [release notes](.github/release-notes/v2.17.1-mangyan1.rc.5.md) for installation and validation guidance.
+
 ## v2.17.1-mangyan1.rc.4 - 2026-12-26
 
 Supersedes rc.3 with two update-path fixes found in alpha rehearsal.
