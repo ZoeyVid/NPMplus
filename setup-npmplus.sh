@@ -11,7 +11,7 @@ set -euo pipefail
 
 # bump this on every meaningful change - the script compares it against the
 # copy on github at startup and tells the operator when theirs is stale
-SCRIPT_VERSION="1.77"
+SCRIPT_VERSION="1.78"
 
 DATA_DIR="/opt/npmplus"
 CROWDSEC_DIR="/opt/crowdsec"
@@ -2446,6 +2446,9 @@ enable_crowdsec_bot_challenge() {
 	local policy="$CROWDSEC_DIR/conf/appsec-configs/npmplus-bot-challenge-policy.yaml"
 	[[ -s "$acquisition" ]] || { echo "CrowdSec acquisition config is missing: $acquisition" >&2; return 1; }
 	normalize_crowdsec_appsec_acquisition
+	# Idempotence lives here, not only at the call sites: an already-converged
+	# machine must not pay a crowdsec restart on every monthly update.
+	crowdsec_bot_challenge_configured && return 0
 	# A missing appsec-config listed by the acquisition is fatal at agent start,
 	# so the collection must land before the list is extended.
 	if ! docker exec crowdsec test -f /etc/crowdsec/collections/appsec-bot-challenge.yaml; then
@@ -2475,7 +2478,12 @@ EOF
 	# instead of silently changing their policy.
 	# The invocation string stays distinct from the CRS merge block's; the
 	# installer-recovery test extracts that one by this exact literal.
-	python3 - "${acquisition}" <<'PYTHON'
+	# Capture the result explicitly: both call sites wrap this function in
+	# `|| warn`, which disables set -e inside the function body - a bare
+	# failing python here would fall through to the restart and the enabled
+	# banner while the entries were never written.
+	local merged=1
+	python3 - "${acquisition}" <<'PYTHON' || merged=
 import os
 from pathlib import Path
 import re
@@ -2515,7 +2523,14 @@ if missing:
         if os.path.exists(temporary):
             os.unlink(temporary)
 PYTHON
-	docker exec crowdsec crowdsec -t -c /etc/crowdsec/config.yaml
+	[[ -n "$merged" ]] || {
+		echo "bot challenge entries not merged: $acquisition holds an operator-customized AppSec list - fold the docs bot-detection posture lines into it, then rerun --update" >&2
+		return 1
+	}
+	docker exec crowdsec crowdsec -t -c /etc/crowdsec/config.yaml || {
+		echo "crowdsec configuration test failed after bot-challenge changes" >&2
+		return 1
+	}
 	# Anchor the readiness grep at the restart: a fixed 5m window can still match
 	# the previous boot's line and declare victory while the new agent never
 	# initialized (or crash-looped).
