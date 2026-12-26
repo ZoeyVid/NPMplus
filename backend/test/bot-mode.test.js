@@ -49,7 +49,13 @@ const PEON_PASSWORD = "Peon-Pass-1";
 const insertUser = async ({ email, password, npmplus_is_admin }) => {
 	const user = await userModel
 		.query()
-		.insertAndFetch({ email, name: "Test", nickname: "tester", avatar: "", npmplus_is_admin: npmplus_is_admin ? 1 : 0 });
+		.insertAndFetch({
+			email,
+			name: "Test",
+			nickname: "tester",
+			avatar: "",
+			npmplus_is_admin: npmplus_is_admin ? 1 : 0,
+		});
 	await authModel.query().insert({ user_id: user.id, type: "password", secret: password, meta: {} });
 	await userPermissionModel.query().insert({
 		user_id: user.id,
@@ -116,7 +122,14 @@ it("bot mode route requires admin on both verbs and never dials the control for 
 	let dials = 0;
 	botModeControl.status = async () => {
 		dials += 1;
-		return { available: true, eligible: true, mode: "balanced", installed: { balanced: true, strict: false, permissive: false }, state: "idle", retry_after: 0 };
+		return {
+			available: true,
+			eligible: true,
+			mode: "balanced",
+			installed: { balanced: true, strict: false, permissive: false },
+			state: "idle",
+			retry_after: 0,
+		};
 	};
 	botModeControl.set = async () => {
 		dials += 1;
@@ -125,7 +138,10 @@ it("bot mode route requires admin on both verbs and never dials the control for 
 	try {
 		for (const cookie of [undefined, peonCookie]) {
 			assert.equal((await api("GET", "/api/crowdsec/bot-mode", { cookie })).status, 403);
-			assert.equal((await api("POST", "/api/crowdsec/bot-mode", { cookie, body: { mode: "strict" } })).status, 403);
+			assert.equal(
+				(await api("POST", "/api/crowdsec/bot-mode", { cookie, body: { mode: "strict" } })).status,
+				403,
+			);
 		}
 		assert.equal(dials, 0);
 	} finally {
@@ -180,14 +196,30 @@ it("bot mode POST accepts one exact mode key, audits intent, and hands a fixed v
 
 it("bot mode GET answers admin with no-store and the sanitized control view", async () => {
 	const originalStatus = botModeControl.status;
-	botModeControl.status = async () => ({ available: true, eligible: false, mode: null, installed: { balanced: false, strict: false, permissive: false }, state: "idle", retry_after: 0 });
+	botModeControl.status = async () => ({
+		available: true,
+		eligible: false,
+		mode: null,
+		installed: { balanced: false, strict: false, permissive: false },
+		state: "idle",
+		retry_after: 0,
+	});
 	try {
 		const res = await api("GET", "/api/crowdsec/bot-mode", { cookie: adminCookie });
 		assert.equal(res.status, 200);
 		await listening;
-		const raw = await fetch(`http://127.0.0.1:${server.address().port}/api/crowdsec/bot-mode`, { headers: { cookie: adminCookie } });
+		const raw = await fetch(`http://127.0.0.1:${server.address().port}/api/crowdsec/bot-mode`, {
+			headers: { cookie: adminCookie },
+		});
 		assert.equal(raw.headers.get("cache-control"), "no-store");
-		assert.deepEqual(await raw.json(), { available: true, eligible: false, mode: null, installed: { balanced: false, strict: false, permissive: false }, state: "idle", retry_after: 0 });
+		assert.deepEqual(await raw.json(), {
+			available: true,
+			eligible: false,
+			mode: null,
+			installed: { balanced: false, strict: false, permissive: false },
+			state: "idle",
+			retry_after: 0,
+		});
 	} finally {
 		botModeControl.status = originalStatus;
 	}

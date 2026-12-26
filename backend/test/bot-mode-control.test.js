@@ -65,7 +65,10 @@ it("bot mode control rejects contradictory or unknown status shapes", {
 	skip: process.platform === "win32" ? "Unix domain socket control interface is unsupported on Windows" : false,
 }, async (t) => {
 	// a mode the daemon does not speak surfaces as unavailable, never echoed back
-	const weird = await fixture(t, `${JSON.stringify({ version: 1, available: true, eligible: true, mode: "yolo", installed: {}, state: "idle", retry_after: 0 })}\n`);
+	const weird = await fixture(
+		t,
+		`${JSON.stringify({ version: 1, available: true, eligible: true, mode: "yolo", installed: {}, state: "idle", retry_after: 0 })}\n`,
+	);
 	await assert.rejects(weird.client.status(), { message: "crowdsec.bot-mode.control-unavailable" });
 	// missing fields are unavailable, not guessed
 	const partial = await fixture(t, `${JSON.stringify({ version: 1 })}\n`);
@@ -114,7 +117,10 @@ it("bot mode control maps refusals to stable public errors", {
 	const cooldown = await fixture(t, '{"accepted":false,"reason":"cooldown"}\n');
 	await assert.rejects(cooldown.client.set("strict"), { message: "crowdsec.bot-mode.control-cooldown", status: 429 });
 	const unsupported = await fixture(t, '{"accepted":false,"reason":"unsupported"}\n');
-	await assert.rejects(unsupported.client.set("strict"), { message: "crowdsec.bot-mode.control-unsupported", status: 409 });
+	await assert.rejects(unsupported.client.set("strict"), {
+		message: "crowdsec.bot-mode.control-unsupported",
+		status: 409,
+	});
 	const junk = await fixture(t, "not-json\n");
 	await assert.rejects(junk.client.set("strict"), { message: "crowdsec.bot-mode.control-unavailable" });
 });
