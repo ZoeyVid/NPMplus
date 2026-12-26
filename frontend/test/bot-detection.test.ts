@@ -20,6 +20,7 @@ const funnelWire = {
 	bot_submitted: 5,
 	bot_accepted: 4,
 	bot_rejected: 1,
+	bot_submission_rejected: 1,
 	bot_exempt: 6,
 	bot_exempt_reasons: [{ name: "api", count: 6 }],
 };
@@ -56,12 +57,23 @@ it("panel state distinguishes outage, unwired challenge, idle and active", () =>
 	);
 });
 
-it("the rejected share is null until submissions exist, then rejected over submitted", () => {
+it("the rejected share is null until submissions exist, then submission-rejected over submitted", () => {
 	// no submissions yet: the share is unknown, not 0, so the panel cannot
 	// report a false "0% judged" before the first solved challenge
 	assert.equal(botRejectedShare(wireMetrics()), null);
 	assert.equal(botRejectedShare(wireMetrics({ bot_submitted: 0, bot_rejected: 0 })), null);
 	assert.equal(botRejectedShare(wireMetrics(funnelWire)), 0.2);
+	// kind="cookie" rejects (benign incoming-cookie churn) must never lift the
+	// submission share: 2 cookie rejects against 2 accepted submissions is 0%
+	assert.equal(
+		botRejectedShare(
+			wireMetrics({ bot_submitted: 2, bot_accepted: 2, bot_rejected: 2, bot_submission_rejected: 0 }),
+		),
+		0,
+	);
+	// an older backend without the split field must read as unknown, not the
+	// mixed all-kinds number
+	assert.equal(botRejectedShare(wireMetrics({ bot_submitted: 2, bot_rejected: 2 })), null);
 });
 
 it("the bots tab and its panel strings have English labels", () => {
