@@ -17,11 +17,32 @@ FUNCTION = re.search(r"^enable_crowdsec_bot_challenge\(\).*?^}\n", SOURCE, re.M 
 NORMALIZE = re.search(r"^normalize_crowdsec_appsec_acquisition\(\).*?^}\n", SOURCE, re.M | re.S).group()
 CONFIGURED = re.search(r"^crowdsec_bot_challenge_configured\(\).*?^}\n", SOURCE, re.M | re.S).group()
 
+
+def run_bash_script(code, env):
+    # The installer always executes as a file; git-bash on Windows also
+    # mis-parses multi-line heredoc-bearing strings handed to `bash -c`,
+    # so the harness runs the generated code the same way production does.
+    handle, path = tempfile.mkstemp(prefix="npmplus-fixture-", suffix=".sh")
+    try:
+        with os.fdopen(handle, "w") as script:
+            script.write(code)
+        return subprocess.run(["bash", path], capture_output=True, text=True, env=env)
+    finally:
+        os.unlink(path)
+
 POSTURE = (
     "  - crowdsecurity/appsec-bot-challenge-scoring\n"
     "  - crowdsecurity/appsec-bot-challenge-scoring-balanced\n"
     "  - crowdsecurity/appsec-bot-challenge-exclude-search-engines\n"
     "  - crowdsecurity/appsec-bot-challenge-exclude-ai-crawlers\n"
+    "  - crowdsecurity/appsec-bot-challenge-exclude-google-ads\n"
+    "  - crowdsecurity/appsec-bot-challenge-exclude-wikimedia-citation\n"
+    "  - crowdsecurity/appsec-bot-challenge-exclude-social\n"
+    "  - crowdsecurity/appsec-bot-challenge-exclude-monitoring\n"
+    "  - crowdsecurity/appsec-bot-challenge-exclude-crawler-files\n"
+    "  - crowdsecurity/appsec-bot-challenge-exclude-static\n"
+    "  - crowdsecurity/appsec-bot-challenge-exclude-feeds\n"
+    "  - crowdsecurity/appsec-bot-challenge-exclude-webhooks\n"
     "  - crowdsecurity/appsec-bot-challenge-exclude-api\n"
     "  - npmplus/bot-challenge-policy\n"
 )
@@ -61,13 +82,10 @@ docker() {
 CROWDSEC_DIR="$FIXTURE_ROOT"
 DATA_DIR="$FIXTURE_ROOT/data"
 COMPOSE_FILE="$DATA_DIR/compose.yaml"
-''' + NORMALIZE + FUNCTION + "\nenable_crowdsec_bot_challenge\n"
-        return subprocess.run(
-            ["bash", "-c", code],
-            env=dict(os.environ, FIXTURE_ROOT=str(self.root),
-                     FAIL_INSTALL=str(fail_install).lower(),
-                     STUB_NO_RUNTIME_LINE=str(no_runtime_line).lower()),
-            capture_output=True, text=True)
+''' + NORMALIZE + CONFIGURED + FUNCTION + "\nenable_crowdsec_bot_challenge\n"
+        return run_bash_script(code, dict(os.environ, FIXTURE_ROOT=str(self.root),
+                                          FAIL_INSTALL=str(fail_install).lower(),
+                                          STUB_NO_RUNTIME_LINE=str(no_runtime_line).lower()))
 
     def test_posture_enabled_once_and_idempotent(self):
         for _ in range(2):
@@ -84,7 +102,7 @@ COMPOSE_FILE="$DATA_DIR/compose.yaml"
         self.assertEqual(self.enable().returncode, 0)
         policy = self.conf / "appsec-configs/npmplus-bot-challenge-policy.yaml"
         first = policy.read_text()
-        self.assertIn("# NPMPLUS_BOT_CHALLENGE_VERSION=1", first)
+        self.assertIn("# NPMPLUS_BOT_CHALLENGE_VERSION=2", first)
         self.assertIn("name: npmplus/bot-challenge-policy", first)
         self.assertIn("default_remediation: ban", first)
         secret = re.search(r'(?m)^  master_secret: "([0-9a-f]{64})"$', first)
@@ -153,9 +171,7 @@ COMPOSE_FILE="$DATA_DIR/compose.yaml"
 enable_crowdsec_bot_challenge || echo "warning: bot challenge incomplete - run: setup-npmplus.sh --update" >&2
 echo UPDATE-CONTINUES
 '''
-        result = subprocess.run(["bash", "-c", code],
-                                env=dict(os.environ, FIXTURE_ROOT=str(self.root)),
-                                capture_output=True, text=True)
+        result = run_bash_script(code, dict(os.environ, FIXTURE_ROOT=str(self.root)))
         self.assertEqual(result.returncode, 0)
         self.assertIn("UPDATE-CONTINUES", result.stdout)
         self.assertIn("warning: bot challenge incomplete", result.stderr)
@@ -165,6 +181,56 @@ echo UPDATE-CONTINUES
         self.assertNotIn("restart crowdsec", calls)
         self.assertNotIn("crowdsec -t", calls)
         self.assertEqual(self.acquisition.read_text(), before)
+
+    def test_operator_threshold_choice_survives_merge(self):
+        # The docs ship balanced/strict/permissive as a pick-one set; --update
+        # must not re-add balanced after an operator switched to strict, and
+        # the chosen bundle must be hub-installed before its config is
+        # referenced (an uninstalled entry is a fatal agent error).
+        self.acquisition.write_text(self.acquisition.read_text().replace(
+            "  - crowdsecurity/appsec-default\n",
+            "  - crowdsecurity/appsec-default\n  - crowdsecurity/appsec-bot-challenge-scoring-strict\n"))
+        result = self.enable()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        after = self.acquisition.read_text()
+        self.assertIn("  - crowdsecurity/appsec-bot-challenge-scoring-strict", after)
+        self.assertNotIn("appsec-bot-challenge-scoring-balanced", after)
+        calls = (self.root / "calls").read_text()
+        self.assertIn("cscli collections install crowdsecurity/appsec-bot-challenge-strict", calls)
+        self.assertNotIn("appsec-bot-challenge-permissive", calls)
+        # Idempotent: strict counts as converged, so the second run is silent.
+        calls_before = len(calls.splitlines())
+        result = self.enable()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len((self.root / "calls").read_text().splitlines()), calls_before)
+
+    def test_marker_v1_machine_upgrades_in_place_secret_intact(self):
+        # A v1-converged machine (short posture, marker 1) must upgrade on the
+        # next run: marker bumped, master_secret byte-identical (rewriting it
+        # would invalidate every issued cookie), missing exclusion configs
+        # merged in - and then stay silent forever.
+        policy_dir = self.conf / "appsec-configs"
+        policy_dir.mkdir(exist_ok=True)
+        policy = policy_dir / "npmplus-bot-challenge-policy.yaml"
+        policy.write_text("# NPMPLUS_BOT_CHALLENGE_VERSION=1\nname: npmplus/bot-challenge-policy\n"
+                          "default_remediation: ban\nchallenge:\n  master_secret: \"aaaa\"\n")
+        self.acquisition.write_text(
+            "filenames:\n  - /logs/*.log\n---\nappsec_configs:\n  - crowdsecurity/appsec-default\n"
+            "  - crowdsecurity/appsec-bot-challenge-scoring\n"
+            "  - crowdsecurity/appsec-bot-challenge-scoring-balanced\n"
+            "  - npmplus/bot-challenge-policy\nname: appsec\nsource: appsec\n")
+        result = self.enable()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        after = policy.read_text()
+        self.assertIn("# NPMPLUS_BOT_CHALLENGE_VERSION=2", after)
+        self.assertIn('master_secret: "aaaa"', after)
+        acquisition = self.acquisition.read_text()
+        for item in POSTURE.splitlines():
+            self.assertIn(item, acquisition)
+        calls_before = len((self.root / "calls").read_text().splitlines())
+        result = self.enable()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len((self.root / "calls").read_text().splitlines()), calls_before)
 
     def test_foreign_npmplus_policy_is_refused(self):
         self.acquisition.write_text(self.acquisition.read_text().replace(
