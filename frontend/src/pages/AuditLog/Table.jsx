@@ -48,7 +48,7 @@ export default function Table({ data, isFetching, onSelectItem }) {
 		columnHelper.accessor((row) => row.npmplusIp, {
 			id: "ip",
 			header: intl.formatMessage({ id: "audit-log.ip" }),
-			cell: (info) => info.getValue() || "-",
+			cell: (info) => info.getValue() || <span className="text-secondary">—</span>,
 		}),
 		columnHelper.display({
 			id: "details",

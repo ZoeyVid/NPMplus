@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-table";
 import {
 	CertificateFormatter,
+	DestinationFormatter,
 	EditButton,
 	EmptyData,
 	GravatarFormatter,
@@ -90,7 +91,14 @@ export default function Table({
 		columnHelper.accessor((row) => forwardingSummary(row, upstreams), {
 			id: "destination",
 			header: intl.formatMessage({ id: "column.destination" }),
-			cell: (info) => info.getValue(),
+			cell: (info) => (
+				<DestinationFormatter
+					type="stream"
+					value={info.getValue()}
+					host={info.row.original.forwardingHost}
+					upstreams={upstreams}
+				/>
+			),
 		}),
 		columnHelper.accessor(
 			(row) => {
@@ -109,7 +117,7 @@ export default function Table({
 				cell: (info) => {
 					const value = info.row.original;
 					return (
-						<>
+						<div className="d-flex flex-wrap gap-2">
 							{value.tcpForwarding ? (
 								<span className="badge badge-lg font-monospace">
 									<T id="streams.tcp" />
@@ -136,7 +144,7 @@ export default function Table({
 									<T id="streams.udp" />
 								</span>
 							) : null}
-						</>
+						</div>
 					);
 				},
 			},

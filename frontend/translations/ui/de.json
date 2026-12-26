@@ -1,7 +1,7 @@
 {
 	"access-list": "Zugriffsliste",
 	"access-list.access-count": "{count} {count, plural, one {Regel} other {Regeln}}",
-	"access-list.auth-count": "{count} {count, plural, one {User} other {Users}}",
+	"access-list.auth-count": "{count} Benutzer",
 	"access-list.custom": "Benutzerdefiniert",
 	"access-list.custom.subtitle": "Verwendet einen benutzerdefinierten Zugriffslistentyp",
 	"access-list.geo.allowlist": "Whitelist",
@@ -158,7 +158,7 @@
 	"email-address": "E-Mail-Adresse",
 	"empty-search": "Keine Ergebnisse gefunden",
 	"empty-subtitle": "Warum erstellen Sie nicht eins?",
-	"enabled": "aktiviert",
+	"enabled": "Aktiviert",
 	"error": "Fehler",
 	"error.access.at-least-one": "Mindestens ein Benutzer, eine Regel oder Geoblocking ist erforderlich.",
 	"error.access.duplicate-usernames": "Benutzernamen der Autorisierungen müssen eindeutig sein",

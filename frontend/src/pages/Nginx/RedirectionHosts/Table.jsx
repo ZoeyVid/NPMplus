@@ -96,7 +96,18 @@ export default function Table({
 		columnHelper.accessor((row) => row.forwardDomainName, {
 			id: "forwardDomainName",
 			header: intl.formatMessage({ id: "column.destination" }),
-			cell: (info) => info.getValue(),
+			cell: (info) =>
+				info.getValue().includes("$") ? (
+					info.getValue()
+				) : (
+					<a
+						href={`${info.row.original.forwardScheme.replace("$scheme", Number.isInteger(info.row.original.certificateId) ? "https" : "http")}://${info.getValue()}`}
+						target="_blank"
+						rel="noopener"
+					>
+						{info.getValue()}
+					</a>
+				),
 		}),
 		columnHelper.accessor((row) => row.certificate?.provider ?? (row.certificateId === 0 ? "dummy" : "http-only"), {
 			id: "certificate",

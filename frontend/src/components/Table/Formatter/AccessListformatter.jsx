@@ -26,7 +26,7 @@ export function AccessListFormatter({ access, authRequest, locations }) {
 				<AccessLine icon={IconLock}>
 					<button
 						type="button"
-						className="p-0 border-0 bg-transparent text-primary text-start"
+						className="p-0 border-0 btn-link text-start"
 						onClick={() => showAccessListModal(access[0].id)}
 					>
 						{access[0].name}

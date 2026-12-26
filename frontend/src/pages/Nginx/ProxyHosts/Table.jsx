@@ -14,6 +14,7 @@ import {
 import {
 	AccessListFormatter,
 	CertificateFormatter,
+	DestinationFormatter,
 	DomainsFormatter,
 	EditButton,
 	EmptyData,
@@ -86,23 +87,20 @@ export default function Table({
 				);
 			},
 		}),
-		columnHelper.accessor((row) => (row.forwardScheme === "empty" ? "" : forwardSummary(row, upstreams)), {
+		columnHelper.accessor((row) => (row.forwardScheme === "empty" ? "empty" : forwardSummary(row, upstreams)), {
 			id: "forwardHost",
 			header: intl.formatMessage({ id: "column.destination" }),
 			cell: (info) => {
 				const locationCount = info.row.original.locations.filter(({ enabled }) => enabled).length;
 				return (
 					<>
-						{info.row.original.forwardScheme === "path" ||
-						info.row.original.forwardHost.startsWith("cu_") ||
-						info.row.original.forwardHost.startsWith("up_") ||
-						!info.getValue() ? (
-							info.getValue()
-						) : (
-							<a href={info.getValue()} target="_blank" rel="noopener">
-								{info.getValue()}
-							</a>
-						)}
+						<DestinationFormatter
+							type="proxy"
+							value={info.getValue()}
+							scheme={info.row.original.forwardScheme}
+							host={info.row.original.forwardHost}
+							upstreams={upstreams}
+						/>
 						{locationCount > 0 && (
 							<div className="text-secondary small">
 								+ <T id="locations.count" data={{ count: locationCount }} />

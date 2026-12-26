@@ -76,7 +76,7 @@ export default function TableWrapper() {
 					<T id="object.delete.content" tData={{ object: "proxy-host" }} />
 				),
 				subject: host?.domainNames.join(", "),
-				details: host && forwardSummary(host),
+				details: host && forwardSummary(host, upstreams),
 			});
 		},
 		onDisableToggle: (id, enabled) => {
