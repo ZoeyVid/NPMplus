@@ -11,7 +11,7 @@ set -euo pipefail
 
 # bump this on every meaningful change - the script compares it against the
 # copy on github at startup and tells the operator when theirs is stale
-SCRIPT_VERSION="1.79"
+SCRIPT_VERSION="1.80"
 
 DATA_DIR="/opt/npmplus"
 CROWDSEC_DIR="/opt/crowdsec"
@@ -2763,6 +2763,10 @@ ACTION = '/usr/local/lib/npmplus-crs-enable'
 SNAPSHOT = Path('/var/lib/npmplus/crs-control/snapshot')
 DOCKER = '/usr/bin/docker'
 ALLOWED_STATES = {'idle', 'running', 'enabled', 'failed', 'rollback-failed'}
+SCORING_ENGINE = 'crowdsecurity/appsec-bot-challenge-scoring'
+THRESHOLD_CONFIGS = {'balanced': 'crowdsecurity/appsec-bot-challenge-scoring-balanced', 'permissive': 'crowdsecurity/appsec-bot-challenge-scoring-permissive', 'strict': 'crowdsecurity/appsec-bot-challenge-scoring-strict'}
+BOT_MODE_VERBS = {b'BOTMODE:BAL\n': 'balanced', b'BOTMODE:PER\n': 'permissive', b'BOTMODE:STR\n': 'strict'}
+POLICY_CONFIGS = ('npmplus/bot-challenge-policy', 'npmplus/crs-observe')
 
 
 def bouncer_fd():
@@ -2904,6 +2908,62 @@ def remove_observation_acquisition():
             os.unlink(temporary)
 
 
+def threshold_block(text):
+    lists = list(re.finditer(r'(?m)^appsec_configs:\n((?:[ \t]+[^\n]*\n)+)', text))
+    if len(lists) != 1:
+        return None, None
+    items = re.findall(r'^  - ([\w/-]+)\s*$', lists[0].group(1), re.M)
+    if len(items) != len(lists[0].group(1).splitlines()):
+        return None, None
+    return lists[0], items
+
+
+def bot_shape():
+    # (eligible, active-mode, per-mode installed flags). Eligible means the
+    # acquisition references the scoring engine plus exactly one threshold
+    # bundle and both files are on disk: a hand-edited layout is reported as
+    # ineligible and every mutation is refused, never guessed around.
+    configs = CONF / 'appsec-configs'
+    # Hub-managed configs are symlinks into /etc/crowdsec/hub (a container-side
+    # path): they dangle when seen from the host, so presence is proven with
+    # lstat — an entry exists if it has an inode, followed targets are never
+    # consulted here.
+    def present(cfg):
+        try:
+            (configs / f'{cfg.rsplit("/", 1)[-1]}.yaml').lstat()
+            return True
+        except OSError:
+            return False
+    installed = {name: present(cfg) for name, cfg in THRESHOLD_CONFIGS.items()}
+    path = CONF / 'acquis.d/npmplus.yaml'
+    try:
+        if path.is_symlink() or not path.is_file():
+            return False, None, installed
+        block, items = threshold_block(path.read_text())
+    except OSError:
+        return False, None, installed
+    if block is None or any(not (i.startswith('crowdsecurity/') or i in POLICY_CONFIGS) for i in items):
+        return False, None, installed
+    thresholds = [name for name, cfg in THRESHOLD_CONFIGS.items() if items.count(cfg) == 1]
+    if (len(thresholds) != 1 or items.count(SCORING_ENGINE) != 1
+            or not installed[thresholds[0]]
+            or not present(SCORING_ENGINE)):
+        return False, None, installed
+    return True, thresholds[0], installed
+
+
+def write_acquisition(path, text):
+    fd, temporary = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w') as output:
+            output.write(text)
+        os.chmod(temporary, path.stat().st_mode & 0o777)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 def recover(fd, original, changed, changed_text):
     # Undo a failed mutation: restore the snapshot taken before any change,
     # revert our bouncer edit while it is still ours, and prove CrowdSec is
@@ -3023,6 +3083,83 @@ class Control:
                 self.state = state
                 self.save()
 
+    def bot_status(self):
+        with self.guard:
+            eligible, mode, installed = bot_shape()
+            return {'version': 1, 'available': True, 'eligible': eligible, 'mode': mode,
+                    'installed': installed, 'state': self.state,
+                    'retry_after': max(0, 300 - int(time.time() - self.last_attempt))}
+
+    def bot_set(self, mode):
+        if mode not in THRESHOLD_CONFIGS:
+            return {'accepted': False, 'reason': 'invalid'}
+        eligible, current, _installed = bot_shape()
+        with self.guard:
+            if self.state == 'running':
+                return {'accepted': False, 'reason': 'busy'}
+            if current == mode:
+                return {'accepted': True, 'state': 'idle'}
+            if not eligible:
+                return {'accepted': False, 'reason': 'unsupported'}
+            if time.time() - self.last_attempt < 300:
+                return {'accepted': False, 'reason': 'cooldown'}
+            self.state = 'running'
+            self.last_attempt = int(time.time())
+            self.save()
+            self.worker = threading.Thread(target=self.apply_mode, args=(mode,))
+            self.worker.start()
+            return {'accepted': True, 'state': 'running'}
+
+    def apply_mode(self, mode):
+        state = 'failed'
+        try:
+            with LOCK.open('a') as maintenance:
+                fcntl.flock(maintenance, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                healthy()
+                eligible, current, installed = bot_shape()
+                if not eligible or current not in THRESHOLD_CONFIGS:
+                    raise ValueError('configuration changed')
+                try:
+                    fd = bouncer_fd()
+                    try:
+                        original = read_bouncer(fd)
+                    finally:
+                        os.close(fd)
+                except (OSError, ValueError):
+                    original = ''
+                take_snapshot(original)  # the bouncer file is never modified here
+                path = CONF / 'acquis.d/npmplus.yaml'
+                original_text = path.read_text()
+                try:
+                    if not installed[mode]:
+                        command(DOCKER, 'exec', 'crowdsec', 'timeout', '-s', 'KILL', '60',
+                                'cscli', 'appsec-configs', 'install', THRESHOLD_CONFIGS[mode])
+                    block, items = threshold_block(original_text)
+                    old = THRESHOLD_CONFIGS[current]
+                    if block is None or items.count(old) != 1 or THRESHOLD_CONFIGS[mode] in items:
+                        raise ValueError('configuration changed')
+                    write_acquisition(path, original_text.replace(f'  - {old}\n', f'  - {THRESHOLD_CONFIGS[mode]}\n', 1))
+                    command(DOCKER, 'exec', 'crowdsec', 'timeout', '-s', 'KILL', '30',
+                            'crowdsec', '-t', '-c', '/etc/crowdsec/config.yaml')
+                    command(DOCKER, 'restart', 'crowdsec')
+                    healthy()
+                    state = 'idle'
+                except Exception:
+                    traceback.print_exc()
+                    try:
+                        restore_tree(SNAPSHOT / 'conf', CONF)
+                        command(DOCKER, 'restart', 'crowdsec')
+                        healthy()
+                    except Exception:
+                        state = 'rollback-failed'
+                        traceback.print_exc()
+        except Exception:
+            traceback.print_exc()
+        finally:
+            with self.guard:
+                self.state = state
+                self.save()
+
     def disable(self):
         status = self.status()
         with self.guard:
@@ -3104,6 +3241,10 @@ def respond(connection, control):
         request += part
     if request == b'STATUS\n':
         result = control.status()
+    elif request == b'BOTSTAT\n':
+        result = control.bot_status()
+    elif request in BOT_MODE_VERBS:
+        result = control.bot_set(BOT_MODE_VERBS[request])
     elif request == b'ENABLE\n':
         result = control.enable()
     elif request == b'DISABLE\n':
