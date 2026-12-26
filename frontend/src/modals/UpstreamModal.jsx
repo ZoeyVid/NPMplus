@@ -2,8 +2,9 @@ import { IconArrowDown, IconArrowUp, IconX } from "@tabler/icons-react";
 import cn from "clsx";
 import { ErrorMessage, Field, FieldArray, Form, Formik } from "formik";
 import { useState } from "react";
+import { createUpstream, updateUpstream } from "src/api/backend";
 import { Alert, Button, CodeBlock, GroupField, Loading, Modal, NotesField, showModal } from "src/components";
-import { useGroupSuggestions, useSetUpstream, useUpstream, useUpstreams, useUser } from "src/hooks";
+import { useGroupSuggestions, useUpstream, useUpstreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateString } from "src/modules/Validations";
@@ -29,7 +30,6 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useUpstream(type, id);
 	const { data: allUpstreams } = useUpstreams(type);
 	const suggestions = useGroupSuggestions(allUpstreams);
-	const { mutateAsync: setUpstream } = useSetUpstream(type);
 	const { data: currentUser } = useUser("me");
 	const object = `${type}-upstream`;
 	const canManage = hasPermission(
@@ -62,7 +62,7 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 		};
 
 		try {
-			await setUpstream(payload);
+			await (payload.id ? updateUpstream(type, payload) : createUpstream(type, payload));
 			showObjectSuccess(object, "saved");
 			remove();
 		} catch (err) {

@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { createProxyHost, getProxyHost, updateProxyHost } from "src/api/backend";
+import { useQuery } from "@tanstack/react-query";
+import { getProxyHost } from "src/api/backend";
 
 const fetchProxyHost = (id) => {
 	if (id === "new") {
@@ -49,9 +49,4 @@ const useProxyHost = (id) =>
 		gcTime: 0,
 	});
 
-const useSetProxyHost = () =>
-	useMutation({
-		mutationFn: (values) => (values.id ? updateProxyHost(values) : createProxyHost(values)),
-	});
-
-export { useProxyHost, useSetProxyHost };
+export { useProxyHost };

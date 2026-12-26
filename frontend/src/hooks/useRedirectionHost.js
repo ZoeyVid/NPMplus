@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { createRedirectionHost, getRedirectionHost, updateRedirectionHost } from "src/api/backend";
+import { useQuery } from "@tanstack/react-query";
+import { getRedirectionHost } from "src/api/backend";
 
 const fetchRedirectionHost = (id) => {
 	if (id === "new") {
@@ -36,9 +36,4 @@ const useRedirectionHost = (id) =>
 		gcTime: 0,
 	});
 
-const useSetRedirectionHost = () =>
-	useMutation({
-		mutationFn: (values) => (values.id ? updateRedirectionHost(values) : createRedirectionHost(values)),
-	});
-
-export { useRedirectionHost, useSetRedirectionHost };
+export { useRedirectionHost };

@@ -1,8 +1,8 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useRef, useState } from "react";
-import { deleteAvatar, uploadAvatar } from "src/api/backend";
+import { createUser, deleteAvatar, updateUser, uploadAvatar } from "src/api/backend";
 import { Alert, Button, Loading, Modal, showModal } from "src/components";
-import { useSetUser, useUser } from "src/hooks";
+import { useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { validateEmail, validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
@@ -14,7 +14,6 @@ const showUserModal = (id) => {
 const UserModal = ({ id, remove, close, formRef }) => {
 	const { data, isPending, error } = useUser(id, "modal");
 	const { data: currentUser, isPending: currentIsPending } = useUser("me");
-	const { mutateAsync: setUser } = useSetUser();
 	const [errorMsg, setErrorMsg] = useState(null);
 	const fileInput = useRef(null);
 
@@ -42,7 +41,7 @@ const UserModal = ({ id, remove, close, formRef }) => {
 		}
 
 		try {
-			await setUser(payload);
+			await (payload.id ? updateUser(payload) : createUser(payload));
 			showObjectSuccess("user", "saved");
 			remove();
 		} catch (err) {

@@ -1,5 +1,6 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
+import { createStream, updateStream } from "src/api/backend";
 import {
 	Alert,
 	Button,
@@ -14,7 +15,7 @@ import {
 	showModal,
 	UpstreamHostInput,
 } from "src/components";
-import { useGroupSuggestions, useSetStream, useStream, useStreams, useUser } from "src/hooks";
+import { useGroupSuggestions, useStream, useStreams, useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { hasPermission } from "src/modules/Permissions";
 import { showTabOfInvalid, validateAdminTarget, validateString } from "src/modules/Validations";
@@ -44,7 +45,6 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 	const { data, isPending, error } = useStream(id);
 	const { data: allStreams } = useStreams();
 	const suggestions = useGroupSuggestions(allStreams);
-	const { mutateAsync: setStream } = useSetStream();
 	const { data: currentUser } = useUser("me");
 	const canManage = hasPermission("streams", "manage", currentUser?.permissions, currentUser?.npmplusIsAdmin);
 	const [errorMsg, setErrorMsg] = useState(null);
@@ -59,7 +59,7 @@ const StreamModal = ({ id, isClone, remove, close, formRef }) => {
 		};
 
 		try {
-			await setStream(payload);
+			await (payload.id ? updateStream(payload) : createStream(payload));
 			showObjectSuccess("stream", "saved");
 			remove();
 		} catch (err) {

@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { createAccessList, getAccessList, updateAccessList } from "src/api/backend";
+import { useQuery } from "@tanstack/react-query";
+import { getAccessList } from "src/api/backend";
 
 const fetchAccessList = (id) => {
 	if (id === "new") {
@@ -30,9 +30,4 @@ const useAccessList = (id) =>
 		gcTime: 0,
 	});
 
-const useSetAccessList = () =>
-	useMutation({
-		mutationFn: (values) => (values.id ? updateAccessList(values) : createAccessList(values)),
-	});
-
-export { useAccessList, useSetAccessList };
+export { useAccessList };

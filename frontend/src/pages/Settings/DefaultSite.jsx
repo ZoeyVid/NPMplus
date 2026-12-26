@@ -1,14 +1,14 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { useState } from "react";
+import { updateSetting } from "src/api/backend";
 import { Alert, Button, Loading } from "src/components";
-import { useSetSetting, useSetting } from "src/hooks";
+import { useSetting } from "src/hooks";
 import { intl, T } from "src/locale";
 import { validateString } from "src/modules/Validations";
 import { showObjectSuccess } from "src/notifications";
 
 export default function DefaultSite() {
 	const { data, isPending, error } = useSetting("default-site");
-	const { mutateAsync: setSetting } = useSetSetting();
 	const [errorMsg, setErrorMsg] = useState(null);
 
 	const onSubmit = async (values) => {
@@ -23,7 +23,7 @@ export default function DefaultSite() {
 		};
 
 		try {
-			await setSetting(payload);
+			await updateSetting(payload);
 			showObjectSuccess("setting", "saved");
 		} catch (err) {
 			setErrorMsg(<T id={err.message} />);
