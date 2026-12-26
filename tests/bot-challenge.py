@@ -15,6 +15,7 @@ import unittest
 SOURCE = (Path(__file__).resolve().parents[1] / "setup-npmplus.sh").read_text()
 FUNCTION = re.search(r"^enable_crowdsec_bot_challenge\(\).*?^}\n", SOURCE, re.M | re.S).group()
 NORMALIZE = re.search(r"^normalize_crowdsec_appsec_acquisition\(\).*?^}\n", SOURCE, re.M | re.S).group()
+CONFIGURED = re.search(r"^crowdsec_bot_challenge_configured\(\).*?^}\n", SOURCE, re.M | re.S).group()
 
 POSTURE = (
     "  - crowdsecurity/appsec-bot-challenge-scoring\n"
@@ -121,6 +122,48 @@ COMPOSE_FILE="$DATA_DIR/compose.yaml"
         result = self.enable()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("custom AppSec configuration", result.stderr)
+        self.assertEqual(self.acquisition.read_text(), before)
+
+    def test_guarded_callers_do_not_report_success_on_refusal(self):
+        # Both real call sites invoke `enable ... || warn`. bash disables
+        # set -e inside a function called on the left of ||, so the enable
+        # function itself must fail fast on a refused merge - otherwise the
+        # caller only ever sees a false "enabled" banner.
+        self.acquisition.write_text(self.acquisition.read_text().replace(
+            "  - crowdsecurity/appsec-default\n",
+            "  - crowdsecurity/appsec-default\n  - operator/custom\n"))
+        before = self.acquisition.read_text()
+        code = '''set -euo pipefail
+say() { echo "== $*"; }
+sleep() { :; }
+write_root_file() { mkdir -p "$(dirname "$1")"; cat >"$1"; chmod "$2" "$1"; }
+docker() {
+  printf '%s\\n' "$*" >>"$FIXTURE_ROOT/calls"
+  case "$*" in
+    *"test -f"*) return 1 ;;
+    *"logs crowdsec"*) echo 'level=info msg="WAF challenge runtime initialized" module=challenge'; return 0 ;;
+    *"inspect"*"State.Health"*) echo healthy; return 0 ;;
+    *) return 0 ;;
+  esac
+}
+CROWDSEC_DIR="$FIXTURE_ROOT"
+DATA_DIR="$FIXTURE_ROOT/data"
+COMPOSE_FILE="$DATA_DIR/compose.yaml"
+''' + NORMALIZE + CONFIGURED + FUNCTION + '''
+enable_crowdsec_bot_challenge || echo "warning: bot challenge incomplete - run: setup-npmplus.sh --update" >&2
+echo UPDATE-CONTINUES
+'''
+        result = subprocess.run(["bash", "-c", code],
+                                env=dict(os.environ, FIXTURE_ROOT=str(self.root)),
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("UPDATE-CONTINUES", result.stdout)
+        self.assertIn("warning: bot challenge incomplete", result.stderr)
+        self.assertNotIn("crowdsec bot challenge enabled", result.stdout)
+        self.assertIn("custom AppSec configuration", result.stderr)
+        calls = (self.root / "calls").read_text() if (self.root / "calls").exists() else ""
+        self.assertNotIn("restart crowdsec", calls)
+        self.assertNotIn("crowdsec -t", calls)
         self.assertEqual(self.acquisition.read_text(), before)
 
     def test_foreign_npmplus_policy_is_refused(self):
