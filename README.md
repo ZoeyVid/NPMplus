@@ -170,6 +170,7 @@ status_codes:
 
 ### VoidAuth
 1. Set the AUTH_REQUEST_VOIDAUTH_UPSTREAM env in the NPMplus compose.yaml and select voidauth in the Auth Request selection, no custom/advanced config/locations needed
+2. Only `http://` upstreams are supported and the upstream needs to point directly to VoidAuth and not to another reverse proxy, since the Host header is always set to the requested host, which VoidAuth requires since v1.19.6
 
 ### Authelia (modern)
 1. Set the AUTH_REQUEST_AUTHELIA_UPSTREAM env in the NPMplus compose.yaml and select authelia (modern) in the Auth Request selection, no custom/advanced config/locations needed

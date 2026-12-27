@@ -72,9 +72,12 @@ const showTabOfInvalid = ({ currentTarget }) => {
 	field?.scrollIntoView({ block: "center" });
 };
 
-const validateUpstreamUrl = (value) => {
+const validateUpstreamUrl = (value, authRequest) => {
 	if (value && !upstreamUrlPattern.test(value)) {
 		return intl.formatMessage({ id: "error.invalid-upstream-url" });
+	}
+	if (authRequest === "voidauth" && value?.startsWith("https://")) {
+		return intl.formatMessage({ id: "error.voidauth-upstream-http-only" });
 	}
 };
 
