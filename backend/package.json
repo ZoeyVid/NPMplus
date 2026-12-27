@@ -32,7 +32,7 @@
 		"undici": "8.14.1"
 	},
 	"devDependencies": {
-		"@apidevtools/swagger-parser": "13.1.0",
+		"@apidevtools/swagger-parser": "13.1.1",
 		"@biomejs/biome": "2.6.12"
 	}
 }
