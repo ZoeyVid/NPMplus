@@ -178,6 +178,7 @@
 	"error.network": "Verbindung zum Server fehlgeschlagen",
 	"error.passwords-must-match": "Passwörter müssen übereinstimmen",
 	"error.required": "Dies ist erforderlich.",
+	"error.voidauth-upstream-http-only": "VoidAuth-Upstreams unterstützen nur http",
 	"example": "z. B. {value}",
 	"expires.on": "Ablauf am: {date}",
 	"footer.github": "Repository auf Github",
