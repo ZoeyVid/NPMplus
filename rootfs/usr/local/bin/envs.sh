@@ -782,8 +782,8 @@ if [ -n "$AUTH_REQUEST_OAUTH2PROXY_UPSTREAM" ] && ! echo "$AUTH_REQUEST_OAUTH2PR
     sleep inf
 fi
 
-if [ -n "$AUTH_REQUEST_VOIDAUTH_UPSTREAM" ] && ! echo "$AUTH_REQUEST_VOIDAUTH_UPSTREAM" | grep -q "^https\?://\(\([^/:]\+\|\[[0-9a-fA-F:]\+\]\):[0-9]\+\|cu_[^/:]\+\|up_[0-9]\+\)$"; then
-    echo "AUTH_REQUEST_VOIDAUTH_UPSTREAM needs to contain the scheme, the target ip/domain/hostname and port or the scheme and the name of a cu_ or up_ upstream block but is not allowed to contain a path."
+if [ -n "$AUTH_REQUEST_VOIDAUTH_UPSTREAM" ] && ! echo "$AUTH_REQUEST_VOIDAUTH_UPSTREAM" | grep -q "^http://\(\([^/:]\+\|\[[0-9a-fA-F:]\+\]\):[0-9]\+\|cu_[^/:]\+\|up_[0-9]\+\)$"; then
+    echo "AUTH_REQUEST_VOIDAUTH_UPSTREAM needs to contain the scheme (only http is supported), the target ip/domain/hostname and port or the scheme and the name of a cu_ or up_ upstream block but is not allowed to contain a path."
     sleep inf
 fi
 
