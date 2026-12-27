@@ -669,7 +669,12 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 																	<span className="col-auto">
 																		<Field
 																			name="npmplusAuthRequestUpstream"
-																			validate={validateUpstreamUrl}
+																			validate={(value) =>
+																				validateUpstreamUrl(
+																					value,
+																					values.npmplusAuthRequest,
+																				)
+																			}
 																		>
 																			{({ field, meta }) => (
 																				<>
