@@ -814,7 +814,12 @@ export function LocationsFields({ name = "locations", disabled, isClone }) {
 															<span className="col-auto">
 																<Field
 																	name={`${name}.${idx}.npmplusAuthRequestUpstream`}
-																	validate={validateUpstreamUrl}
+																	validate={(value) =>
+																		validateUpstreamUrl(
+																			value,
+																			item.npmplusAuthRequest,
+																		)
+																	}
 																>
 																	{({ field, meta }) => (
 																		<>
