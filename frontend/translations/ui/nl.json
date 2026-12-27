@@ -178,6 +178,7 @@
 	"error.network": "Kan geen verbinding maken met de server",
 	"error.passwords-must-match": "Wachtwoorden moeten overeenkomen",
 	"error.required": "Dit is verplicht",
+	"error.voidauth-upstream-http-only": "VoidAuth-upstreams ondersteunen alleen http",
 	"example": "bijv. {value}",
 	"expires.on": "Verloopt: {date}",
 	"footer.github": "Repository op Github",
