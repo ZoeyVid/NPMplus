@@ -636,6 +636,9 @@ const ProxyHostModal = ({ id, isClone, remove, close, formRef }) => {
 																				<option value="tinyauth">
 																					tinyauth
 																				</option>
+																				<option value="tinyauth-send-basic-auth">
+																					tinyauth-send-basic-auth
+																				</option>
 																				<option value="oauth2proxy">
 																					oauth2proxy
 																				</option>
