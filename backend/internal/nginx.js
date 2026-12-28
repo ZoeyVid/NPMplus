@@ -292,10 +292,7 @@ const internalNginx = {
 				if (location.path === "/.well-known/acme-challenge/" && location.location_type === "^~") {
 					host.custom_acme_challenge_location = true;
 				}
-				const provider =
-					location.npmplus_auth_request === "authentik-send-basic-auth"
-						? "authentik"
-						: location.npmplus_auth_request;
+				const provider = location.npmplus_auth_request?.replace("-send-basic-auth", "");
 				if (authRequestProviders.includes(provider)) host[`create_${provider}_locations`] = true;
 			}
 
@@ -305,18 +302,13 @@ const internalNginx = {
 			for (const provider of authRequestProviders) {
 				let effectiveUpstream = "";
 
-				if (
-					host.npmplus_auth_request === provider ||
-					(provider === "authentik" && host.npmplus_auth_request === "authentik-send-basic-auth")
-				) {
+				if (host.npmplus_auth_request?.replace("-send-basic-auth", "") === provider) {
 					effectiveUpstream = host.npmplus_auth_request_upstream;
 				} else {
 					for (const location of originalLocations) {
 						if (
 							location.enabled !== false &&
-							(location.npmplus_auth_request === provider ||
-								(provider === "authentik" &&
-									location.npmplus_auth_request === "authentik-send-basic-auth")) &&
+							location.npmplus_auth_request?.replace("-send-basic-auth", "") === provider &&
 							location.npmplus_auth_request_upstream
 						) {
 							effectiveUpstream = location.npmplus_auth_request_upstream;
