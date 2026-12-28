@@ -12,7 +12,7 @@
 		}
 	},
 	"dependencies": {
-		"@tabler/core": "1.8.6",
+		"@tabler/core": "1.8.7",
 		"@tabler/icons-react": "3.63.0",
 		"@tanstack/react-query": "5.109.0",
 		"@tanstack/react-table": "9.3.8",

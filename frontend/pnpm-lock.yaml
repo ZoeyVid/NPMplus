@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@tabler/core':
-        specifier: 1.8.6
-        version: 1.8.6
+        specifier: 1.8.7
+        version: 1.8.7
       '@tabler/icons-react':
         specifier: 3.63.0
         version: 3.63.0(react@19.3.1)
@@ -683,8 +683,8 @@ packages:
     resolution: {integrity: sha512-qMx1nOrzoB+PF+pzb26Q4Tc2sOlrx9Ba2UBNX9hB31Omrq+QoZ2Gly0KLrQWw4Of1AQ4J9lnD+XOdwOdcdXqqw==}
     engines: {node: '>=12.20.0'}
 
-  '@tabler/core@1.8.6':
-    resolution: {integrity: sha512-r/iISDxfGRsKpm40RXXbhrzIVMMI4j+YkFRaBKNR1pjUqQDj9uec0p1mKXb+gs337N4QJndoHOEcrIFKH8TfWQ==}
+  '@tabler/core@1.8.7':
+    resolution: {integrity: sha512-a6HoWdSs/thCRXV86MuzhCS1ttdNxNROkVLn69Vi38Xz5FnjlmW9MCxhaeUyAyGghpqeQRuoq4Q9K+7kxklAFQ==}
     engines: {node: '>=20'}
     peerDependencies:
       vanilla-calendar-pro: ^3.3.2
@@ -2457,7 +2457,7 @@ snapshots:
     dependencies:
       apg-lite: 1.0.8
 
-  '@tabler/core@1.8.6':
+  '@tabler/core@1.8.7':
     dependencies:
       '@popperjs/core': 2.11.8
 
