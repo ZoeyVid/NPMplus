@@ -1,0 +1,141 @@
+Origin: own patch (NPMplus)
+
+diff --git a/src/http/modules/ngx_http_auth_request_module.c b/src/http/modules/ngx_http_auth_request_module.c
+index 8bc98aae6..6da52e2e3 100644
+--- a/src/http/modules/ngx_http_auth_request_module.c
++++ b/src/http/modules/ngx_http_auth_request_module.c
+@@ -135,6 +135,7 @@ ngx_http_auth_request_handler(ngx_http_request_t *r)
+         /* return appropriate status */
+ 
+         if (ctx->status == NGX_HTTP_FORBIDDEN) {
++            r->auth_request_status = ctx->status;
+             return ctx->status;
+         }
+ 
+@@ -164,6 +165,7 @@ ngx_http_auth_request_handler(ngx_http_request_t *r)
+                 h = h->next;
+             }
+ 
++            r->auth_request_status = ctx->status;
+             return ctx->status;
+         }
+ 
+diff --git a/src/http/ngx_http_core_module.c b/src/http/ngx_http_core_module.c
+index 85cf3aea1..2ed92cb3f 100644
+--- a/src/http/ngx_http_core_module.c
++++ b/src/http/ngx_http_core_module.c
+@@ -1153,6 +1153,7 @@ ngx_http_core_access_phase(ngx_http_request_t *r, ngx_http_phase_handler_t *ph)
+     } else {
+         if (rc == NGX_OK) {
+             r->access_code = 0;
++            r->auth_request_status = 0;
+ 
+             h = ngx_http_proxy_auth(r) ? r->headers_out.proxy_authenticate
+                                        : r->headers_out.www_authenticate;
+@@ -1358,6 +1359,8 @@ ngx_http_update_location_config(ngx_http_request_t *r)
+ 
+     clcf = ngx_http_get_module_loc_conf(r, ngx_http_core_module);
+ 
++    r->auth_request_status = 0;
++
+     if (r->method & clcf->limit_except) {
+         r->loc_conf = clcf->limit_except_loc_conf;
+         clcf = ngx_http_get_module_loc_conf(r, ngx_http_core_module);
+@@ -5009,7 +5012,7 @@ ngx_http_core_error_page(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
+     u_char                            *p;
+     ngx_int_t                          overwrite;
+     ngx_str_t                         *value, uri, args;
+-    ngx_uint_t                         i, n;
++    ngx_uint_t                         i, n, first;
+     ngx_http_err_page_t               *err;
+     ngx_http_complex_value_t           cv;
+     ngx_http_compile_complex_value_t   ccv;
+@@ -5024,10 +5027,16 @@ ngx_http_core_error_page(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
+ 
+     value = cf->args->elts;
+ 
++    first = (ngx_strcmp(value[1].data, "auth_request") == 0) ? 2 : 1;
++
+     i = cf->args->nelts - 2;
+ 
++    if (i < first) {
++        return "has invalid number of arguments";
++    }
++
+     if (value[i].data[0] == '=') {
+-        if (i == 1) {
++        if (i == first) {
+             ngx_conf_log_error(NGX_LOG_EMERG, cf, 0,
+                                "invalid value \"%V\"", &value[i]);
+             return NGX_CONF_ERROR;
+@@ -5079,7 +5088,7 @@ ngx_http_core_error_page(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
+         }
+     }
+ 
+-    for (i = 1; i < cf->args->nelts - n; i++) {
++    for (i = first; i < cf->args->nelts - n; i++) {
+         err = ngx_array_push(clcf->error_pages);
+         if (err == NULL) {
+             return NGX_CONF_ERROR;
+@@ -5114,6 +5123,7 @@ ngx_http_core_error_page(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
+ 
+         err->value = cv;
+         err->args = args;
++        err->auth_request = (first == 2);
+     }
+ 
+     return NGX_CONF_OK;
+diff --git a/src/http/ngx_http_core_module.h b/src/http/ngx_http_core_module.h
+index 21af1eb52..cf94e93f4 100644
+--- a/src/http/ngx_http_core_module.h
++++ b/src/http/ngx_http_core_module.h
+@@ -308,6 +308,7 @@ typedef struct {
+     ngx_int_t                  overwrite;
+     ngx_http_complex_value_t   value;
+     ngx_str_t                  args;
++    ngx_uint_t                 auth_request;  /* unsigned  auth_request:1; */
+ } ngx_http_err_page_t;
+ 
+ 
+diff --git a/src/http/ngx_http_request.h b/src/http/ngx_http_request.h
+index a20496283..06ef0b538 100644
+--- a/src/http/ngx_http_request.h
++++ b/src/http/ngx_http_request.h
+@@ -611,6 +611,8 @@ struct ngx_http_request_s {
+ 
+     unsigned                          http_minor:16;
+     unsigned                          http_major:16;
++
++    ngx_int_t                         auth_request_status;
+ };
+ 
+ 
+diff --git a/src/http/ngx_http_special_response.c b/src/http/ngx_http_special_response.c
+index 2984ffe42..603cccc8a 100644
+--- a/src/http/ngx_http_special_response.c
++++ b/src/http/ngx_http_special_response.c
+@@ -470,7 +470,10 @@ ngx_http_special_response_handler(ngx_http_request_t *r, ngx_int_t error)
+         err_page = clcf->error_pages->elts;
+ 
+         for (i = 0; i < clcf->error_pages->nelts; i++) {
+-            if (err_page[i].status == error) {
++            if (err_page[i].status == error
++                && (!err_page[i].auth_request
++                    || r->auth_request_status == error))
++            {
+                 return ngx_http_send_error_page(r, &err_page[i]);
+             }
+         }
+diff --git a/src/http/ngx_http_upstream.c b/src/http/ngx_http_upstream.c
+index c1fd8f5ff..e2b2bdb96 100644
+--- a/src/http/ngx_http_upstream.c
++++ b/src/http/ngx_http_upstream.c
+@@ -2984,7 +2984,7 @@ ngx_http_upstream_intercept_errors(ngx_http_request_t *r,
+     err_page = clcf->error_pages->elts;
+     for (i = 0; i < clcf->error_pages->nelts; i++) {
+ 
+-        if (err_page[i].status == status) {
++        if (err_page[i].status == status && !err_page[i].auth_request) {
+ 
+             if (status == NGX_HTTP_UNAUTHORIZED
+                 && u->headers_in.www_authenticate)
