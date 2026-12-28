@@ -162,7 +162,7 @@ status_codes:
 4. You can override the "allow", "checking" and "blocked" images used by default by putting put your custom images as happy.webp, pensive.webp and reject.webp to /opt/npmplus/anubis and restarting NPMplus
 
 ### Tinyauth
-1. Set the AUTH_REQUEST_TINYAUTH_UPSTREAM env in the NPMplus compose.yaml and select tinyauth in the Auth Request selection, no custom/advanced config/locations needed
+1. Set the AUTH_REQUEST_TINYAUTH_UPSTREAM env in the NPMplus compose.yaml and select tinyauth/tinyauth-send-basic-auth in the Auth Request selection, no custom/advanced config/locations needed
 
 ### OAuth2Proxy
 1. Set the AUTH_REQUEST_OAUTH2PROXY_UPSTREAM env in the NPMplus compose.yaml and select oauth2proxy in the Auth Request selection, no custom/advanced config/locations needed
@@ -174,6 +174,16 @@ status_codes:
 
 ### Authelia (modern)
 1. Set the AUTH_REQUEST_AUTHELIA_UPSTREAM env in the NPMplus compose.yaml and select authelia (modern) in the Auth Request selection, no custom/advanced config/locations needed
+2. If you combine it with an access list which contains users and does not use Satisfy Any, you need to limit Authelia to the `CookieSession` strategy, since Authelia otherwise rejects the credentials of the access list before checking the session, this also disables basic auth directly against Authelia for all hosts using this endpoint:
+```yaml
+server:
+  endpoints:
+    authz:
+      auth-request:
+        implementation: AuthRequest
+        authn_strategies:
+          - name: CookieSession
+```
 
 ### Authentik (single application)
 1. Set the AUTH_REQUEST_AUTHENTIK_UPSTREAM env in the NPMplus compose.yaml and select authentik/authentik-send-basic-auth in the Auth Request selection, no custom/advanced config/locations needed
