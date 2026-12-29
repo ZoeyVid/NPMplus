@@ -178,7 +178,6 @@
 	"error.network": "無法連線至伺服器",
 	"error.passwords-must-match": "兩次輸入的密碼必須相同",
 	"error.required": "此欄位為必填",
-	"error.voidauth-upstream-http-only": "VoidAuth 上游伺服器僅支援 http",
 	"example": "例如：{value}",
 	"expires.on": "到期時間：{date}",
 	"footer.github": "GitHub 程式碼儲存庫",
