@@ -178,7 +178,6 @@
 	"error.network": "Could not connect to the server",
 	"error.passwords-must-match": "Passwords must match",
 	"error.required": "This is required",
-	"error.voidauth-upstream-http-only": "VoidAuth upstreams only support http",
 	"example": "eg: {value}",
 	"expires.on": "Expires: {date}",
 	"footer.github": "Repository on Github",
