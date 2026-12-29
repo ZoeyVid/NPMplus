@@ -48,7 +48,7 @@ jobs:
         run: |
           pnpm add -g nginxbeautifier
           nginxbeautifier -s 2 -r rootfs/usr/local/nginx/conf
-      - uses: peter-evans/create-pull-request@v8.1.4
+      - uses: peter-evans/create-pull-request@v8.1.5
         if: ${{ github.event_name != 'pull_request' }}
         with:
           author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
