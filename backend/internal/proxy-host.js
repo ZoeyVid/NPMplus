@@ -76,9 +76,6 @@ const cleanForwardOptions = (item) => {
 	}
 	if (!item.npmplus_disable_crowdsec_appsec) item.npmplus_disable_proxy_request_buffering = false;
 	if (["none", "global"].includes(item.npmplus_auth_request ?? "none")) item.npmplus_auth_request_upstream = "";
-	if (item.npmplus_auth_request === "voidauth" && item.npmplus_auth_request_upstream?.startsWith("https://")) {
-		throw new errs.ValidationError("VoidAuth upstreams only support http");
-	}
 };
 
 const internalProxyHost = {
