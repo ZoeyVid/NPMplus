@@ -818,6 +818,11 @@ if [ "$LISTEN_PROXY_PROTOCOL_HTTPS" = "true" ] && [ "$DISABLE_H3_QUIC" = "false"
     echo "setting DISABLE_H3_QUIC to true, since LISTEN_PROXY_PROTOCOL_HTTPS is set to true."
 fi
 
+if [ "$NGINX_QUIC_BPF" = "true" ] && [ "$DISABLE_H3_QUIC" = "false" ] && ! capsh --has-p=cap_bpf --has-p=cap_perfmon --has-p=cap_net_admin; then
+    echo "NGINX_QUIC_BPF requires the caps BPF, PERFMON and NET_ADMIN, but at least one of them is missing. Please add them to the NPMplus container (see cap_add of the compose file) or set NGINX_QUIC_BPF to false."
+    sleep inf
+fi
+
 if [ "$LISTEN_PROXY_PROTOCOL_HTTP" != "$LISTEN_PROXY_PROTOCOL_HTTPS" ]; then
     echo "LISTEN_PROXY_PROTOCOL_HTTP and LISTEN_PROXY_PROTOCOL_HTTPS are different, please note that only the proxy protocol realip header will be read, but not the X-Forwarded-For http header."
 fi

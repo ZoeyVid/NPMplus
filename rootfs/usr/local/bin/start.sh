@@ -330,7 +330,12 @@ if [ "$LISTEN_PROXY_PROTOCOL_HTTP" = "true" ] || [ "$LISTEN_PROXY_PROTOCOL_HTTPS
   sed -i "s|real_ip_header.*|real_ip_header proxy_protocol;|g" /usr/local/nginx/conf/nginx.conf
 fi
 if [ "$NGINX_QUIC_BPF" = "true" ]; then
+  if [ ! -s /tmp/quic-host.key ]; then
+    openssl rand -out /tmp/quic-host.key 32
+    chmod 600 /tmp/quic-host.key
+  fi
   sed -i "s|quic_bpf.*|quic_bpf on;|g" /usr/local/nginx/conf/nginx.conf
+  sed -i "s|#quic_host_key|quic_host_key|g" /usr/local/nginx/conf/nginx.conf
 fi
 if [ "$NGINX_LOG_NOT_FOUND" = "true" ]; then
     sed -i "s|log_not_found.*|log_not_found on;|g" /usr/local/nginx/conf/nginx.conf

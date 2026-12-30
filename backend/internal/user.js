@@ -236,6 +236,7 @@ const internalUser = {
 
 		if (row.id === access.token.getUserId(0)) {
 			row.goaccess = process.env.GOA === "true" && row.npmplus_is_admin;
+			row.http3_without_bpf = process.env.DISABLE_H3_QUIC === "false" && process.env.NGINX_QUIC_BPF === "false";
 		}
 		return row;
 	},

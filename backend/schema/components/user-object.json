@@ -78,6 +78,11 @@
 			"description": "Is goaccess enabled, only sent for the requesting user itself",
 			"example": true
 		},
+		"http3_without_bpf": {
+			"type": "boolean",
+			"description": "Is HTTP/3 enabled without NGINX_QUIC_BPF, only sent for the requesting user itself",
+			"example": false
+		},
 		"permissions": {
 			"type": "object",
 			"description": "Permissions if expanded in request",
