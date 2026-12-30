@@ -127,7 +127,7 @@ if [ -d /data/tls/certbot/live ] && [ -d /data/tls/certbot/archive ]; then
   find /data/tls/certbot/live ! -name "$(printf "*\n*")" -type f -name "*.pem" > /tmp/certs.txt
   while IFS= read -r cert
   do
-    ln -rsf "$(find /data/tls/certbot/archive/"$(echo "$cert" | sed "s|/data/tls/certbot/live/\(npm-[0-9]\+/.*\).pem|\1|g")"*.pem | sort -V | tail -n1)" "$cert"
+    ln -sf "../../$(find /data/tls/certbot/archive/"$(echo "$cert" | sed "s|/data/tls/certbot/live/\(npm-[0-9]\+/.*\).pem|\1|g")"*.pem | sort -V | tail -n1 | sed "s|/data/tls/certbot/||")" "$cert"
   done < /tmp/certs.txt
   rm /tmp/certs.txt
 fi
@@ -396,9 +396,9 @@ if [ "$LOGROTATE" = "true" ]; then
           /data/nginx/logs/error.log \
           /data/nginx/logs/failed-logins.log
 
-    if [ ! -L /data/nginx/access.log ]; then rm -f /data/nginx/access.log; ln -rs /data/nginx/logs/access.log /data/nginx/access.log; fi
-    if [ ! -L /data/nginx/stream.log ]; then rm -f /data/nginx/stream.log; ln -rs /data/nginx/logs/stream.log /data/nginx/stream.log; fi
-    if [ ! -L /data/nginx/error.log ]; then rm -f /data/nginx/error.log; ln -rs /data/nginx/logs/error.log /data/nginx/error.log; fi
+    if [ ! -L /data/nginx/access.log ]; then rm -f /data/nginx/access.log; ln -s logs/access.log /data/nginx/access.log; fi
+    if [ ! -L /data/nginx/stream.log ]; then rm -f /data/nginx/stream.log; ln -s logs/stream.log /data/nginx/stream.log; fi
+    if [ ! -L /data/nginx/error.log ]; then rm -f /data/nginx/error.log; ln -s logs/error.log /data/nginx/error.log; fi
     rm -f /data/logrotate.state
     find /data/nginx/logs -name "*.log.[0-9]*" ! -name "*.gz" -exec gzip {} +
 fi
@@ -443,14 +443,14 @@ if [ "$PUID" != "0" ]; then
          /data \
          /run \
          /tmp \
-         -not \( -uid "$PUID" -and -gid "$PGID" \) \
+         -not \( -user "$PUID" -and -group "$PGID" \) \
          -print0 \
          | xargs -r0 -P "$(($(nproc)*4))" -n 100 chown -h "$PUID:$PGID"
     chown "$PUID:$PGID" /proc/self/fd/2
 
     exec su-exec "$PUID:$PGID" launch.sh
 else
-    find /data -not \( -uid 0 -and -gid 0 \) -print0 | xargs -r0 -P "$(($(nproc)*4))" -n 100 chown -h 0:0
+    find /data -not \( -user 0 -and -group 0 \) -print0 | xargs -r0 -P "$(($(nproc)*4))" -n 100 chown -h 0:0
 
     exec launch.sh
 fi
