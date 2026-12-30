@@ -1,11 +1,10 @@
 import { createPrivateKey, X509Certificate } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, open, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
 import { domainToASCII } from "node:url";
-import { ZipArchive } from "archiver";
+import { zipSync } from "fflate";
 import dnsPlugins from "../certbot/dns-plugins.json" with { type: "json" };
 import { installPlugin } from "../lib/certbot.js";
 import error from "../lib/error.js";
@@ -286,10 +285,10 @@ const internalCertificate = {
 			throw new error.ItemNotFoundError(`Certificate ${certificate.nice_name} does not exists`, { cause: err });
 		}
 
-		const certFiles = [];
+		const certFiles = {};
 		for (const fileName of fileNames) {
 			try {
-				certFiles.push([fileName, await realpath(path.join(zipDirectory, fileName))]);
+				certFiles[fileName] = await readFile(path.join(zipDirectory, fileName));
 			} catch (err) {
 				throw new error.ItemNotFoundError(`Certificate ${certificate.nice_name} is missing ${fileName}`, {
 					cause: err,
@@ -299,26 +298,11 @@ const internalCertificate = {
 
 		const opName = path.join(dir, `npm-${data.id}-${Date.now()}.zip`);
 
-		await internalCertificate.zipFiles(certFiles, opName);
+		await writeFile(opName, zipSync(certFiles));
 		logger.debug("zip completed : ", opName);
 		return {
 			fileName: opName,
 		};
-	},
-
-	/**
-	 * @param   {Array[]}  source
-	 * @param   {String}  out
-	 * @returns {Promise}
-	 */
-	zipFiles: async (source, out) => {
-		const archive = new ZipArchive({ zlib: { level: 9 } });
-		archive.on("warning", (err) => archive.destroy(err));
-		const written = pipeline(archive, (await open(out, "w")).createWriteStream());
-
-		for (const [name, filePath] of source) archive.file(filePath, { name });
-
-		await Promise.all([written, archive.finalize()]);
 	},
 
 	/**
