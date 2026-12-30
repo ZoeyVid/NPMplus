@@ -1,5 +1,7 @@
+import { once } from "node:events";
 import { rename, rm, writeFile } from "node:fs/promises";
-import { Client, fetch } from "undici";
+import http from "node:http";
+import { json } from "node:stream/consumers";
 import errs from "../lib/error.js";
 import { toAsciiDomain } from "../lib/helpers.js";
 import updateOcspStaples from "../lib/ocsp.js";
@@ -7,7 +9,6 @@ import utils from "../lib/utils.js";
 import { nginx as logger } from "../logger.js";
 import internalProxyHostAccessList from "./proxy-host-access-list.js";
 
-const controlApi = new Client("http://localhost", { connect: { socketPath: "/run/nginx-control.sock" } });
 const authRequestProviders = ["anubis", "tinyauth", "oauth2proxy", "voidauth", "authelia", "authentik"];
 const rawPlaceholderPattern = /^[ \t]*npmplus#raw#(?<index>\d+);$/gmu;
 
@@ -66,10 +67,22 @@ const internalNginx = {
 		if (process.env.CUSTOM_OCSP_STAPLING === "true") promises.push(updateOcspStaples("/data/tls/custom"));
 		await Promise.all(promises);
 
-		const res = await fetch("http://localhost/1/control/config", { method: "PATCH", dispatcher: controlApi });
-		const logs = (await res.json()).logs.join("").trim();
-		if (!res.ok) {
-			throw new errs.CommandError(logs || `nginx reload failed with status ${res.status}, see container logs`);
+		const [res] = await once(
+			http
+				.request({
+					socketPath: "/run/nginx-control.sock",
+					path: "/1/control/config",
+					method: "PATCH",
+					agent: false,
+				})
+				.end(),
+			"response",
+		);
+		const logs = (await json(res)).logs.join("").trim();
+		if (res.statusCode >= 300) {
+			throw new errs.CommandError(
+				logs || `nginx reload failed with status ${res.statusCode}, see container logs`,
+			);
 		}
 		return logs;
 	},
