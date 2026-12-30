@@ -211,6 +211,7 @@
 	"host.forward-scheme": "Schema",
 	"hosts": "Hosts",
 	"http-only": "HTTP Only",
+	"http3-without-bpf": "HTTP/3 kann ohne NGINX_QUIC_BPF Probleme verursachen. Aktiviere NGINX_QUIC_BPF oder deaktiviere HTTP/3 mit DISABLE_H3_QUIC (siehe compose.yaml).",
 	"keep-sessions": "Bestehende Sitzungen behalten",
 	"keep-sessions.warning": "Alle anderen Geräte bleiben eingeloggt.",
 	"loading": "Laden…",

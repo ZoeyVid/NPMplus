@@ -330,7 +330,12 @@ if [ "$LISTEN_PROXY_PROTOCOL_HTTP" = "true" ] || [ "$LISTEN_PROXY_PROTOCOL_HTTPS
   sed -i "s|real_ip_header.*|real_ip_header proxy_protocol;|g" /usr/local/nginx/conf/nginx.conf
 fi
 if [ "$NGINX_QUIC_BPF" = "true" ]; then
+  if [ ! -s /tmp/quic-host.key ]; then
+    openssl rand -out /tmp/quic-host.key 32
+    chmod 600 /tmp/quic-host.key
+  fi
   sed -i "s|quic_bpf.*|quic_bpf on;|g" /usr/local/nginx/conf/nginx.conf
+  sed -i "s|#quic_host_key|quic_host_key|g" /usr/local/nginx/conf/nginx.conf
 fi
 if [ "$NGINX_LOG_NOT_FOUND" = "true" ]; then
     sed -i "s|log_not_found.*|log_not_found on;|g" /usr/local/nginx/conf/nginx.conf
@@ -352,7 +357,7 @@ if [ "$NGINX_TRUST_RSA_PKCS1" = "true" ]; then
 fi
 if [ "$NGINX_TRUST_SMALL_CURVES" = "true" ]; then
     sed -i "s|X25519MLKEM768:secp521r1:secp384r1;|X25519MLKEM768:secp521r1:secp384r1:x25519:prime256v1;|g" /usr/local/nginx/conf/nginx.conf
-    sed -i "s|ecdsa_secp384r1_sha384:|ecdsa_secp384r1_sha384:ed25519:ecdsa_secp256r1_sha256:|g" /usr/local/nginx/conf/nginx.conf
+    sed -i "s|ecdsa_secp384r1_sha384:rsa|ecdsa_secp384r1_sha384:ed25519:ecdsa_secp256r1_sha256:rsa|g" /usr/local/nginx/conf/nginx.conf
 fi
 
 if [ "$NGINX_LOAD_NJS_MODULE" = "true" ]; then

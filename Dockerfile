@@ -213,7 +213,7 @@ WORKDIR /app
 RUN apk upgrade --no-cache -a && \
     apk add --no-cache tzdata tini dinit llvm-libunwind libc++ \
                        pcre2 zlib-ng brotli zstd libxml2 libldap quickjs-ng-libs libmaxminddb-libs \
-                       curl coreutils findutils grep jq openssl shadow su-exec \
+                       curl coreutils findutils grep jq openssl libcap-utils shadow su-exec \
                        bash bash-completion nano \
                        logrotate goaccess \
                        git make \

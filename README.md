@@ -14,7 +14,7 @@ If you don't need the web GUI of NPMplus, you may also have a look at caddy: htt
 
 ## List of some changes
 
-- HTTP/3 (QUIC), needs https exposed over udp
+- HTTP/3 (QUIC), needs https exposed over udp, enabling NGINX_QUIC_BPF is recommended, see compose.yaml
 - crowdsec (and appsec) support
 - hardened TLS by default:
   - patched nginx build with aws-lc compiled form source

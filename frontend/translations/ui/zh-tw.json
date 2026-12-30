@@ -211,6 +211,7 @@
 	"host.forward-scheme": "通訊協定",
 	"hosts": "主機",
 	"http-only": "僅限 HTTP",
+	"http3-without-bpf": "未啟用 NGINX_QUIC_BPF 時，HTTP/3 可能會發生問題。請啟用 NGINX_QUIC_BPF，或透過 DISABLE_H3_QUIC 停用 HTTP/3（請參閱 compose.yaml）。",
 	"keep-sessions": "保留現有工作階段",
 	"keep-sessions.warning": "所有其他裝置將保持登入狀態。",
 	"loading": "載入中…",
