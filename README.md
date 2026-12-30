@@ -49,6 +49,11 @@ If you don't need the web GUI of NPMplus, you may also have a look at caddy: htt
 - There are many changed and improvements to the nginx config, so please don't follow guides in the internet about custom/advanced config, they are either redundant or should not be used at all with NPMplus
 - Many forms have changed behavior, see [Comments on some buttons](#comments-on-some-buttons)
 
+## Versioning
+- NPMplus uses date-based tags and intentionally no semver
+- Every release can contain breaking changes, so always read the changelog before updating and don't update automatically
+- The API, prerun scripts and custom nginx configs can be used, but there is no stability guarantee, so check after each update if everything still works
+
 ## Quick Setup
 1. Install Docker and Docker Compose (podman or docker rootless may also work)
 - [Docker Install documentation](https://docs.docker.com/engine/install)
