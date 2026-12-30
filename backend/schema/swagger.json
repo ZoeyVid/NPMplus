@@ -2,8 +2,8 @@
 	"openapi": "3.1.0",
 	"info": {
 		"title": "NPMplus API",
-		"version": "2.x.x",
-		"description": "This is the official API documentation for NPMplus.\n\nMost endpoints require authentication via a token cookie. You can generate a token by logging in via the `POST /tokens` endpoint."
+		"version": "0.0.0",
+		"description": "This is the official API documentation for NPMplus. The API is made for the web UI, you can also use it externally, but it is not stable and can change with every release.\n\nMost endpoints require authentication via a token cookie. You can generate a token by logging in via the `POST /tokens` endpoint."
 	},
 	"servers": [
 		{
