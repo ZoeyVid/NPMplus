@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@apidevtools/json-schema-ref-parser':
-        specifier: 16.1.12
-        version: 16.1.12(@types/json-schema@7.0.15)
+        specifier: 16.1.13
+        version: 16.1.13(@types/json-schema@7.0.15)
       ajv:
         specifier: 8.21.0
         version: 8.21.0
@@ -243,8 +243,8 @@ importers:
 
 packages:
 
-  '@apidevtools/json-schema-ref-parser@16.1.12':
-    resolution: {integrity: sha512-Y+H3dDL5qLQLn3PGRXANVfqPb8d/T270HqWZ+sROy6yhfFlUCaCLyO8Mx4uJiTxCgc0JX4src9Q/1vMu4JI56A==}
+  '@apidevtools/json-schema-ref-parser@16.1.13':
+    resolution: {integrity: sha512-9x0yPeyFVaCngAIUrrAUYWLYsJv9hWUriqlMPYP5P5P6oxqDay3+Y3lST+Gup7A9Vyh1m0b+LTz+2g9RLMMOEQ==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@types/json-schema': ^7.0.15
@@ -934,7 +934,7 @@ packages:
 
 snapshots:
 
-  '@apidevtools/json-schema-ref-parser@16.1.12(@types/json-schema@7.0.15)':
+  '@apidevtools/json-schema-ref-parser@16.1.13(@types/json-schema@7.0.15)':
     dependencies:
       '@types/json-schema': 7.0.15
       js-yaml: 5.6.1
@@ -945,7 +945,7 @@ snapshots:
 
   '@apidevtools/swagger-parser@13.1.1':
     dependencies:
-      '@apidevtools/json-schema-ref-parser': 16.1.12(@types/json-schema@7.0.15)
+      '@apidevtools/json-schema-ref-parser': 16.1.13(@types/json-schema@7.0.15)
       '@apidevtools/openapi-schemas': 2.1.0
       '@apidevtools/swagger-methods': 3.0.2
       '@types/json-schema': 7.0.15

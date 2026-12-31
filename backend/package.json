@@ -13,7 +13,7 @@
 		}
 	},
 	"dependencies": {
-		"@apidevtools/json-schema-ref-parser": "16.1.12",
+		"@apidevtools/json-schema-ref-parser": "16.1.13",
 		"ajv": "8.21.0",
 		"bcryptjs": "3.0.3",
 		"cookie-parser": "1.4.7",
