@@ -185,9 +185,6 @@ importers:
 
   .:
     dependencies:
-      '@apidevtools/json-schema-ref-parser':
-        specifier: 16.1.12
-        version: 16.1.12(@types/json-schema@7.0.15)
       ajv:
         specifier: 8.21.0
         version: 8.21.0

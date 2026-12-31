@@ -1,13 +1,18 @@
-import $RefParser from "@apidevtools/json-schema-ref-parser";
+import { readFileSync } from "node:fs";
 import PACKAGE from "../package.json" with { type: "json" };
+
+const loadSchema = (ref, base) => {
+	const url = new URL(ref, base);
+	let schema = JSON.parse(readFileSync(url, "utf8"));
+	for (const key of url.hash.split("/").slice(1)) schema = schema[key];
+	return JSON.parse(JSON.stringify(schema), (_key, value) => (value?.$ref ? loadSchema(value.$ref, url) : value));
+};
 
 /**
  * Compiles the schema, by dereferencing it, only once
  * and returns the memory cached value
  */
-const compiledSchema = await $RefParser.dereference(`${import.meta.dirname}/swagger.json`, {
-	mutateInputSchema: false,
-});
+const compiledSchema = loadSchema("swagger.json", import.meta.url);
 compiledSchema.info.version = PACKAGE.version;
 
 const querySchemas = {};
