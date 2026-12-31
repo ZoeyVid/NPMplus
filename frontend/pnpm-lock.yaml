@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      '@popperjs/core':
+        specifier: 2.11.8
+        version: 2.11.8
       '@tabler/core':
         specifier: 1.8.8
         version: 1.8.8
@@ -203,9 +206,9 @@ importers:
       formik:
         specifier: 2.4.9
         version: 2.4.9(@types/react@19.3.4)(react@19.3.1)
-      qrcode.react:
-        specifier: 4.2.0
-        version: 4.2.0(react@19.3.1)
+      qr:
+        specifier: 0.7.3
+        version: 0.7.3
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1346,10 +1349,9 @@ packages:
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
 
-  qrcode.react@4.2.0:
-    resolution: {integrity: sha512-QpgqWi8rD9DsS9EP3z7BT+5lY5SFhsqGjpgW5DY/i3mK4M9DTBNz3ErMi8BWYEfI3L0d8GIbGmcdFAS1uIRGjA==}
-    peerDependencies:
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  qr@0.7.3:
+    resolution: {integrity: sha512-+qegIu09374TZnkVJL2ABO2j+vxTVC5Kdf0pb8OP27nAIckRaewMEvNKnMCZJlYmf5Tphs7hEThfwZQ6MMvPmQ==}
+    engines: {node: '>= 20.19.0'}
 
   querystringify@2.2.0:
     resolution: {integrity: sha512-FIqgj2EUvTa7R50u0rGsyTftzjYmv/a3hO345bZNrqabNqjtgiDMgmo4mkUjd+nzU5oF3dClKqFIPUKybUyqoQ==}
@@ -3051,9 +3053,7 @@ snapshots:
 
   property-information@7.2.0: {}
 
-  qrcode.react@4.2.0(react@19.3.1):
-    dependencies:
-      react: 19.3.1
+  qr@0.7.3: {}
 
   querystringify@2.2.0: {}
 

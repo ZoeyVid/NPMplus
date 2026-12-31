@@ -1,6 +1,6 @@
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
-import { QRCodeSVG } from "qrcode.react";
+import encodeQR from "qr";
 import { useState } from "react";
 import { disableTotp, enableTotp, regenerateBackupCodes, startTotpSetup } from "src/api/backend";
 import { Alert, Button, CopyButton, KeepSessionsField, Modal, showModal } from "src/components";
@@ -140,7 +140,12 @@ const MfaModal = ({ id, close, formRef }) => {
 						<T id="totp.setup-instructions" />
 					</p>
 					<div className="text-center mb-3">
-						<QRCodeSVG value={setupData.otpauthUrl} size={256} marginSize={4} />
+						<img
+							src={`data:image/svg+xml,${encodeURIComponent(encodeQR(setupData.otpauthUrl, "svg", { ecc: "low", border: 4 }))}`}
+							width={256}
+							className="bg-white"
+							alt=""
+						/>
 					</div>
 					<label className="mb-3 d-block">
 						<span className="form-label small text-secondary">

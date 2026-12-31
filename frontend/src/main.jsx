@@ -6,7 +6,9 @@ import { queryClient } from "src/api/backend/base";
 import { Page } from "src/components";
 import { intl } from "src/locale";
 
-import "@tabler/core";
+import "@tabler/core/js/src/bootstrap/collapse";
+import "@tabler/core/js/src/bootstrap/dropdown";
+import "@tabler/core/js/src/bootstrap/tab";
 import "@tabler/core/dist/css/tabler.min.css";
 import "@tabler/core/dist/css/tabler-themes.min.css";
 import "@tabler/core/dist/css/tabler-flags.min.css";

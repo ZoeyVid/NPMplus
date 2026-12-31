@@ -1,4 +1,4 @@
-import { Popper } from "@tabler/core";
+import { createPopper } from "@popperjs/core";
 import { cloneElement, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -19,7 +19,7 @@ export function Popover({ placement, content, children }) {
 				createPortal(
 					<div
 						ref={(popover) => {
-							const instance = Popper.createPopper(reference.current, popover, {
+							const instance = createPopper(reference.current, popover, {
 								placement,
 								modifiers: [
 									{ name: "offset", options: { offset: [0, 8] } },

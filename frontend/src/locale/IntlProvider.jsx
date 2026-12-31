@@ -1,8 +1,8 @@
 import { createIntl } from "react-intl";
 import localeList from "translations/lang-list.json" with { type: "json" };
+import fallbackMessages from "translations/ui/en.json" with { type: "json" };
 
 const uiFiles = import.meta.glob("../../translations/ui/*.json", {
-	eager: true,
 	import: "default",
 });
 
@@ -15,12 +15,7 @@ document.documentElement.lang = currentLocale;
 
 const intl = createIntl({
 	locale: currentLocale,
-	messages: {
-		...uiFiles["../../translations/ui/en.json"],
-		...Object.fromEntries(
-			Object.entries(uiFiles[`../../translations/ui/${currentLocale}.json`]).filter(([, value]) => value),
-		),
-	},
+	messages: { ...fallbackMessages, ...(await uiFiles[`../../translations/ui/${currentLocale}.json`]()) },
 });
 
 const changeLocale = (lang) => {
