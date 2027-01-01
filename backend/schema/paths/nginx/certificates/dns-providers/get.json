@@ -20,22 +20,22 @@
 								{
 									"id": "vultr",
 									"name": "Vultr",
-									"credentials": "dns_vultr_key = YOUR_VULTR_API_KEY"
+									"credentials": "# API key\nVULTR_API_KEY=\n"
 								},
 								{
 									"id": "websupport",
-									"name": "Websupport.sk",
-									"credentials": "dns_websupport_identifier = <api_key>\ndns_websupport_secret_key = <secret>"
+									"name": "Websupport",
+									"credentials": "# API key\nWEBSUPPORT_API_KEY=\n# API secret\nWEBSUPPORT_SECRET=\n"
 								},
 								{
 									"id": "wedos",
-									"name": "Wedos",
-									"credentials": "dns_wedos_user = <wedos_registration>\ndns_wedos_auth = <wapi_password>"
+									"name": "WEDOS",
+									"credentials": "# Username is the same as for the admin account\nWEDOS_USERNAME=\n# Password needs to be generated and IP allowed in the admin interface\nWEDOS_WAPI_PASSWORD=\n"
 								},
 								{
 									"id": "zoneedit",
 									"name": "ZoneEdit",
-									"credentials": "dns_zoneedit_user = <login-user-id>\ndns_zoneedit_token = <dyn-authentication-token>"
+									"credentials": "# Authentication token\nZONEEDIT_AUTH_TOKEN=\n# User ID\nZONEEDIT_USER=\n"
 								}
 							]
 						}

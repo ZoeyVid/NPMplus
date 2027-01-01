@@ -75,7 +75,7 @@ const UpstreamModal = ({ type, id, isClone, remove, close, formRef }) => {
 	};
 
 	return (
-		<Modal size="lg" backdrop={canManage && "static"}>
+		<Modal backdrop={canManage && "static"}>
 			<Modal.Header>
 				<T id={id !== "new" && !isClone ? "object.edit" : "object.add"} tData={{ object }} />
 			</Modal.Header>

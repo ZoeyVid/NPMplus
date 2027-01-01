@@ -4,7 +4,7 @@ import path from "node:path";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import multer from "multer";
-import dnsPlugins from "../../certbot/dns-plugins.json" with { type: "json" };
+import dnsProviders from "../../acme/dns-providers.json" with { type: "json" };
 import internalCertificate from "../../internal/certificate.js";
 import errs from "../../lib/error.js";
 import idParam from "../../lib/express/id-param.js";
@@ -73,7 +73,7 @@ router
 	 */
 	.get(jwtdecode, validate, (_, res) => {
 		res.status(200).send(
-			Object.entries(dnsPlugins)
+			Object.entries(dnsProviders)
 				.map(([id, { name, credentials }]) => ({ id, name, credentials }))
 				.sort((a, b) => a.name.localeCompare(b.name)),
 		);

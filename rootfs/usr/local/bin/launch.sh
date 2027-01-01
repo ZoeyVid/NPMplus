@@ -9,30 +9,26 @@ Group ID: $(id -g)
 -------------------------------------
 "
 
-if [ -z "$(find -L /data/tls/certbot/accounts/"$(echo "$ACME_SERVER" | sed "s|^https\?://||g")" -type f 2> /dev/null)" ]; then
-    if [ "$(echo "$ACME_SERVER" | sed "s|^https\?://\([^/]\+\).*$|\1|g")" = "acme.zerossl.com" ] && [ -z "$ACME_EAB_KID$ACME_EAB_KID_FILE" ] && [ -z "$ACME_EAB_HMAC_KEY$ACME_EAB_HMAC_KEY_FILE" ]; then
-        if [ -z "$ACME_EMAIL$ACME_EMAIL_FILE" ]; then
-            echo "ACME_EMAIL is required to use zerossl. Either set it or use a different acme server like letsencrypt (ACME_SERVER: https://acme-v02.api.letsencrypt.org/directory)"
-            sleep inf
-        fi
+if [ -z "$(find -L /data/tls/acme/accounts/"$(echo "$ACME_SERVER" | sed "s|^https\?://\([^/]\+\).*$|\1|g" | tr ":" "_")" -type f 2> /dev/null)" ]; then
+    if [ "$ACME_ACCEPT_TOS" != "true" ]; then
+        echo "You need to accept the terms of service of your ACME_SERVER by setting the env ACME_ACCEPT_TOS to true, since no ACME account exists for it yet."
+        sleep inf
+    fi
 
-        ZS_EAB="$(curl -sSL https://api.zerossl.com/acme/eab-credentials-email --data-urlencode "email=${ACME_EMAIL:-$(cat "$ACME_EMAIL_FILE")}")"
-        export ZS_EAB
-        ACME_EAB_KID="$(echo "$ZS_EAB" | jq -r .eab_kid)"
-        export ACME_EAB_KID
-        ACME_EAB_HMAC_KEY="$(echo "$ZS_EAB" | jq -r .eab_hmac_key)"
-        export ACME_EAB_HMAC_KEY
+    if [ "$(echo "$ACME_SERVER" | sed "s|^https\?://\([^/]\+\).*$|\1|g")" = "acme.zerossl.com" ] && [ -z "$ACME_EMAIL$ACME_EMAIL_FILE" ]; then
+        echo "ACME_EMAIL is required to use zerossl. Either set it or use a different acme server like letsencrypt (ACME_SERVER: https://acme-v02.api.letsencrypt.org/directory)"
+        sleep inf
     fi
     if [ -z "$ACME_EMAIL$ACME_EMAIL_FILE" ]; then
-        if ! certbot --config /etc/certbot.ini register --server "$ACME_SERVER" --register-unsafely-without-email; then
+        if ! lego accounts register; then
             sleep inf
         fi
     elif [ -n "$ACME_EMAIL$ACME_EMAIL_FILE" ] && [ -z "$ACME_EAB_KID$ACME_EAB_KID_FILE" ] && [ -z "$ACME_EAB_HMAC_KEY$ACME_EAB_HMAC_KEY_FILE" ]; then
-        if ! certbot --config /etc/certbot.ini register --server "$ACME_SERVER" --email "${ACME_EMAIL:-$(cat "$ACME_EMAIL_FILE")}"; then
+        if ! lego accounts register --email "${ACME_EMAIL:-$(cat "$ACME_EMAIL_FILE")}"; then
             sleep inf
         fi
     elif [ -n "$ACME_EMAIL$ACME_EMAIL_FILE" ] && [ -n "$ACME_EAB_KID$ACME_EAB_KID_FILE" ] && [ -n "$ACME_EAB_HMAC_KEY$ACME_EAB_HMAC_KEY_FILE" ]; then
-        if ! certbot --config /etc/certbot.ini register --server "$ACME_SERVER" --eab-kid "${ACME_EAB_KID:-$(cat "$ACME_EAB_KID_FILE")}" --eab-hmac-key "${ACME_EAB_HMAC_KEY:-$(cat "$ACME_EAB_HMAC_KEY_FILE")}" --email "${ACME_EMAIL:-$(cat "$ACME_EMAIL_FILE")}"; then
+        if ! lego accounts register --eab --eab.kid "${ACME_EAB_KID:-$(cat "$ACME_EAB_KID_FILE")}" --eab.hmac "${ACME_EAB_HMAC_KEY:-$(cat "$ACME_EAB_HMAC_KEY_FILE")}" --email "${ACME_EMAIL:-$(cat "$ACME_EMAIL_FILE")}"; then
             sleep inf
         fi
     fi
@@ -42,7 +38,7 @@ elif [ -n "$ACME_EMAIL$ACME_EMAIL_FILE$ACME_EAB_KID$ACME_EAB_KID_FILE$ACME_EAB_H
 fi
 
 if [ "$ACME_OCSP_STAPLING" = "true" ]; then
-    ocsp.js /data/tls/certbot/live
+    ocsp.js /data/tls/acme/certificates
     echo
 fi
 if [ "$CUSTOM_OCSP_STAPLING" = "true" ]; then

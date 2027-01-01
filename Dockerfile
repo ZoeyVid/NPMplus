@@ -193,7 +193,6 @@ ARG LRS_VER=282590f58d4c927226492e0211b974d72b759329 # v0.19
 ARG LRH_VER=03995ff9a08194d48d446ed2fa099cd6de38fbef # v0.18.0
 ARG LRO_VER=a7bbbb672ec72dc2166a713d6b2863901a0172cd # 1.10.1
 ARG LCSB_VER=26314ef0930c5128d75a914e318c1ec19729dc25 # main
-ARG CERTBOT_VER=5.12.1
 
 COPY --from=nginx /usr/local/nginx            /usr/local/nginx
 COPY --from=nginx /usr/local/bin/bssl         /usr/local/bin/bssl
@@ -205,6 +204,8 @@ COPY --from=nginx /usr/local/lib/lua          /usr/local/lib/lua
 COPY --from=backend  /app                /app
 COPY --from=node     /usr/local/bin/node /usr/local/bin/node
 
+COPY --from=goacme/lego:v5.10.3@sha256:0fa29493509862be957ae838f71b1694dc62f57bd39deedad339b9d62d43bbf3 /lego /usr/local/bin/lego
+
 COPY rootfs  /
 COPY MIT.LICENSE /MIT.LICENSE
 COPY COPYING /COPYING
@@ -213,12 +214,11 @@ WORKDIR /app
 RUN apk upgrade --no-cache -a && \
     apk add --no-cache tzdata tini dinit llvm-libunwind libc++ \
                        pcre2 zlib-ng brotli zstd libxml2 libldap quickjs-ng-libs libmaxminddb-libs \
-                       jq curl openssl libcap-utils shadow su-exec \
+                       jq curl openssl libcap-utils libjwt-tools shadow su-exec \
                        bash bash-completion nano \
                        logrotate goaccess \
                        git make \
-                       libatomic libstdc++ \
-                       python3 uv && \
+                       libatomic libstdc++ && \
     \
     git config --global advice.detachedHead false && \
     git config --global init.defaultBranch main && \
@@ -243,21 +243,12 @@ RUN apk upgrade --no-cache -a && \
     rm -vr /src && \
     apk del --no-cache git make && \
     \
-    uv venv --allow-existing /usr/local && \
-    uv pip install --no-cache certbot=="$CERTBOT_VER" && \
-    uv pip freeze | tee /etc/pip-constraints.txt && \
-    echo "certbot==$CERTBOT_VER" | tee /etc/pip-overrides.txt && \
-    \
     ln -s /usr/local/nginx/sbin/nginx /usr/local/bin/nginx && \
     ln -s /app/password-reset.js /usr/local/bin/password-reset.js && \
     ln -s /app/lib/ocsp.js /usr/local/bin/ocsp.js && \
     ln -s /app/index.js /usr/local/bin/index.js && \
     \
     chmod +x /usr/local/bin/*
-
-ENV UV_CONSTRAINT=/etc/pip-constraints.txt
-ENV UV_OVERRIDE=/etc/pip-overrides.txt
-ENV PYTHONWARNINGS="ignore:DSA is deprecated"
 
 COPY --from=frontend /app/dist /app/frontend
 
