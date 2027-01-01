@@ -160,27 +160,26 @@ jobs:
           title: update cs-nginx-bouncer config
           body: https://github.com/crowdsecurity/cs-nginx-bouncer/commits/main/nginx/crowdsec_nginx.conf
 
-  certbot-update:
+  dns-providers-update:
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: update certbot version
+      - name: update dns providers
         id: update
         run: |
-          CERTBOT_VER="$(curl -sSfL https://pypi.org/pypi/certbot/json | jq -r .info.version)"
-          echo "compare=https://github.com/certbot/certbot/compare/v$(sed -n 's|^ARG CERTBOT_VER=||p' Dockerfile)...v$CERTBOT_VER" >> $GITHUB_OUTPUT
-          sed -i "s|ARG CERTBOT_VER=.*|ARG CERTBOT_VER=$CERTBOT_VER|" Dockerfile
-          echo "version=$CERTBOT_VER" >> $GITHUB_OUTPUT
+          LEGO_VER="$(sed -n 's|^COPY --from=goacme/lego:\(.*\)@.*|\1|p' Dockerfile)"
+          curl -sSfL https://github.com/go-acme/lego/releases/download/"$LEGO_VER"/lego_"$LEGO_VER"_linux_amd64.tar.gz | tar -xz -C /tmp lego
+          PATH="/tmp:$PATH" node backend/acme/generate-dns-providers.js
+          echo "version=$LEGO_VER" >> $GITHUB_OUTPUT
       - uses: peter-evans/create-pull-request@v8.1.5
         with:
           author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
           signoff: true
           delete-branch: true
-          commit-message: update certbot version to ${{ steps.update.outputs.version }}
-          branch: update-certbot-version
-          title: update certbot version to ${{ steps.update.outputs.version }}
-          body: ${{ steps.update.outputs.compare }}
-
+          commit-message: update dns providers to lego ${{ steps.update.outputs.version }}
+          branch: update-dns-providers
+          title: update dns providers to lego ${{ steps.update.outputs.version }}
+          body: https://github.com/go-acme/lego/releases/tag/${{ steps.update.outputs.version }}
 
   owasp-headers-remove-update:
     runs-on: ubuntu-slim

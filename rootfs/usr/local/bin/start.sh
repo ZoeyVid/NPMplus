@@ -1,37 +1,11 @@
 #!/usr/bin/env sh
 
-if [ "$ACME_KEY_TYPE" = "rsa" ]; then
-    sed -i "s|key-type = ecdsa|key-type = rsa|g" /etc/certbot.ini
-    if [ "$ACME_KEY_SIZE" != "4096" ]; then
-        sed -i "s|rsa-key-size = .*|rsa-key-size = $ACME_KEY_SIZE|g" /etc/certbot.ini
-    fi
-else
-    if [ "$ACME_KEY_SIZE" != "secp384r1" ]; then
-        sed -i "s|elliptic-curve = .*|elliptic-curve = $ACME_KEY_SIZE|g" /etc/certbot.ini
-    fi
-fi
-if [ "$ACME_MUST_STAPLE" = "false" ]; then
-    sed -i "s|must-staple = true|must-staple = false|g" /etc/certbot.ini
-fi
-if [ "$ACME_SERVER_TLS_VERIFY" = "false" ]; then
-    sed -i "s|no-verify-ssl = false|no-verify-ssl = true|g" /etc/certbot.ini
-fi
-if [ "$ACME_PROFILE" != "none" ]; then
-    sed -i "s|#required-profile|required-profile = $ACME_PROFILE|g" /etc/certbot.ini
-else
-    find /data/tls/certbot/renewal -type f -name '*.conf' -exec sed -i "/required_profile/d" {} \; 2> /dev/null
-fi
-
-
 mkdir -p /tmp/npmhome \
-         /tmp/goa \
-         /tmp/certbot-log \
-         /tmp/certbot-work \
-         /tmp/certbot-credentials
+         /tmp/goa
 mkdir -vp /data/npmplus/avatar \
           /data/npmplus/gravatar \
-          /data/tls/certbot/renewal \
-          /data/tls/certbot/acme-challenge/.well-known/acme-challenge \
+          /data/tls/acme/acme-challenge/.well-known/acme-challenge \
+          /data/tls/acme/certificates \
           /data/tls/custom \
           /data/tls/mtls \
           /data/tls/ech \
@@ -99,67 +73,69 @@ fi
 rm -vrf /data/custom_ssl
 
 for dir in /data/tls/custom/npm-*; do
-    if [ -s "$dir/fullchain.pem" ] && { [ ! -s "$dir/cert.pem" ] || [ ! -s "$dir/chain.pem" ]; } then
-        awk '/-----BEGIN CERTIFICATE-----/ { n++ } n == 1' "$dir/fullchain.pem" > "$dir/cert.pem"
-        awk '/-----BEGIN CERTIFICATE-----/ { n++ } n > 1' "$dir/fullchain.pem" > "$dir/chain.pem"
+    if [ -s "$dir/fullchain.pem" ] && [ -s "$dir/privkey.pem" ]; then
+        awk '/-----BEGIN CERTIFICATE-----/ { n++ } n > 1' "$dir/fullchain.pem" > "$dir.issuer.crt"
+        mv -v "$dir/fullchain.pem" "$dir.crt"
+        mv -v "$dir/privkey.pem" "$dir.key"
+        rm -vrf "$dir"
     fi
 done
 
 
 if mountpoint -q /etc/letsencrypt; then
-  if [ -n "$(ls -A /data/tls/certbot/renewal)" ] || [ -d /data/tls/certbot/accounts ]; then
-    echo "/data/tls/certbot already contains certs or accounts, so nothing was copied, please remove the /etc/letsencrypt mountpoint and redeploy!"
+  if [ -d /data/tls/acme/accounts ]; then
+    echo "/data/tls already contains certs or accounts, so nothing was copied, please remove the /etc/letsencrypt mountpoint and redeploy!"
   else
     if [ -n "$(ls -A /etc/letsencrypt)" ]; then
+      mkdir -vp /data/tls/certbot
       cp -van /etc/letsencrypt/* /data/tls/certbot
     fi
     echo "All certbot certs have been copied, please remove the /etc/letsencrypt mountpoint and redeploy to continue the migration!"
   fi
-  find /data/tls/certbot/renewal -type f -name '*.conf' -exec sed -i "s|/etc/letsencrypt|/data/tls/certbot|g" {} \;
   sleep inf
 fi
-
-find /data/tls/certbot/renewal -type f -name '*.conf' -exec sed -i "s|/data/tls/certbot/credentials|/tmp/certbot-credentials|g" {} \;
-find /data/tls/certbot/renewal -type f -name '*.conf' -exec sed -i "/^manual_auth_hook = true$/d" {} \;
-find /data/tls/certbot/renewal -type f -name '*.conf' -exec sed -i "s|^authenticator = manual$|authenticator = webroot|g" {} \;
 
 if [ -d /data/tls/certbot/live ] && [ -d /data/tls/certbot/archive ]; then
   find /data/tls/certbot/live ! -name "$(printf "*\n*")" -type f -name "*.pem" > /tmp/certs.txt
   while IFS= read -r cert
   do
-    ln -sf "../../$(find /data/tls/certbot/archive/"$(echo "$cert" | sed "s|/data/tls/certbot/live/\(npm-[0-9]\+/.*\).pem|\1|g")"*.pem | sort -V | tail -n1 | sed "s|/data/tls/certbot/||")" "$cert"
+    if [ -d "/data/tls/certbot/archive/$(basename "$(dirname "$cert")")" ]; then
+      ln -sf "../../$(find /data/tls/certbot/archive/"$(echo "$cert" | sed "s|/data/tls/certbot/live/\(npm-[0-9]\+/.*\).pem|\1|g")"*.pem | sort -V | tail -n1 | sed "s|/data/tls/certbot/||")" "$cert"
+    fi
   done < /tmp/certs.txt
   rm /tmp/certs.txt
 fi
 
-rm -vrf /data/tls/certbot/crs
-rm -vrf /data/tls/certbot/keys
-if [ -d /data/tls/certbot/live ] && [ -d /data/tls/certbot/archive ]; then
-    certs_in_use="$(find /data/tls/certbot/live -type l -name "*.pem" -exec readlink -f {} \;)"
-    find /data/tls/certbot/archive ! -name "$(printf "*\n*")" -type f -name "*.pem" > tmp
-    while IFS= read -r archive
-    do
-        if ! echo "$certs_in_use" | grep -q "$archive"; then
-          rm -vf "$archive"
+for dir in /data/tls/certbot/live/npm-*; do
+    if [ -s "$dir/fullchain.pem" ] && [ -s "$dir/privkey.pem" ]; then
+        cert="/data/tls/acme/certificates/$(basename "$dir")"
+        cp -vL "$dir/fullchain.pem" "$cert.crt"
+        awk '/-----BEGIN CERTIFICATE-----/ { n++ } n > 1' "$dir/fullchain.pem" > "$cert.issuer.crt"
+        cp -vL "$dir/privkey.pem" "$cert.key"
+        if [ -s "$dir.der" ]; then
+            cp -v "$dir.der" "$cert.der"
         fi
-    done < tmp
-    rm tmp
+        jq -n '{profile: env.LEGO_PROFILE}' > "$cert.json"
+    fi
+done
+
+certbot_key="$(find -L "/data/tls/certbot/accounts/$(echo "$ACME_SERVER" | sed "s|^https\?://||g")" -name private_key.json 2> /dev/null)"
+if [ -s "$certbot_key" ]; then
+    mkdir -p /tmp/acme-account
+    jwk2key -d /tmp/acme-account "$certbot_key"
+    if ! echo "y" | lego accounts recover --private-key /tmp/acme-account/*.pem; then
+        sleep inf
+    fi
+    rm -r /tmp/acme-account
 fi
 
-# can be used to delete certificates which expired more than 16 weeks ago
-#for cert in $(find /data/tls/certbot/live/npm-* -type d | sed "s|/data/tls/certbot/live/||g"); do
-#    if ! openssl x509 -in "/data/tls/certbot/live/$cert/fullchain.pem" -checkend -9676800 >/dev/null; then
-#        rm -rvf "/data/tls/certbot/live/$cert"
-#        rm -rvf "/data/tls/certbot/live/$cert.der"
-#        rm -rvf "/data/tls/certbot/archive/$cert"
-#        rm -rvf "/data/tls/certbot/renewal/$cert.conf"
-#    fi
-#done
+if [ -d /data/tls/certbot ]; then mv -v /data/tls/certbot /data/tls/certbot-backup; fi
 
 rm -vrf /data/letsencrypt-acme-challenge \
         /data/nginx/acme_challenge.conf \
         /data/nginx/default_host \
         /data/nginx/temp \
+        /data/acme \
         /data/logs \
         /data/keys.json \
         /data/npmplus/keys.json \
@@ -219,46 +195,46 @@ if [ "$DEFAULT_CERT_ID" = "0" ]; then
     export DEFAULT_KEY=/data/tls/dummykey.pem
     echo "no DEFAULT_CERT_ID set, using dummycerts."
 else
-    if [ -d "/data/tls/certbot/live/npm-$DEFAULT_CERT_ID" ]; then
-        if [ ! -s /data/tls/certbot/live/npm-"$DEFAULT_CERT_ID"/fullchain.pem ]; then
-            echo "/data/tls/certbot/live/npm-$DEFAULT_CERT_ID/fullchain.pem does not exist"
+    if [ -f "/data/tls/acme/certificates/npm-$DEFAULT_CERT_ID.crt" ]; then
+        if [ ! -s /data/tls/acme/certificates/npm-"$DEFAULT_CERT_ID".crt ]; then
+            echo "/data/tls/acme/certificates/npm-$DEFAULT_CERT_ID.crt does not exist"
             export DEFAULT_CERT=/data/tls/dummycert.pem
             export DEFAULT_KEY=/data/tls/dummykey.pem
             echo "using dummycerts."
         else
-            export DEFAULT_CERT=/data/tls/certbot/live/npm-"$DEFAULT_CERT_ID"/fullchain.pem
-            echo "DEFAULT_CERT set to /data/tls/certbot/live/npm-$DEFAULT_CERT_ID/fullchain.pem"
-            if [ ! -s /data/tls/certbot/live/npm-"$DEFAULT_CERT_ID"/privkey.pem ]; then
-                echo "/data/tls/certbot/live/npm-$DEFAULT_CERT_ID/privkey.pem does not exist"
+            export DEFAULT_CERT=/data/tls/acme/certificates/npm-"$DEFAULT_CERT_ID".crt
+            echo "DEFAULT_CERT set to /data/tls/acme/certificates/npm-$DEFAULT_CERT_ID.crt"
+            if [ ! -s /data/tls/acme/certificates/npm-"$DEFAULT_CERT_ID".key ]; then
+                echo "/data/tls/acme/certificates/npm-$DEFAULT_CERT_ID.key does not exist"
                 export DEFAULT_CERT=/data/tls/dummycert.pem
                 export DEFAULT_KEY=/data/tls/dummykey.pem
                 echo "using dummycerts."
             else
-                export DEFAULT_KEY=/data/tls/certbot/live/npm-"$DEFAULT_CERT_ID"/privkey.pem
-                echo "DEFAULT_KEY set to /data/tls/certbot/live/npm-$DEFAULT_CERT_ID/privkey.pem"
-                if [ -s /data/tls/certbot/live/npm-"$DEFAULT_CERT_ID".der ] && [ "$ACME_OCSP_STAPLING" = "true" ]; then
-                     export DEFAULT_STAPLING_FILE=/data/tls/certbot/live/npm-"$DEFAULT_CERT_ID".der
-                     echo "DEFAULT_STAPLING_FILE set to /data/tls/certbot/live/npm-$DEFAULT_CERT_ID.der"
+                export DEFAULT_KEY=/data/tls/acme/certificates/npm-"$DEFAULT_CERT_ID".key
+                echo "DEFAULT_KEY set to /data/tls/acme/certificates/npm-$DEFAULT_CERT_ID.key"
+                if [ -s /data/tls/acme/certificates/npm-"$DEFAULT_CERT_ID".der ] && [ "$ACME_OCSP_STAPLING" = "true" ]; then
+                     export DEFAULT_STAPLING_FILE=/data/tls/acme/certificates/npm-"$DEFAULT_CERT_ID".der
+                     echo "DEFAULT_STAPLING_FILE set to /data/tls/acme/certificates/npm-$DEFAULT_CERT_ID.der"
                 fi
             fi
         fi
-    elif [ -d "/data/tls/custom/npm-$DEFAULT_CERT_ID" ]; then
-        if [ ! -s /data/tls/custom/npm-"$DEFAULT_CERT_ID"/fullchain.pem ]; then
-            echo "/data/tls/custom/npm-$DEFAULT_CERT_ID/fullchain.pem does not exist"
+    elif [ -f "/data/tls/custom/npm-$DEFAULT_CERT_ID.crt" ]; then
+        if [ ! -s /data/tls/custom/npm-"$DEFAULT_CERT_ID".crt ]; then
+            echo "/data/tls/custom/npm-$DEFAULT_CERT_ID.crt does not exist"
             export DEFAULT_CERT=/data/tls/dummycert.pem
             export DEFAULT_KEY=/data/tls/dummykey.pem
             echo "using dummycerts."
         else
-            export DEFAULT_CERT=/data/tls/custom/npm-"$DEFAULT_CERT_ID"/fullchain.pem
-            echo "DEFAULT_CERT set to /data/tls/custom/npm-$DEFAULT_CERT_ID/fullchain.pem"
-            if [ ! -s /data/tls/custom/npm-"$DEFAULT_CERT_ID"/privkey.pem ]; then
-                echo "/data/tls/custom/npm-$DEFAULT_CERT_ID/privkey.pem does not exist"
+            export DEFAULT_CERT=/data/tls/custom/npm-"$DEFAULT_CERT_ID".crt
+            echo "DEFAULT_CERT set to /data/tls/custom/npm-$DEFAULT_CERT_ID.crt"
+            if [ ! -s /data/tls/custom/npm-"$DEFAULT_CERT_ID".key ]; then
+                echo "/data/tls/custom/npm-$DEFAULT_CERT_ID.key does not exist"
                 export DEFAULT_CERT=/data/tls/dummycert.pem
                 export DEFAULT_KEY=/data/tls/dummykey.pem
                 echo "using dummycerts."
             else
-                export DEFAULT_KEY=/data/tls/custom/npm-"$DEFAULT_CERT_ID"/privkey.pem
-                echo "DEFAULT_KEY set to /data/tls/custom/npm-$DEFAULT_CERT_ID/privkey.pem"
+                export DEFAULT_KEY=/data/tls/custom/npm-"$DEFAULT_CERT_ID".key
+                echo "DEFAULT_KEY set to /data/tls/custom/npm-$DEFAULT_CERT_ID.key"
                 if [ -s /data/tls/custom/npm-"$DEFAULT_CERT_ID".der ] && [ "$CUSTOM_OCSP_STAPLING" = "true" ]; then
                      export DEFAULT_STAPLING_FILE=/data/tls/custom/npm-"$DEFAULT_CERT_ID".der
                      echo "DEFAULT_STAPLING_FILE set to /data/tls/custom/npm-$DEFAULT_CERT_ID.der"

@@ -93,7 +93,40 @@ case "$ACME_KEY_TYPE" in
         ;;
 esac
 
+export ACME_ACCEPT_TOS="${ACME_ACCEPT_TOS:-false}"
+export ACME_FOLLOW_CNAME="${ACME_FOLLOW_CNAME:-false}"
 export ACME_SERVER_TLS_VERIFY="${ACME_SERVER_TLS_VERIFY:-true}"
+
+export LEGO_ACCEPT_TOS="$ACME_ACCEPT_TOS"
+export LEGO_ACCOUNT_ID="npmplus"
+export LEGO_FORCE_CERT_DOMAINS="true"
+export LEGO_HTTP_WEBROOT="/data/tls/acme/acme-challenge"
+export LEGO_LOG_FORMAT="text"
+export LEGO_LOG_LEVEL="error"
+export LEGO_MUST_STAPLE="$ACME_MUST_STAPLE"
+export LEGO_NO_RANDOM_SLEEP="true"
+export LEGO_PATH="/data/tls/acme"
+export LEGO_SERVER="$ACME_SERVER"
+case "$ACME_KEY_SIZE" in
+    secp256r1)
+        export LEGO_KEY_TYPE="EC256"
+        ;;
+    secp384r1)
+        export LEGO_KEY_TYPE="EC384"
+        ;;
+    *)
+        export LEGO_KEY_TYPE="RSA$ACME_KEY_SIZE"
+        ;;
+esac
+if [ "$ACME_PROFILE" != "none" ]; then
+    export LEGO_PROFILE="$ACME_PROFILE"
+fi
+if [ "$ACME_FOLLOW_CNAME" = "false" ]; then
+    export LEGO_DISABLE_CNAME_SUPPORT="true"
+fi
+if [ "$ACME_SERVER_TLS_VERIFY" = "false" ]; then
+    export LEGO_TLS_SKIP_VERIFY="true"
+fi
 
 export CUSTOM_OCSP_STAPLING="${CUSTOM_OCSP_STAPLING:-false}"
 
@@ -128,7 +161,7 @@ export TRUST_CLOUDFLARE="${TRUST_CLOUDFLARE:-false}"
 export LOGROTATE="${LOGROTATE:-false}"
 export LOGROTATIONS="${LOGROTATIONS:-3}"
 export LOGROTATE_MAXSIZE="${LOGROTATE_MAXSIZE:-}"
-export CERTBOT_RUN_INTERVAL="${CERTBOT_RUN_INTERVAL:-3}"
+export ACME_RUN_INTERVAL="${ACME_RUN_INTERVAL:-3}"
 export ECH_ROTATION_INTERVAL="${ECH_ROTATION_INTERVAL:-1}"
 export TOKEN_MAX_EXPIRY="${TOKEN_MAX_EXPIRY:-1}"
 export GOA="${GOA:-false}"
@@ -274,7 +307,13 @@ fi
 
 #tmp
 if [ -n "$CRT" ]; then
-    echo "CRT env is not supported anymore, please use CERTBOT_RUN_INTERVAL"
+    echo "CRT env is not supported anymore, please use ACME_RUN_INTERVAL"
+    sleep inf
+fi
+
+#tmp
+if [ -n "$CERTBOT_RUN_INTERVAL" ]; then
+    echo "CERTBOT_RUN_INTERVAL env is not supported anymore, please use ACME_RUN_INTERVAL"
     sleep inf
 fi
 
@@ -410,8 +449,8 @@ if ! echo "$ACME_KEY_TYPE" | grep -q "^ecdsa$\|^rsa$"; then
     sleep inf
 fi
 
-if [ "$ACME_KEY_TYPE" = "ecdsa" ] && ! echo "$ACME_KEY_SIZE" | grep -q "^secp256r1$\|^secp384r1$\|^secp521r1$"; then
-    echo "ACME_KEY_SIZE for ecdsa needs to be secp256r1, secp384r1, or secp521r1."
+if [ "$ACME_KEY_TYPE" = "ecdsa" ] && ! echo "$ACME_KEY_SIZE" | grep -q "^secp256r1$\|^secp384r1$"; then
+    echo "ACME_KEY_SIZE for ecdsa needs to be secp256r1 or secp384r1."
     sleep inf
 fi
 
@@ -422,6 +461,16 @@ fi
 
 if ! echo "$ACME_SERVER_TLS_VERIFY" | grep -q "^true$\|^false$"; then
     echo "ACME_SERVER_TLS_VERIFY needs to be true or false."
+    sleep inf
+fi
+
+if ! echo "$ACME_ACCEPT_TOS" | grep -q "^true$\|^false$"; then
+    echo "ACME_ACCEPT_TOS needs to be true or false."
+    sleep inf
+fi
+
+if ! echo "$ACME_FOLLOW_CNAME" | grep -q "^true$\|^false$"; then
+    echo "ACME_FOLLOW_CNAME needs to be true or false."
     sleep inf
 fi
 
@@ -628,8 +677,8 @@ if [ -n "$LOGROTATE_MAXSIZE" ] && ! echo "$LOGROTATE_MAXSIZE" | grep -q "^[0-9]\
     sleep inf
 fi
 
-if ! echo "$CERTBOT_RUN_INTERVAL" | grep -q "^[0-9]\+$" || [ "$CERTBOT_RUN_INTERVAL" -lt 1 ] || [ "$CERTBOT_RUN_INTERVAL" -ge 500 ]; then
-    echo "CERTBOT_RUN_INTERVAL must be a number below 500."
+if ! echo "$ACME_RUN_INTERVAL" | grep -q "^[0-9]\+$" || [ "$ACME_RUN_INTERVAL" -lt 1 ] || [ "$ACME_RUN_INTERVAL" -ge 500 ]; then
+    echo "ACME_RUN_INTERVAL must be a number below 500."
     sleep inf
 fi
 
@@ -843,7 +892,7 @@ if [ "$GOA" = "true" ] && [ "$LOGROTATE" = "false" ]; then
 fi
 
 
-TV="27"
+TV="28"
 ENV_SHA512SUM="$( (grep "env\.[A-Z0-9_]\+" -roh /app/templates | sed "s|env.||g" | sort | uniq | xargs printenv; echo "$NPM_PORT"; echo "$TV") | tr -d "\n" | sha512sum | cut -d" " -f1)"
 export ENV_SHA512SUM
 if [ ! -s /data/npmplus/env.sha512sum ] || [ "$(cat /data/npmplus/env.sha512sum)" != "$ENV_SHA512SUM" ]; then

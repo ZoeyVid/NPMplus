@@ -22,6 +22,7 @@ services:
       - no-new-privileges=true
     environment:
       TZ: your-timezone # set timezone, required, set it to one of the values from the "TZ identifier" https://en.wikipedia.org/wiki/List_of_tz_database_time_zones#List
+      ACME_ACCEPT_TOS: false # required if no acme account exists yet, set this to true to accept the terms of service of your acme server (see ACME_SERVER), for letsencrypt: https://letsencrypt.org/repository
 #      ACME_EMAIL: "your-email" # email address to use for acme, required for zerossl and google public ca
 #      ACME_EMAIL_FILE: /run/secrets/acme_email # alternative to ACME_EMAIL, path to a file (like a docker secret) containing the email address, needs to be readable by PUID/PGID
 #      ACME_SERVER: https://dv.acme-v02.api.pki.goog/directory (google public ca) / https://acme.zerossl.com/v2/DV90 (zerossl) # acme server used when requesting/renewing certs, default: https://acme-v02.api.letsencrypt.org/directory (letsencrypt)
@@ -32,8 +33,9 @@ services:
 #      ACME_PROFILE: shortlived # sets the profile to be used from the acme server, when using letsencrypt shortlived is used by default else it defaults to "none" (the default ca profile), supported by letsencrypt (https://letsencrypt.org/docs/profiles) - clients incorrectly requiring a Certificate Common Name in a cert break when using certs from the shortlived/tlsserver profile
 #      ACME_MUST_STAPLE: true # enables must-staple, default false (default is true when using zerossl), I recommend enabling this if your CA supports it, supported by zerossl, google public ca ignores this, unsupported by letsencrypt (will fail), overrides ACME_OCSP_STAPLING to true
 #      ACME_OCSP_STAPLING: true # enables ocsp stapling, default false (default is true when using google public ca or zerossl), I recommend enabling this if your CA supports it, supported by zerossl and google public ca, this will disable tls certificate compression
-#      ACME_KEY_TYPE: rsa # which key type to use ecdsa or rsa, default and recommended: ecdsa
-#      ACME_KEY_SIZE: 2048 # key size for ACME cert, for ecdsa: secp256r1, secp384r1, secp521r1 (default and recommended: secp384r1), for rsa: 2048, 3072, 4096 (default and recommended: 4096)
+#      ACME_KEY_TYPE: rsa # which key type to use ecdsa or rsa, default and recommended: ecdsa, ignored for reused keys
+#      ACME_KEY_SIZE: 2048 # key size for ACME cert, for ecdsa: secp256r1, secp384r1 (default and recommended: secp384r1), for rsa: 2048, 3072, 4096 (default and recommended: 4096), ignored for reused keys
+#      ACME_FOLLOW_CNAME: true # follow CNAME records of _acme-challenge when using dns challenges, default false, only needed if you delegate your dns challenges to a different domain
 #      ACME_SERVER_TLS_VERIFY: false # enables checking if ACME_SERVER has a valid TLS cert, default and recommended true
 #      CUSTOM_OCSP_STAPLING: true # enables ocsp stapling for custom certs, default false, I recommend enabling this if your custom certs support it, this will disable tls certificate compression
 #      PUID: 1000 # set user id, needs to be a number greater or equal to 99, or equal to 0, default 0 (root), if network mode host is used and PUID changed, you may need to set sysctl net.ipv4.ip_unprivileged_port_start=0 to bind ports like 80 or 443, please note that this will allow all non-root services to bind ports below 1024
@@ -68,7 +70,7 @@ services:
 #      LOGROTATE_MAXSIZE: 1G # Additionally rotates the logs (checked hourly) if they are bigger than this size (k, K, M or G suffix possible), default empty (disabled)
 #      TRUST_IP: 10.0.0.0/8 192.168.1.5 # Space separated list of reverse proxy IPs/subnets to trust for the X-Forwarded-For header, so nginx will see the real client IPs (other X-Forwarded-* headers are ignored, so they should connect via https), default empty
 #      TRUST_CLOUDFLARE: true # Enables fetching/whitelisting IPs from cloudflare, so nginx will see the real client IPs, default false
-#      CERTBOT_RUN_INTERVAL: 72 # Set how many hours should be between certbot trying to renew your certs if needed, default 3
+#      ACME_RUN_INTERVAL: 72 # Set how many hours should be between checking if your certs need to be renewed, default 3
 #      ECH_ROTATION_INTERVAL: 3 # Set how many hours should be between the runs of your ech cron script, default 1
 #      GOA: true # Enables goaccess (and overrides LOGROTATE to true), served under /goaccess of the NPMplus web UI, only reachable for logged in admins, default false --- if you download the GeoLite2-Country.mmdb, GeoLite2-City.mmdb AND GeoLite2-ASN.mmdb file from MaxMind and place them in /opt/npmplus/geoip it will automatically enable GeoIP in goaccess after restarting NPMplus (no need to change GOACLA below), you may also enable the geoipupdate container below (please change the timezone)
 #      GOACLA: --agent-list --real-os --double-decode --anonymize-ip --anonymize-level=2 --keep-last=7 --with-output-resolver --no-query-string # Arguments that should be passed to goaccess, default: --agent-list --real-os --double-decode --anonymize-ip --anonymize-level=1 --keep-last=30 --with-output-resolver --no-query-string

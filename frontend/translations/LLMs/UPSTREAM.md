@@ -37,13 +37,15 @@ Replaced text, in every language:
 
 Some English texts are reworded in NPMplus, for example "Two-Factor Authentication" is "TOTP" or "MFA". These cannot be converted automatically, the script prints them instead.
 
+NPMplus uses lego instead of Certbot, so `certificates.dns.warning`, `certificates.dns.credentials-note`, `certificates.dns.credentials-warning` and `certificates.dns.propagation-seconds-note` have another meaning than upstream. Always translate them from `ui/en.json` and never take over the upstream text.
+
 ## Usage
 
 ```sh
 LLMs/merge-upstream.sh [old-ref] [new-ref]
 ```
 
-- `new-ref`: the upstream commit to merge, default `upstream/develop`
+- `new-ref`: the upstream commit to merge, default `upstream/v2`
 - `old-ref`: the upstream commit merged last time, default `git merge-base HEAD <new-ref>`
 
 The script needs a remote with upstream, for example `git remote add upstream https://github.com/NginxProxyManager/nginx-proxy-manager.git`.
@@ -62,7 +64,7 @@ Everything else is printed:
 ## Updated upstream translations
 
 1. `git fetch upstream`
-2. `git merge upstream/develop`. If upstream changed translations, git reports conflicts for `frontend/src/locale/src`, because these files do not exist in NPMplus anymore.
+2. `git merge upstream/v2`. If upstream changed translations, git reports conflicts for `frontend/src/locale/src`, because these files do not exist in NPMplus anymore.
 3. Run `LLMs/merge-upstream.sh` before committing the merge. While the merge is not committed, the default `old-ref` is still the upstream commit merged last time. If the merge is already committed, pass it yourself, for example `LLMs/merge-upstream.sh "$(git merge-base HEAD^1 HEAD^2)"` if `HEAD` is the merge commit.
 4. Handle the printed messages.
 5. Remove the upstream files again: `git rm -r :/frontend/src/locale/src`

@@ -27,7 +27,7 @@ const certificateFields = [
 ];
 
 const jsonReplacer = (key, value) => {
-	if (key === "npmplus_token_valid_after") return;
+	if (key === "npmplus_token_valid_after" || key === "npmplus_acme_server") return;
 	if (typeof value !== "string") return value;
 	if (key === "password") return "";
 	if (

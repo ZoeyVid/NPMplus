@@ -44,8 +44,8 @@ If you don't need the web GUI of NPMplus, you may also have a look at caddy: htt
 - MariaDB(/MySQL)/PostgreSQL may work as Databases for NPMplus (configuration like in upstream), but are unsupported, have no advantage over SQLite (at least with NPMplus) and are not recommended. Please note that you can't migrate from any of these to SQLite without making a fresh install and/or copying everything yourself.
 - NPMplus uses https instead of http for the admin interface
 - NPMplus won't trust cloudflare until you set the env TRUST_CLOUDFLARE to true, but please read [this](#notes-on-cloudflare) first before setting the env to true.
-- route53 is not supported as dns-challenge provider and Amazon CloudFront IPs can't be automatically trusted in NPMplus, even if you set TRUST_CLOUDFLARE env to true.
-- The following certbot dns plugins have been replaced, which means that certs using one of these proivder will not renew and need to be recreated (not renewed): `certbot-dns-he`, `certbot-dns-dnspod`, `certbot-dns-online`, `certbot-dns-powerdns`, `certbot-dns-do` (`certbot-dns-do` was replaced in upstream with v2.12.4 and then merged into NPMplus) and `certbot-beget-plugin` (replaced in upstream with v2.17.0 and then merged into NPMplus)
+- Amazon CloudFront IPs can't be automatically trusted in NPMplus, even if you set TRUST_CLOUDFLARE env to true.
+- NPMplus uses [lego](https://go-acme.github.io/lego/dns) instead of certbot, the credentials of most dns providers are migrated automatically. Certs using one of these providers can not be renewed and need to be recreated, since lego does not support them, needs other credentials or only reads them from files: ACME-DNS, cdmon, CloudXNS, DNSPod, First Domains, FreeDNS, GoogleDomainsDNS, hoster.by, Hover, Hurricane Electric, ip-projects.de, Isset, LWS, MC-HOST24, Neostrada, Oracle Cloud Infrastructure DNS, rockenstein AG, Selectel api v2, Strato and TransIP
 - There are many changed and improvements to the nginx config, so please don't follow guides in the internet about custom/advanced config, they are either redundant or should not be used at all with NPMplus
 - Many forms have changed behavior, see [Comments on some buttons](#comments-on-some-buttons)
 
@@ -59,7 +59,7 @@ If you don't need the web GUI of NPMplus, you may also have a look at caddy: htt
 - [Docker Install documentation](https://docs.docker.com/engine/install)
 - [Docker Compose Install documentation](https://docs.docker.com/compose/install/linux)
 2. Download this [compose.yaml](https://raw.githubusercontent.com/ZoeyVid/NPMplus/refs/heads/develop/compose.yaml) (or use its content as a portainer stack)
-3. Adjust TZ to match your Timezone and maybe adjust other env options to your needs
+3. Adjust TZ to match your Timezone, set ACME_ACCEPT_TOS to true to accept the terms of service of your ACME server and maybe adjust other env options to your needs
 4. Start NPMplus by running (or deploy your portainer stack)
 ```bash
 docker compose up -d
@@ -72,7 +72,7 @@ docker compose up -d
 2. make a backup of your data and letsencrypt folders (creating a copy using `cp -a` should be enough)
 3. download the latest compose.yaml of NPMplus
 4. adjust your paths (of /etc/letsencrypt and /data) to the ones you used with nginx-proxy-manager
-5. adjust TZ to match your Timezone and maybe adjust other env options to your needs
+5. adjust TZ to match your Timezone, set ACME_ACCEPT_TOS to true to accept the terms of service of your ACME server and maybe adjust other env options to your needs
 6. stop nginx-proxy-manager
 7. deploy the NPMplus compose.yaml
 8. You should now remove the `/etc/letsencrypt` mount, since it was moved to `/data` while migration, then redeploy the compose file
@@ -277,7 +277,6 @@ If you need to run scripts before NPMplus launches put them under: `/opt/npmplus
 - to github for an hourly update check
 - if not disabled gravatar for profile pictures
 - if used to your OIDC
-- if used to pypi to download certbot plugins
 - if used to your dns provider for acme dns challenges
 - if used to www.site24x7.com for the reachability check
 - if enabled to cloudflare to download their IPs

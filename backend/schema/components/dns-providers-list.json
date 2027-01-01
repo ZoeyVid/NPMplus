@@ -12,7 +12,7 @@
 		"properties": {
 			"id": {
 				"type": "string",
-				"description": "Unique identifier for the DNS provider, matching the python package"
+				"description": "Unique identifier for the DNS provider, matching the lego DNS provider code"
 			},
 			"name": {
 				"type": "string",

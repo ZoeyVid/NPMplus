@@ -63,7 +63,7 @@ const internalNginx = {
 	 */
 	reload: async () => {
 		const promises = [];
-		if (process.env.ACME_OCSP_STAPLING === "true") promises.push(updateOcspStaples("/data/tls/certbot/live"));
+		if (process.env.ACME_OCSP_STAPLING === "true") promises.push(updateOcspStaples("/data/tls/acme/certificates"));
 		if (process.env.CUSTOM_OCSP_STAPLING === "true") promises.push(updateOcspStaples("/data/tls/custom"));
 		await Promise.all(promises);
 
