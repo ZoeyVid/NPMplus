@@ -6,10 +6,10 @@ import utils from "./utils.js";
 
 const goodStatusPattern = /: good\n\s*This Update: (?<thisUpdate>.+)\n\s*Next Update: (?<nextUpdate>.+)/u;
 
-const updateLineage = async (dir, force) => {
-	const cert = `${dir}/cert.pem`;
-	const chain = `${dir}/chain.pem`;
-	const staple = `${dir}.der`;
+const updateStaple = async (certPath, force) => {
+	const cert = `${certPath}.crt`;
+	const chain = `${certPath}.issuer.crt`;
+	const staple = `${certPath}.der`;
 	const ocsp = ["ocsp", "-no_nonce", "-timeout", "10", "-issuer", chain, "-cert", cert, "-verify_other", chain];
 
 	if (!force) {
@@ -39,11 +39,12 @@ const updateOcspStaples = async (directory, force) => {
 	try {
 		return Object.fromEntries(
 			await Promise.all(
-				(await readdir(directory, { withFileTypes: true }))
-					.filter((entry) => entry.isDirectory())
-					.map(async ({ name }) => {
+				(await readdir(directory))
+					.filter((file) => file.endsWith(".key"))
+					.map(async (file) => {
+						const name = file.replace(".key", "");
 						try {
-							return [name, await updateLineage(`${directory}/${name}`, force)];
+							return [name, await updateStaple(`${directory}/${name}`, force)];
 						} catch (err) {
 							return [name, `failed: ${err.message}`];
 						}

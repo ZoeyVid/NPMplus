@@ -26,7 +26,7 @@ const showModal = (Comp, props) => {
 	return remove;
 };
 
-function Modal({ locked, backdrop, size, scrollable, centered, children }) {
+function Modal({ locked, backdrop, scrollable, centered, children }) {
 	const ref = useRef(null);
 	const pointerDownOnBackdrop = useRef(false);
 	const [open, setOpen] = useState(false);
@@ -67,8 +67,7 @@ function Modal({ locked, backdrop, size, scrollable, centered, children }) {
 		>
 			<div
 				className={cn(
-					"modal-dialog",
-					size && `modal-${size}`,
+					"modal-dialog modal-lg",
 					scrollable && "modal-dialog-scrollable",
 					centered && "modal-dialog-centered",
 				)}

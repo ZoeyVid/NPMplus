@@ -1,5 +1,4 @@
 import { readdir, writeFile } from "node:fs/promises";
-import dnsPlugins from "./certbot/dns-plugins.json" with { type: "json" };
 import internalCertificate from "./internal/certificate.js";
 import internalHost from "./internal/host.js";
 import internalNginx from "./internal/nginx.js";
@@ -7,7 +6,6 @@ import internalProxyHost from "./internal/proxy-host.js";
 import { internalProxyUpstream, internalStreamUpstream } from "./internal/upstream.js";
 import internalUser from "./internal/user.js";
 import Access from "./lib/access.js";
-import { installPlugins } from "./lib/certbot.js";
 import { readSecret } from "./lib/helpers.js";
 import { setup as logger } from "./logger.js";
 import certificateModel from "./models/certificate.js";
@@ -20,7 +18,7 @@ import streamModel from "./models/stream.js";
 import streamUpstreamModel from "./models/stream_upstream.js";
 import userModel from "./models/user.js";
 
-const regRenewalConf = /^npm-(?<id>\d+)\.conf$/u;
+const regAcmeCert = /^npm-(?<id>\d+)\.crt$/u;
 
 /**
  * Creates a default admin users if one doesn't already exist in the database
@@ -97,56 +95,18 @@ const setupDefaultSettings = async () => {
 };
 
 /**
- * Installs all Certbot plugins which are required for an installed certificate
+ * Removes the files of ACME certificates which no longer exist
  *
  * @returns {Promise}
  */
-const setupCertbotPlugins = async () => {
-	const plugins = [];
-
-	for (const certificate of await certificateModel.query().where("provider", "acme")) {
-		if (certificate.npmplus_dns_provider) {
-			if (dnsPlugins[certificate.npmplus_dns_provider]?.package_name === undefined) {
-				logger.warn(
-					`Unknown DNS provider '${certificate.npmplus_dns_provider}' for Cert #${certificate.id}, skipping Certbot plugin installation`,
-				);
-			} else if (!plugins.includes(certificate.npmplus_dns_provider)) {
-				plugins.push(certificate.npmplus_dns_provider);
-			}
-
-			await writeFile(
-				`/tmp/certbot-credentials/credentials-${certificate.id}`,
-				certificate.npmplus_dns_provider_credentials,
-				{ mode: 0o600 },
-			);
-		}
-	}
-
-	try {
-		await installPlugins(plugins);
-	} catch (err) {
-		logger.error(err.message);
-		return;
-	}
-
-	if (plugins.length > 0) {
-		logger.info(`Added Certbot plugins ${plugins.join(", ")}`);
-	}
-};
-
-/**
- * Removes the Certbot files of certificates which no longer exist, so they are not renewed anymore
- *
- * @returns {Promise}
- */
-const removeOrphanedCertbotFiles = async () => {
+const removeOrphanedAcmeFiles = async () => {
 	const ids = new Set((await certificateModel.query().where("provider", "acme").select("id")).map(({ id }) => id));
 
-	for (const file of await readdir("/data/tls/certbot/renewal")) {
-		const id = Number(file.match(regRenewalConf)?.groups.id);
+	for (const file of await readdir("/data/tls/acme/certificates")) {
+		const id = Number(file.match(regAcmeCert)?.groups.id);
 		if (!id || ids.has(id)) continue;
-		await internalCertificate.removeCertbotFiles(id);
-		logger.warn(`Removed the Certbot files of Cert #${id}, since there is no ACME certificate with this id`);
+		await internalCertificate.removeAcmeFiles(id);
+		logger.warn(`Removed the files of Cert #${id}, since there is no ACME certificate with this id`);
 	}
 };
 
@@ -238,8 +198,7 @@ export const isSetup = async () => {
 export default async () => {
 	await setupDefaultUser();
 	await setupDefaultSettings();
-	await setupCertbotPlugins();
-	await removeOrphanedCertbotFiles();
+	await removeOrphanedAcmeFiles();
 	await regenerateAllHosts();
 	await setupAio();
 };

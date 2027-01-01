@@ -11,13 +11,14 @@ const nodeExecFilePromises = promisify(nodeExecFile);
  * @param   {String} cmd
  * @param   {Array}  args
  * @param   {Boolean} [silent]
+ * @param   {Object}  [env]
  * @returns {Promise}
  */
-const execFile = async (cmd, args, silent) => {
+const execFile = async (cmd, args, silent, env) => {
 	if (!silent) logger.debug(`CMD: ${cmd} ${args ? args.join(" ") : ""}`);
 
 	try {
-		const { stdout, stderr } = await nodeExecFilePromises(cmd, args);
+		const { stdout, stderr } = await nodeExecFilePromises(cmd, args, { env: { ...process.env, ...env } });
 		return `${stdout || ""}${stderr || ""}`.trim();
 	} catch (err) {
 		throw new errs.CommandError(`${err.stdout || ""}${err.stderr || ""}`.trim(), { cause: err });

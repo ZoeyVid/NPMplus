@@ -1,0 +1,35 @@
+diff --git a/challenge/dns01/dns_challenge.go b/challenge/dns01/dns_challenge.go
+index 7b35cabf..0586a321 100644
+--- a/challenge/dns01/dns_challenge.go
++++ b/challenge/dns01/dns_challenge.go
+@@ -87,6 +87,8 @@ func (c *Challenge) PreSolve(ctx context.Context, authz acme.Authorization) erro
+ 		return fmt.Errorf("dns01: error presenting token (%s): %w", domain, err)
+ 	}
+ 
++	presentedAt = time.Now()
++
+ 	return nil
+ }
+ 
+diff --git a/challenge/dns01/dns_challenge_options.go b/challenge/dns01/dns_challenge_options.go
+index 1bd92424..ee743669 100644
+--- a/challenge/dns01/dns_challenge_options.go
++++ b/challenge/dns01/dns_challenge_options.go
+@@ -41,6 +41,8 @@ func DisableRecursiveNSsPropagationRequirement() ChallengeOption {
+ 	}
+ }
+ 
++var presentedAt time.Time
++
+ func PropagationWait(wait time.Duration, skipCheck bool) ChallengeOption {
+ 	return WrapPreCheck(func(ctx context.Context, domain, fqdn, value string, check PreCheckFunc) (bool, error) {
+ 		if skipCheck {
+@@ -50,7 +52,7 @@ func PropagationWait(wait time.Duration, skipCheck bool) ChallengeOption {
+ 			)
+ 		}
+ 
+-		time.Sleep(wait)
++		time.Sleep(time.Until(presentedAt.Add(wait)))
+ 
+ 		if skipCheck {
+ 			return true, nil

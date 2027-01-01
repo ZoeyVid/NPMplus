@@ -14,7 +14,7 @@ const SessionsModal = ({ id, close }) => {
 	const { data, isPending, error } = useSessions(id);
 
 	return (
-		<Modal size="lg" scrollable>
+		<Modal scrollable>
 			<Modal.Header>
 				<T id="user.sessions" />
 			</Modal.Header>

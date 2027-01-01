@@ -6,7 +6,7 @@ fi
 
 SRC="$(dirname "$0")/.."
 UP="frontend/src/locale/src"
-NEW="${2:-upstream/develop}"
+NEW="${2:-upstream/v2}"
 OLD="${1:-$(git merge-base HEAD "$NEW")}" || exit 1
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

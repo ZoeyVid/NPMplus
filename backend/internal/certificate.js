@@ -1,12 +1,11 @@
 import { createPrivateKey, X509Certificate } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
-import net from "node:net";
+import { readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { domainToASCII } from "node:url";
+import { parseEnv } from "node:util";
 import { zipSync } from "fflate";
-import dnsPlugins from "../certbot/dns-plugins.json" with { type: "json" };
-import { installPlugin } from "../lib/certbot.js";
+import dnsProviders from "../acme/dns-providers.json" with { type: "json" };
 import error from "../lib/error.js";
 import { certificateFields, hasDuplicateDomains } from "../lib/helpers.js";
 import utils from "../lib/utils.js";
@@ -23,7 +22,6 @@ import internalAuditLog from "./audit-log.js";
 import internalNginx from "./nginx.js";
 
 const cnPattern = /\bCN=(?<cn>[^\n]+)/iu;
-const renewalServerPattern = /^server = (?<server>.+)$/mu;
 const certificatePattern = /-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----\s*/gu;
 
 const getNiceName = (domainNames) => {
@@ -37,9 +35,11 @@ const getNiceName = (domainNames) => {
 	return [...shown, "..."].join(", ");
 };
 
+const acmeRequests = new Set();
+
 const internalCertificate = {
 	allowedSslFiles: ["certificate", "certificate_key"],
-	intervalTimeout: 1000 * 60 * 60 * Number.parseInt(process.env.CERTBOT_RUN_INTERVAL, 10),
+	intervalTimeout: 1000 * 60 * 60 * Number.parseInt(process.env.ACME_RUN_INTERVAL, 10),
 	interval: null,
 	intervalProcessing: false,
 
@@ -66,31 +66,11 @@ const internalCertificate = {
 		logger.info("Renewing ACME TLS certs close to expiry...");
 
 		try {
-			try {
-				const result = await utils.execFile("certbot", [
-					"--config",
-					"/etc/certbot.ini",
-					"renew",
-					"--server",
-					process.env.ACME_SERVER,
-					"--quiet",
-				]);
-
-				if (result) logger.info(`Renew Result: ${result}`);
-			} catch (err) {
-				logger.warn(`Certbot completed with errors: ${err}`);
-			}
-
-			try {
-				await internalNginx.reload();
-			} catch (err) {
-				logger.error(err);
-			}
-
 			for (const certificate of await certificateModel.query().where("provider", "acme")) {
 				try {
+					await internalCertificate.requestAcme(certificate);
 					const certInfo = await internalCertificate.getCertificateInfoFromFile(
-						`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
+						`/data/tls/acme/certificates/npm-${certificate.id}.crt`,
 					);
 
 					await certificateModel
@@ -103,10 +83,12 @@ const internalCertificate = {
 						});
 				} catch (err) {
 					// Don't want to stop the train here, just log the error
-					logger.error(err);
+					logger.error(`Cert #${certificate.id} could not be renewed: ${err.message}`);
 				}
 			}
 
+			await utils.execFile("dummycert.sh");
+			await internalNginx.reload();
 			logger.info("Renew Complete");
 		} catch (err) {
 			logger.error(err);
@@ -149,6 +131,7 @@ const internalCertificate = {
 				throw new error.ValidationError("Domain names need to be unique");
 			}
 			data.nice_name = getNiceName(data.domain_names);
+			data.npmplus_acme_server = process.env.ACME_SERVER;
 		} else if (!data.nice_name || data.domain_names !== undefined) {
 			throw new error.ValidationError("Custom and mTLS certificates need a name and no domain names");
 		}
@@ -158,17 +141,16 @@ const internalCertificate = {
 
 		try {
 			if (certificate.provider === "acme") {
-				// Request a new Cert with Certbot. Let the fun begin.
-				if (certificate.npmplus_dns_provider) {
-					await internalCertificate.requestCertbotWithDnsChallenge(certificate);
-				} else {
-					await internalCertificate.requestCertbot(certificate);
-				}
+				// Request a new Cert. Let the fun begin.
+				logger.info(
+					`Requesting ACME certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
+				);
+				await internalCertificate.requestAcme(certificate);
 
 				// At this point, the ACME cert should exist on disk.
 				// Lets get the expiry date from the file and update the row silently
 				const certInfo = await internalCertificate.getCertificateInfoFromFile(
-					`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
+					`/data/tls/acme/certificates/npm-${certificate.id}.crt`,
 				);
 				const savedRow = await certificateModel.query().patchAndFetchById(certificate.id, {
 					expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
@@ -181,7 +163,7 @@ const internalCertificate = {
 		} catch (err) {
 			// Delete the certificate here. This is a hard delete, since it never existed properly
 			await certificateModel.query().deleteById(certificate.id);
-			await internalCertificate.removeCertbotFiles(certificate.id);
+			await internalCertificate.removeAcmeFiles(certificate.id);
 			throw err;
 		}
 
@@ -268,15 +250,15 @@ const internalCertificate = {
 		let zipDirectory;
 		let fileNames;
 		if (certificate.provider === "acme") {
-			zipDirectory = `/data/tls/certbot/live/npm-${data.id}`;
-			fileNames = ["fullchain.pem", "privkey.pem"];
+			zipDirectory = "/data/tls/acme/certificates";
+			fileNames = [`npm-${data.id}.crt`, `npm-${data.id}.key`];
 		} else if (certificate.provider === "mtls") {
 			const mtlsFile = internalCertificate.getCertFile(certificate);
 			zipDirectory = path.dirname(mtlsFile);
 			fileNames = [path.basename(mtlsFile)];
 		} else {
-			zipDirectory = `/data/tls/custom/npm-${data.id}`;
-			fileNames = ["fullchain.pem", "privkey.pem"];
+			zipDirectory = "/data/tls/custom";
+			fileNames = [`npm-${data.id}.crt`, `npm-${data.id}.key`];
 		}
 
 		try {
@@ -342,12 +324,19 @@ const internalCertificate = {
 		});
 
 		if (row.provider === "acme") {
-			// Revoke the cert
-			await internalCertificate.revokeCertbot(row);
+			logger.info(`Revoking ACME certificates for Cert #${row.id}: ${row.domain_names.join(", ")}`);
+			try {
+				await internalCertificate.revokeAcme(row, `npm-${row.id}`, "0");
+			} catch (err) {
+				logger.error(err.message);
+			}
+			await internalCertificate.removeAcmeFiles(row.id);
 		} else if (row.provider === "mtls") {
 			await rm(internalCertificate.getCertFile(row), { force: true });
 		} else {
-			await rm(`/data/tls/custom/npm-${row.id}`, { force: true, recursive: true });
+			await rm(`/data/tls/custom/npm-${row.id}.crt`, { force: true });
+			await rm(`/data/tls/custom/npm-${row.id}.issuer.crt`, { force: true });
+			await rm(`/data/tls/custom/npm-${row.id}.key`, { force: true });
 			await rm(`/data/tls/custom/npm-${row.id}.der`, { force: true });
 		}
 		return row;
@@ -431,14 +420,10 @@ const internalCertificate = {
 			return;
 		}
 
-		const dir = `/data/tls/custom/npm-${certificate.id}`;
-
-		await mkdir(dir, { recursive: true });
-		await writeFile(`${dir}/fullchain.pem`, certificate.certificate);
-		await writeFile(`${dir}/privkey.pem`, certificate.certificate_key);
 		const certs = certificate.certificate.match(certificatePattern);
-		await writeFile(`${dir}/cert.pem`, certs[0]);
-		await writeFile(`${dir}/chain.pem`, certs.slice(1).join(""));
+		await writeFile(`/data/tls/custom/npm-${certificate.id}.crt`, certificate.certificate);
+		await writeFile(`/data/tls/custom/npm-${certificate.id}.issuer.crt`, certs.slice(1).join(""));
+		await writeFile(`/data/tls/custom/npm-${certificate.id}.key`, certificate.certificate_key);
 	},
 
 	/**
@@ -618,79 +603,75 @@ const internalCertificate = {
 	},
 
 	/**
-	 * Request a certificate using the http challenge
-	 * @param   {Object}  certificate   the certificate row
+	 * Requests a certificate, an existing one is only renewed if it is due
+	 * @param   {Object}   certificate   the certificate row
+	 * @param   {Boolean}  [force]       renew it with a new key even if it is not due and revoke the old one
 	 * @returns {Promise}
 	 */
-	requestCertbot: async (certificate) => {
-		logger.info(`Requesting ACME certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`);
-
-		certificate.domain_names = certificate.domain_names.map((v) => v.replace(/^\[|\]$/gu, ""));
-		const { ips = [], domains = [] } = Object.groupBy(certificate.domain_names, (entry) =>
-			net.isIP(entry) === 0 ? "domains" : "ips",
-		);
-
-		const result = await utils.execFile("certbot", [
-			"--config",
-			"/etc/certbot.ini",
-			"certonly",
-			"--server",
-			process.env.ACME_SERVER,
-			"--cert-name",
-			`npm-${certificate.id}`,
-			...(domains.length > 0 ? ["--domains", domains.map(domainToASCII).join(",")] : []),
-			...ips.flatMap((ip) => ["--ip-address", ip]),
-			...(certificate.npmplus_reuse_key ? ["--reuse-key"] : ["--no-reuse-key"]),
-			"--authenticator",
-			"webroot",
-		]);
-		logger.success(result);
-		return result;
-	},
-
-	/**
-	 * @param   {Object}   certificate  the certificate row
-	 * @returns {Promise}
-	 */
-	requestCertbotWithDnsChallenge: async (certificate) => {
-		const dnsPlugin = dnsPlugins[certificate.npmplus_dns_provider];
-		if (!dnsPlugin) {
-			throw new error.ValidationError(`Unknown DNS provider '${certificate.npmplus_dns_provider}'`);
+	requestAcme: async (certificate, force) => {
+		if (acmeRequests.has(certificate.id)) {
+			throw new error.ValidationError(`Cert #${certificate.id} is already being requested or renewed`);
 		}
-		await installPlugin(certificate.npmplus_dns_provider);
-
-		logger.info(
-			`Requesting ACME certificates via ${dnsPlugin.name} for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
-		);
-
-		const credentialsLocation = `/tmp/certbot-credentials/credentials-${certificate.id}`;
-		await writeFile(credentialsLocation, certificate.npmplus_dns_provider_credentials, { mode: 0o600 });
+		acmeRequests.add(certificate.id);
 
 		try {
-			const result = await utils.execFile("certbot", [
-				"--config",
-				"/etc/certbot.ini",
-				"certonly",
-				"--server",
-				process.env.ACME_SERVER,
-				"--cert-name",
-				`npm-${certificate.id}`,
-				"--domains",
-				certificate.domain_names.map(domainToASCII).join(","),
-				...(certificate.npmplus_reuse_key ? ["--reuse-key"] : ["--no-reuse-key"]),
-				"--authenticator",
-				dnsPlugin.full_plugin_name,
-				`--${dnsPlugin.full_plugin_name}-credentials`,
-				credentialsLocation,
-				...(certificate.npmplus_propagation_seconds > 0
-					? [`--${dnsPlugin.full_plugin_name}-propagation-seconds`, certificate.npmplus_propagation_seconds]
-					: []),
-			]);
-			logger.info(result);
-			return result;
-		} catch (err) {
-			await rm(credentialsLocation, { force: true });
-			throw err;
+			const certFile = internalCertificate.getCertFile(certificate);
+			const oldCert = existsSync(certFile) ? await readFile(certFile, "utf8") : "";
+
+			const env = {};
+			const args = ["run", "--cert.name", `npm-${certificate.id}`];
+			for (const domain of certificate.domain_names) {
+				args.push("--domains", domainToASCII(domain).replace(/^\[|\]$/gu, ""));
+			}
+			if (certificate.npmplus_dns_provider) {
+				const dnsProvider = dnsProviders[certificate.npmplus_dns_provider];
+				if (!dnsProvider) {
+					throw new error.ValidationError(`Unknown DNS provider '${certificate.npmplus_dns_provider}'`);
+				}
+
+				const credentials = parseEnv(certificate.npmplus_dns_provider_credentials.replace(/[ \t]+$/gmu, ""));
+				for (const variable of dnsProvider.variables) {
+					if (credentials[variable]) env[variable] = credentials[variable];
+				}
+				if (Object.keys(env).length === 0) {
+					throw new error.ValidationError(
+						`The credentials contain no variable of the DNS provider ${dnsProvider.name}`,
+					);
+				}
+
+				args.push("--dns", certificate.npmplus_dns_provider);
+			} else {
+				args.push("--http");
+			}
+			if (certificate.npmplus_propagation_seconds > 0) {
+				args.push("--dns.propagation.wait", `${certificate.npmplus_propagation_seconds}s`);
+			}
+			if (force) args.push("--renew-force");
+			if (!force && certificate.npmplus_reuse_key) args.push("--reuse-key");
+			if (force || certificate.npmplus_acme_server !== process.env.ACME_SERVER) args.push("--ari-disable");
+
+			const result = await utils.execFile("lego", args, false, env);
+			if (result) logger.info(result);
+
+			if ((await readFile(certFile, "utf8")) !== oldCert) {
+				await certificateModel
+					.query()
+					.where("id", certificate.id)
+					.patch({ npmplus_acme_server: process.env.ACME_SERVER });
+			}
+
+			if (force) {
+				try {
+					await writeFile(`/data/tls/acme/certificates/npm-${certificate.id}-old.crt`, oldCert);
+					await internalCertificate.revokeAcme(certificate, `npm-${certificate.id}-old`, "4");
+				} catch {
+					// do nothing
+				} finally {
+					await rm(`/data/tls/acme/certificates/npm-${certificate.id}-old.crt`, { force: true });
+				}
+			}
+		} finally {
+			acmeRequests.delete(certificate.id);
 		}
 	},
 
@@ -705,9 +686,12 @@ const internalCertificate = {
 		const certificate = await internalCertificate.get(access, data);
 
 		if (certificate.provider === "acme") {
-			await internalCertificate.renewCertbot(certificate);
+			logger.info(
+				`Renewing ACME certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
+			);
+			await internalCertificate.requestAcme(certificate, true);
 			const certInfo = await internalCertificate.getCertificateInfoFromFile(
-				`/data/tls/certbot/live/npm-${certificate.id}/fullchain.pem`,
+				`/data/tls/acme/certificates/npm-${certificate.id}.crt`,
 			);
 
 			const updatedCertificate = await certificateModel.query().patchAndFetchById(certificate.id, {
@@ -734,93 +718,39 @@ const internalCertificate = {
 
 	/**
 	 * @param   {Object}  certificate   the certificate row
+	 * @param   {String}  name          the file name of the certificate
+	 * @param   {String}  reason        the revocation reason code
 	 * @returns {Promise}
 	 */
-	renewCertbot: async (certificate) => {
-		const dnsPlugin = dnsPlugins[certificate.npmplus_dns_provider];
-		if (certificate.npmplus_dns_provider && !dnsPlugin) {
-			throw new error.ValidationError(`Unknown DNS provider '${certificate.npmplus_dns_provider}'`);
+	revokeAcme: async (certificate, name, reason) => {
+		const server = certificate.npmplus_acme_server || process.env.ACME_SERVER;
+		if (!existsSync(`/data/tls/acme/accounts/${new URL(server).host.replace(":", "_")}/npmplus/account.json`)) {
+			throw new Error("The ACME account of the certificate is not available, so it can not be revoked");
 		}
 
-		logger.info(
-			`Renewing ACME certificates ${dnsPlugin ? `via ${dnsPlugin.name} ` : ""}for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
-		);
-
-		const oldCertPath = await realpath(`/data/tls/certbot/live/npm-${certificate.id}/cert.pem`);
-		const oldServer = (await readFile(`/data/tls/certbot/renewal/npm-${certificate.id}.conf`, "utf8")).match(
-			renewalServerPattern,
-		)?.groups.server;
-
-		const renewResult = await utils.execFile("certbot", [
-			"--config",
-			"/etc/certbot.ini",
-			"renew",
+		await utils.execFile("lego", [
+			"certificates",
+			"revoke",
+			"--cert.name",
+			name,
 			"--server",
-			process.env.ACME_SERVER,
-			"--cert-name",
-			`npm-${certificate.id}`,
-			"--new-key",
-			"--force-renewal",
+			server,
+			"--reason",
+			reason,
+			"--keep",
 		]);
-		logger.info(renewResult);
-
-		try {
-			const revokeResult = await utils.execFile("certbot", [
-				"--config",
-				"/etc/certbot.ini",
-				"revoke",
-				"--server",
-				oldServer,
-				"--cert-path",
-				oldCertPath,
-				"--reason",
-				"superseded",
-				"--no-delete-after-revoke",
-			]);
-			logger.info(revokeResult);
-		} catch {
-			// do nothing
-		}
-
-		return renewResult;
-	},
-
-	/**
-	 * @param   {Object}  certificate    the certificate row
-	 * @returns {Promise}
-	 */
-	revokeCertbot: async (certificate) => {
-		logger.info(`Revoking ACME certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`);
-
-		try {
-			const result = await utils.execFile("certbot", [
-				"--config",
-				"/etc/certbot.ini",
-				"revoke",
-				"--cert-name",
-				`npm-${certificate.id}`,
-				"--reason",
-				"unspecified",
-				"--no-delete-after-revoke",
-			]);
-			logger.info(result);
-		} catch (err) {
-			logger.error(err.message);
-		}
-
-		await internalCertificate.removeCertbotFiles(certificate.id);
 	},
 
 	/**
 	 * @param   {Number}  id    the certificate id
 	 * @returns {Promise}
 	 */
-	removeCertbotFiles: async (id) => {
-		await rm(`/data/tls/certbot/live/npm-${id}`, { recursive: true, force: true });
-		await rm(`/data/tls/certbot/live/npm-${id}.der`, { force: true });
-		await rm(`/data/tls/certbot/archive/npm-${id}`, { recursive: true, force: true });
-		await rm(`/data/tls/certbot/renewal/npm-${id}.conf`, { force: true });
-		await rm(`/tmp/certbot-credentials/credentials-${id}`, { force: true });
+	removeAcmeFiles: async (id) => {
+		await rm(`/data/tls/acme/certificates/npm-${id}.crt`, { force: true });
+		await rm(`/data/tls/acme/certificates/npm-${id}.issuer.crt`, { force: true });
+		await rm(`/data/tls/acme/certificates/npm-${id}.key`, { force: true });
+		await rm(`/data/tls/acme/certificates/npm-${id}.json`, { force: true });
+		await rm(`/data/tls/acme/certificates/npm-${id}.der`, { force: true });
 	},
 
 	/**
@@ -832,7 +762,7 @@ const internalCertificate = {
 	testHttpsChallenge: async (access, payload) => {
 		access.can("certificates:manage");
 
-		await writeFile("/data/tls/certbot/acme-challenge/.well-known/acme-challenge/test-challenge", "Success", {
+		await writeFile("/data/tls/acme/acme-challenge/.well-known/acme-challenge/test-challenge", "Success", {
 			encoding: "utf8",
 		});
 
@@ -921,9 +851,9 @@ const internalCertificate = {
 	},
 
 	getCertFile: ({ id, provider }) => {
-		if (provider === "acme") return `/data/tls/certbot/live/npm-${id}/fullchain.pem`;
+		if (provider === "acme") return `/data/tls/acme/certificates/npm-${id}.crt`;
 		if (provider === "mtls") return `/data/tls/mtls/npm-${id}.pem`;
-		return `/data/tls/custom/npm-${id}/fullchain.pem`;
+		return `/data/tls/custom/npm-${id}.crt`;
 	},
 };
 

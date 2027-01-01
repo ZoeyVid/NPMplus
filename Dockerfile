@@ -180,6 +180,19 @@ RUN apk upgrade --no-cache -a && \
     file /usr/local/bin/node
 
 
+FROM --platform="$BUILDPLATFORM" golang:1.27.5-alpine3.25@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS lego
+ARG LEGO_VER=5a36ab2498a81306e1b71e893fe0123c6216dccc # v5.10.3
+ARG TARGETARCH
+COPY patches/lego /src/patches/lego
+COPY rootfs/usr/local/bin/git-clone-commit.sh /usr/local/bin/git-clone-commit.sh
+RUN apk upgrade --no-cache -a && \
+    apk add --no-cache git make file && \
+    git-clone-commit.sh https://github.com/go-acme/lego "$LEGO_VER" /src/lego && \
+    git -C /src/lego apply /src/patches/lego/propagation-wait-once.patch && \
+    GOARCH="$TARGETARCH" make -C /src/lego build && \
+    file /src/lego/dist/lego
+
+
 FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 ENV NODE_ENV=production
@@ -193,7 +206,6 @@ ARG LRS_VER=282590f58d4c927226492e0211b974d72b759329 # v0.19
 ARG LRH_VER=03995ff9a08194d48d446ed2fa099cd6de38fbef # v0.18.0
 ARG LRO_VER=a7bbbb672ec72dc2166a713d6b2863901a0172cd # 1.10.1
 ARG LCSB_VER=26314ef0930c5128d75a914e318c1ec19729dc25 # main
-ARG CERTBOT_VER=5.12.1
 
 COPY --from=nginx /usr/local/nginx            /usr/local/nginx
 COPY --from=nginx /usr/local/bin/bssl         /usr/local/bin/bssl
@@ -204,6 +216,7 @@ COPY --from=nginx /usr/local/lib/lua          /usr/local/lib/lua
 
 COPY --from=backend  /app                /app
 COPY --from=node     /usr/local/bin/node /usr/local/bin/node
+COPY --from=lego     /src/lego/dist/lego /usr/local/bin/lego
 
 COPY rootfs  /
 COPY MIT.LICENSE /MIT.LICENSE
@@ -213,12 +226,11 @@ WORKDIR /app
 RUN apk upgrade --no-cache -a && \
     apk add --no-cache tzdata tini dinit llvm-libunwind libc++ \
                        pcre2 zlib-ng brotli zstd libxml2 libldap quickjs-ng-libs libmaxminddb-libs \
-                       jq curl openssl libcap-utils shadow su-exec \
+                       jq curl openssl libcap-utils libjwt-tools shadow su-exec \
                        bash bash-completion nano \
                        logrotate goaccess \
                        git make \
-                       libatomic libstdc++ \
-                       python3 uv && \
+                       libatomic libstdc++ && \
     \
     git config --global advice.detachedHead false && \
     git config --global init.defaultBranch main && \
@@ -243,21 +255,12 @@ RUN apk upgrade --no-cache -a && \
     rm -vr /src && \
     apk del --no-cache git make && \
     \
-    uv venv --allow-existing /usr/local && \
-    uv pip install --no-cache certbot=="$CERTBOT_VER" && \
-    uv pip freeze | tee /etc/pip-constraints.txt && \
-    echo "certbot==$CERTBOT_VER" | tee /etc/pip-overrides.txt && \
-    \
     ln -s /usr/local/nginx/sbin/nginx /usr/local/bin/nginx && \
     ln -s /app/password-reset.js /usr/local/bin/password-reset.js && \
     ln -s /app/lib/ocsp.js /usr/local/bin/ocsp.js && \
     ln -s /app/index.js /usr/local/bin/index.js && \
     \
     chmod +x /usr/local/bin/*
-
-ENV UV_CONSTRAINT=/etc/pip-constraints.txt
-ENV UV_OVERRIDE=/etc/pip-overrides.txt
-ENV PYTHONWARNINGS="ignore:DSA is deprecated"
 
 COPY --from=frontend /app/dist /app/frontend
 
