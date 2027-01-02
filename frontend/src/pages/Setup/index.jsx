@@ -153,6 +153,8 @@ export default function Setup() {
 															id="password"
 															type={showPassword ? "text" : "password"}
 															autoComplete="new-password"
+															spellCheck={false}
+															autoCapitalize="off"
 															required
 															className={`form-control ${meta.touched && meta.error ? "is-invalid" : ""}`}
 															placeholder={intl.formatMessage({

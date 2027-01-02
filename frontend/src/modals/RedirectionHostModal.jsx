@@ -112,7 +112,7 @@ const RedirectionHostModal = ({ id, isClone, remove, close, formRef }) => {
 								)}
 								<div className="card m-0 border-0">
 									<div className="card-header">
-										<ul className="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
+										<ul className="nav nav-tabs card-header-tabs">
 											<li className="nav-item">
 												<a href="#tab-details" className="nav-link active" data-bs-toggle="tab">
 													<T id="column.details" />

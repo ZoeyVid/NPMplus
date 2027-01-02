@@ -66,6 +66,8 @@ const ChangePasswordModal = ({ id, remove, close, formRef }) => {
 													id="current"
 													type={showCurrent ? "text" : "password"}
 													autoComplete="current-password"
+													spellCheck={false}
+													autoCapitalize="off"
 													required
 													className={`form-control ${meta.touched && meta.error ? "is-invalid" : ""}`}
 													placeholder={intl.formatMessage({
@@ -105,6 +107,8 @@ const ChangePasswordModal = ({ id, remove, close, formRef }) => {
 													id="new"
 													type={showNew ? "text" : "password"}
 													autoComplete="new-password"
+													spellCheck={false}
+													autoCapitalize="off"
 													required
 													className={`form-control ${meta.touched && meta.error ? "is-invalid" : ""}`}
 													placeholder={intl.formatMessage({
@@ -144,6 +148,8 @@ const ChangePasswordModal = ({ id, remove, close, formRef }) => {
 													id="confirm"
 													type={showConfirm ? "text" : "password"}
 													autoComplete="new-password"
+													spellCheck={false}
+													autoCapitalize="off"
 													required
 													className={`form-control ${meta.touched && meta.error ? "is-invalid" : ""}`}
 													placeholder={intl.formatMessage({

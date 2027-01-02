@@ -169,6 +169,8 @@ function PasswordForm({ formErr, setFormErr }) {
 														{...field}
 														type={showPassword ? "text" : "password"}
 														autoComplete="current-password"
+														spellCheck={false}
+														autoCapitalize="off"
 														required
 														maxLength={255}
 														className="form-control"

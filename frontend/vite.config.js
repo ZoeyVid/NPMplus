@@ -4,6 +4,7 @@ import localeList from "./translations/lang-list.json" with { type: "json" };
 
 export default defineConfig({
 	plugins: [react()],
+	build: { cssMinify: false },
 	define: {
 		global: "globalThis",
 	},

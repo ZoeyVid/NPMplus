@@ -2,7 +2,7 @@ import { IconTrash } from "@tabler/icons-react";
 import { deleteSession } from "src/api/backend";
 import { ActionButton, Alert, Button, Loading, Modal, showModal } from "src/components";
 import { useSessions } from "src/hooks";
-import { formatDateTime, T } from "src/locale";
+import { formatDateTime, formatRelativeTime, T } from "src/locale";
 import { showDeleteConfirmModal } from "src/modals/DeleteConfirmModal";
 import { showObjectSuccess } from "src/notifications";
 
@@ -47,10 +47,12 @@ const SessionsModal = ({ id, close }) => {
 										<div className="text-secondary small">
 											<T id="session.login" data={{ date: formatDateTime(session.createdOn) }} />{" "}
 											&middot;{" "}
-											<T
-												id="session.last-renewed"
-												data={{ date: formatDateTime(session.modifiedOn) }}
-											/>{" "}
+											<span title={formatRelativeTime(session.modifiedOn)}>
+												<T
+													id="session.last-renewed"
+													data={{ date: formatDateTime(session.modifiedOn) }}
+												/>
+											</span>{" "}
 											&middot;{" "}
 											<T id="expires.on" data={{ date: formatDateTime(session.expiresOn) }} />
 										</div>

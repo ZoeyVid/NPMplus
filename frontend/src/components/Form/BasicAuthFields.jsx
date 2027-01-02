@@ -52,6 +52,8 @@ export function BasicAuthFields({ name = "items" }) {
 												<input
 													type={revealed[idx] ? "text" : "password"}
 													autoComplete="new-password"
+													spellCheck={false}
+													autoCapitalize="off"
 													className="form-control"
 													ref={(input) => {
 														if (new TextEncoder().encode(item.password).length > 72) {

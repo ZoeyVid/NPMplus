@@ -57,6 +57,8 @@ const SetPasswordModal = ({ id, remove, close, formRef }) => {
 													id="new"
 													type={showPassword ? "text" : "password"}
 													autoComplete="new-password"
+													spellCheck={false}
+													autoCapitalize="off"
 													required
 													className={`form-control ${meta.touched && meta.error ? "is-invalid" : ""}`}
 													placeholder={intl.formatMessage({

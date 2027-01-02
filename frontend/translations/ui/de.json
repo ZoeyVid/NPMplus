@@ -77,7 +77,7 @@
 	"certificate.none.subtitle": "Kein Zertifikat zugewiesen",
 	"certificate.none.subtitle.for-http": "Dieser Host verwendet kein HTTPS.",
 	"certificate.none.title": "Kein",
-	"certificate.not-in-use": "Nicht in Benutzung",
+	"certificate.not-in-use": "Unbenutzt",
 	"certificate.renew": "Zertifikat erneuern",
 	"certificates": "Zertifikate",
 	"certificates.count": "{count} {count, plural, one {Zertifikat} other {Zertifikate}}",
