@@ -1,0 +1,103 @@
+{
+	"operationId": "updateCertificate",
+	"summary": "Update a Certificate",
+	"tags": [
+		"certificates"
+	],
+	"security": [
+		{
+			"cookieAuth": []
+		}
+	],
+	"parameters": [
+		{
+			"in": "path",
+			"name": "certificate_id",
+			"description": "Certificate ID",
+			"schema": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 2147483647
+			},
+			"required": true,
+			"example": 1
+		}
+	],
+	"requestBody": {
+		"description": "Certificate Payload, omitted fields stay unchanged, renew the certificate after changing domain names, DNS settings or the reuse key",
+		"required": true,
+		"content": {
+			"application/json": {
+				"schema": {
+					"type": "object",
+					"additionalProperties": false,
+					"minProperties": 1,
+					"allOf": [
+						{
+							"$ref": "../../../../common.json#/properties/certificate_update_rules"
+						}
+					],
+					"properties": {
+						"nice_name": {
+							"$ref": "../../../../components/certificate-object.json#/properties/nice_name"
+						},
+						"domain_names": {
+							"$ref": "../../../../components/certificate-object.json#/properties/domain_names"
+						},
+						"npmplus_reuse_key": {
+							"$ref": "../../../../components/certificate-object.json#/properties/npmplus_reuse_key"
+						},
+						"npmplus_dns_provider": {
+							"$ref": "../../../../components/certificate-object.json#/properties/npmplus_dns_provider"
+						},
+						"npmplus_dns_provider_credentials": {
+							"$ref": "../../../../components/certificate-object.json#/properties/npmplus_dns_provider_credentials"
+						},
+						"npmplus_propagation_seconds": {
+							"$ref": "../../../../components/certificate-object.json#/properties/npmplus_propagation_seconds"
+						}
+					}
+				},
+				"example": {
+					"domain_names": [
+						"test.example.com",
+						"www.test.example.com"
+					],
+					"npmplus_dns_provider_credentials": "CF_DNS_API_TOKEN=123"
+				}
+			}
+		}
+	},
+	"responses": {
+		"200": {
+			"description": "200 response",
+			"content": {
+				"application/json": {
+					"examples": {
+						"default": {
+							"value": {
+								"expires_on": "2025-01-07T06:41:58.000Z",
+								"modified_on": "2024-10-09T07:39:51.000Z",
+								"id": 4,
+								"created_on": "2024-10-09T05:31:58.000Z",
+								"owner_user_id": 1,
+								"provider": "acme",
+								"nice_name": "test.example.com, www.test.example.com",
+								"domain_names": [
+									"test.example.com",
+									"www.test.example.com"
+								],
+								"npmplus_reuse_key": false,
+								"npmplus_dns_provider": "cloudflare",
+								"npmplus_propagation_seconds": null
+							}
+						}
+					},
+					"schema": {
+						"$ref": "../../../../components/certificate-object.json"
+					}
+				}
+			}
+		}
+	}
+}

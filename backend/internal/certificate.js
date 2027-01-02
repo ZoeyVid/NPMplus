@@ -3,13 +3,12 @@ import { existsSync } from "node:fs";
 import { readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { domainToASCII } from "node:url";
-import { parseEnv } from "node:util";
+import { isDeepStrictEqual, parseEnv } from "node:util";
 import { zipSync } from "fflate";
 import dnsProviders from "../acme/dns-providers.json" with { type: "json" };
 import error from "../lib/error.js";
 import { certificateFields, hasDuplicateDomains } from "../lib/helpers.js";
 import utils from "../lib/utils.js";
-import apiValidator from "../lib/validator/api.js";
 import { ssl as logger } from "../logger.js";
 import certificateModel from "../models/certificate.js";
 import deadHostModel from "../models/dead_host.js";
@@ -17,7 +16,7 @@ import proxyHostModel from "../models/proxy_host.js";
 import redirectionHostModel from "../models/redirection_host.js";
 import streamModel from "../models/stream.js";
 import pjson from "../package.json" with { type: "json" };
-import { compiledSchema } from "../schema/index.js";
+import commonSchema from "../schema/common.json" with { type: "json" };
 import internalAuditLog from "./audit-log.js";
 import internalNginx from "./nginx.js";
 
@@ -33,6 +32,21 @@ const getNiceName = (domainNames) => {
 		shown.push(domain);
 	}
 	return [...shown, "..."].join(", ");
+};
+
+const domainPatterns = {
+	dns: new RegExp(commonSchema.properties.domain_names_dns.items.pattern, "u"),
+	http: new RegExp(commonSchema.properties.domain_names_http.items.pattern, "u"),
+};
+
+const checkDomainNames = ({ domain_names, npmplus_dns_provider }) => {
+	const challenge = npmplus_dns_provider ? "dns" : "http";
+	for (const domain of domain_names) {
+		if (!domainPatterns[challenge].test(domain)) {
+			throw new error.ValidationError(`${domain} can't be used with the ${challenge} challenge`);
+		}
+	}
+	if (hasDuplicateDomains(domain_names)) throw new error.ValidationError("Domain names need to be unique");
 };
 
 const acmeRequests = new Set();
@@ -66,24 +80,17 @@ const internalCertificate = {
 		logger.info("Renewing ACME TLS certs close to expiry...");
 
 		try {
-			for (const certificate of await certificateModel.query().where("provider", "acme")) {
+			for (const { id } of await certificateModel.query().where("provider", "acme").select("id")) {
 				try {
-					await internalCertificate.requestAcme(certificate);
-					const certInfo = await internalCertificate.getCertificateInfoFromFile(
-						`/data/tls/acme/certificates/npm-${certificate.id}.crt`,
-					);
-
+					const certificate = await certificateModel.query().findById(id);
+					if (!certificate) continue;
 					await certificateModel
 						.query()
-						.where("id", certificate.id)
-						.andWhere("provider", "acme")
-						.patch({
-							nice_name: getNiceName(certificate.domain_names),
-							expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
-						});
+						.where("id", id)
+						.patch(await internalCertificate.requestAcme(certificate));
 				} catch (err) {
 					// Don't want to stop the train here, just log the error
-					logger.error(`Cert #${certificate.id} could not be renewed: ${err.message}`);
+					logger.error(`Cert #${id} could not be renewed: ${err.message}`);
 				}
 			}
 
@@ -124,12 +131,10 @@ const internalCertificate = {
 		}
 
 		if (data.provider === "acme") {
-			if (!data.domain_names?.length) {
-				throw new error.ValidationError("ACME certificates need domain names");
+			if (!data.domain_names?.length || data.domain_names.length > 25) {
+				throw new error.ValidationError("ACME certificates need between 1 and 25 domain names");
 			}
-			if (hasDuplicateDomains(data.domain_names)) {
-				throw new error.ValidationError("Domain names need to be unique");
-			}
+			checkDomainNames(data);
 			data.nice_name = getNiceName(data.domain_names);
 			data.npmplus_acme_server = process.env.ACME_SERVER;
 		} else if (!data.nice_name || data.domain_names !== undefined) {
@@ -145,16 +150,9 @@ const internalCertificate = {
 				logger.info(
 					`Requesting ACME certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
 				);
-				await internalCertificate.requestAcme(certificate);
-
-				// At this point, the ACME cert should exist on disk.
-				// Lets get the expiry date from the file and update the row silently
-				const certInfo = await internalCertificate.getCertificateInfoFromFile(
-					`/data/tls/acme/certificates/npm-${certificate.id}.crt`,
-				);
-				const savedRow = await certificateModel.query().patchAndFetchById(certificate.id, {
-					expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
-				});
+				const savedRow = await certificateModel
+					.query()
+					.patchAndFetchById(certificate.id, await internalCertificate.requestAcme(certificate));
 
 				await internalCertificate.addCreatedAuditLog(access, savedRow);
 
@@ -187,13 +185,34 @@ const internalCertificate = {
 	 * @param  {Access}  access
 	 * @param  {Object}  data
 	 * @param  {Number}  data.id
-	 * @param  {String}  [data.email]
-	 * @param  {String}  [data.name]
 	 * @return {Promise}
 	 */
 	update: async (access, data) => {
 		access.can("certificates:manage");
 		const row = await internalCertificate.get(access, { id: data.id });
+		const isRequesting = acmeRequests.has(row.id);
+		const savedAt = new Date().toISOString().slice(0, 19).replace("T", " ");
+
+		if (row.provider === "acme" && !(data.npmplus_dns_provider ?? row.npmplus_dns_provider)) {
+			data.npmplus_dns_provider_credentials = "";
+			data.npmplus_propagation_seconds = null;
+		}
+
+		if (row.provider === "acme") data.nice_name = getNiceName(data.domain_names ?? row.domain_names);
+
+		for (const key of Object.keys(data)) if (isDeepStrictEqual(data[key], row[key])) delete data[key];
+
+		if (["domain_names", ...certificateFields].some((key) => key in data)) {
+			if (row.provider !== "acme") {
+				throw new error.ValidationError(
+					"Domain names, DNS challenge and reuse key require an ACME certificate",
+				);
+			}
+			if (isRequesting) throw new error.ValidationError("Certificate is currently being requested or renewed");
+
+			checkDomainNames({ ...row, ...data });
+			data.expires_on = savedAt;
+		}
 
 		const savedRow = await certificateModel.query().patchAndFetchById(row.id, data);
 
@@ -204,7 +223,21 @@ const internalCertificate = {
 			meta: savedRow,
 		});
 
-		return savedRow;
+		if (
+			row.provider !== "acme" ||
+			isRequesting ||
+			(await certificateModel.query().where("id", row.id).andWhere("expires_on", "<=", savedAt).resultSize()) ===
+				0
+		) {
+			return savedRow;
+		}
+
+		logger.info(`Renewing ACME certificates for Cert #${row.id}: ${savedRow.domain_names.join(", ")}`);
+		const renewedRow = await certificateModel
+			.query()
+			.patchAndFetchById(row.id, await internalCertificate.requestAcme(savedRow, true));
+		await internalNginx.reload();
+		return renewedRow;
 	},
 
 	/**
@@ -312,6 +345,10 @@ const internalCertificate = {
 			) {
 				throw new error.ValidationError("Certificate is still in use");
 			}
+		}
+
+		if (acmeRequests.has(row.id)) {
+			throw new error.ValidationError("Certificate is currently being requested or renewed");
 		}
 
 		await certificateModel.query().deleteById(row.id);
@@ -435,13 +472,7 @@ const internalCertificate = {
 	createQuickCertificate: (access, data) => {
 		const certificate = { provider: "acme", domain_names: data.domain_names };
 		for (const key of certificateFields) if (key in data) certificate[key] = data[key];
-		return internalCertificate.create(
-			access,
-			apiValidator(
-				compiledSchema.paths["/nginx/certificates"].post.requestBody.content["application/json"].schema,
-				certificate,
-			),
-		);
+		return internalCertificate.create(access, certificate);
 	},
 
 	/**
@@ -511,10 +542,15 @@ const internalCertificate = {
 			}
 		}
 
-		const certificate = await internalCertificate.update(access, {
-			id: data.id,
+		const certificate = await certificateModel.query().patchAndFetchById(row.id, {
 			expires_on: new Date(validations.certificate.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
 			domain_names: validations.certificate.cn,
+		});
+
+		await internalAuditLog.add(access, {
+			action: "updated",
+			object_type: "certificate",
+			meta: certificate,
 		});
 
 		await internalCertificate.writeCustomCert({ ...certificate, ...certs });
@@ -591,22 +627,10 @@ const internalCertificate = {
 	},
 
 	/**
-	 * Uses the openssl command to both validate and get info out of the certificate.
-	 * It will save the file to disk first, then run commands on it, then delete the file.
-	 *
-	 * @param {String}  certificateFile The file location on disk
-	 * @param {Boolean} [throwExpired]  Throw when the certificate is out of date
-	 */
-	getCertificateInfoFromFile: async (certificateFile, throwExpired) => {
-		const certContent = await readFile(certificateFile);
-		return internalCertificate.getCertificateInfo(certContent, throwExpired);
-	},
-
-	/**
 	 * Requests a certificate, an existing one is only renewed if it is due
 	 * @param   {Object}   certificate   the certificate row
-	 * @param   {Boolean}  [force]       renew it with a new key even if it is not due and revoke the old one
-	 * @returns {Promise}
+	 * @param   {Boolean}  [force]       renew it even if it is not due and revoke the old one
+	 * @returns {Promise}              the changed columns of the certificate row
 	 */
 	requestAcme: async (certificate, force) => {
 		if (acmeRequests.has(certificate.id)) {
@@ -647,18 +671,11 @@ const internalCertificate = {
 				args.push("--dns.propagation.wait", `${certificate.npmplus_propagation_seconds}s`);
 			}
 			if (force) args.push("--renew-force");
-			if (!force && certificate.npmplus_reuse_key) args.push("--reuse-key");
+			if (certificate.npmplus_reuse_key) args.push("--reuse-key");
 			if (force || certificate.npmplus_acme_server !== process.env.ACME_SERVER) args.push("--ari-disable");
 
 			const result = await utils.execFile("lego", args, false, env);
 			if (result) logger.info(result);
-
-			if ((await readFile(certFile, "utf8")) !== oldCert) {
-				await certificateModel
-					.query()
-					.where("id", certificate.id)
-					.patch({ npmplus_acme_server: process.env.ACME_SERVER });
-			}
 
 			if (force) {
 				try {
@@ -670,6 +687,14 @@ const internalCertificate = {
 					await rm(`/data/tls/acme/certificates/npm-${certificate.id}-old.crt`, { force: true });
 				}
 			}
+
+			const cert = await readFile(certFile, "utf8");
+			const certInfo = internalCertificate.getCertificateInfo(cert);
+			return {
+				nice_name: getNiceName(certificate.domain_names),
+				expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
+				npmplus_acme_server: cert === oldCert ? certificate.npmplus_acme_server : process.env.ACME_SERVER,
+			};
 		} finally {
 			acmeRequests.delete(certificate.id);
 		}
@@ -689,15 +714,12 @@ const internalCertificate = {
 			logger.info(
 				`Renewing ACME certificates for Cert #${certificate.id}: ${certificate.domain_names.join(", ")}`,
 			);
-			await internalCertificate.requestAcme(certificate, true);
-			const certInfo = await internalCertificate.getCertificateInfoFromFile(
-				`/data/tls/acme/certificates/npm-${certificate.id}.crt`,
-			);
-
-			const updatedCertificate = await certificateModel.query().patchAndFetchById(certificate.id, {
-				nice_name: getNiceName(certificate.domain_names),
-				expires_on: new Date(certInfo.dates.to * 1000).toISOString().slice(0, 19).replace("T", " "),
-			});
+			const updatedCertificate = await certificateModel
+				.query()
+				.patchAndFetchById(
+					certificate.id,
+					await internalCertificate.requestAcme({ ...certificate, npmplus_reuse_key: false }, true),
+				);
 
 			try {
 				await internalNginx.reload();

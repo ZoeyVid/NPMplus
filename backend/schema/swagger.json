@@ -177,6 +177,9 @@
 			"get": {
 				"$ref": "./paths/nginx/certificates/certificate_id/get.json"
 			},
+			"put": {
+				"$ref": "./paths/nginx/certificates/certificate_id/put.json"
+			},
 			"delete": {
 				"$ref": "./paths/nginx/certificates/certificate_id/delete.json"
 			}

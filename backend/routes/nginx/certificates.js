@@ -142,6 +142,20 @@ router
 	})
 
 	/**
+	 * PUT /api/nginx/certificates/123
+	 *
+	 * Update an existing certificate
+	 */
+	.put(jwtdecode, validate, async (req, res) => {
+		req.setTimeout(7200000); // 2 hours timeout
+		const result = await internalCertificate.update(res.locals.access, {
+			...res.locals.body,
+			id: Number(res.locals.params.certificate_id),
+		});
+		res.status(200).send(result);
+	})
+
+	/**
 	 * DELETE /api/nginx/certificates/123
 	 *
 	 * Update and existing certificate

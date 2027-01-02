@@ -326,7 +326,10 @@ const internalDeadHost = {
 		if (expand) {
 			query
 				.withGraphFetched(`[${expand.join(", ")}]`)
-				.modifyGraph("owner", (builder) => builder.select("id", "name", "avatar"));
+				.modifyGraph("owner", (builder) => builder.select("id", "name", "avatar"))
+				.modifyGraph("[certificate, mtls_certificate]", (builder) =>
+					builder.select("id", "provider", "nice_name", "domain_names", "expires_on", "npmplus_dns_provider"),
+				);
 		}
 
 		return query;

@@ -5,7 +5,7 @@ import { useDnsProviders } from "src/hooks";
 import { intl, T } from "src/locale";
 import { selectClassNames } from "src/modules/Select";
 
-export function DNSProviderFields({ showBoundaryBox }) {
+export function DNSProviderFields({ showBoundaryBox, currentProvider, disabled }) {
 	const { values, setFieldValue } = useFormikContext();
 	const { data: dnsProviders, isPending } = useDnsProviders();
 
@@ -40,6 +40,7 @@ export function DNSProviderFields({ showBoundaryBox }) {
 							inputId="dnsProvider"
 							closeMenuOnSelect={true}
 							isClearable={false}
+							isDisabled={disabled}
 							placeholder={intl.formatMessage({
 								id: "certificates.dns.provider.placeholder",
 							})}
@@ -47,7 +48,10 @@ export function DNSProviderFields({ showBoundaryBox }) {
 							isSearchable
 							required
 							onChange={handleChange}
-							value={options?.find((o) => o.value === field.value) ?? null}
+							value={
+								options?.find((o) => o.value === field.value) ??
+								(field.value ? { value: field.value, label: field.value } : null)
+							}
 							options={options}
 						/>
 					</div>
@@ -56,33 +60,40 @@ export function DNSProviderFields({ showBoundaryBox }) {
 
 			{values.npmplusDnsProvider ? (
 				<>
-					<Field name="npmplusDnsProviderCredentials">
-						{({ field }) => (
-							<div className="mt-3">
-								<label htmlFor="dnsProviderCredentials" className="form-label">
-									<T id="certificates.dns.credentials" />
-								</label>
-								<textarea
-									className="form-control font-monospace"
-									spellCheck={false}
-									id="dnsProviderCredentials"
-									rows={6}
-									{...field}
-								/>
+					{!disabled && (
+						<Field name="npmplusDnsProviderCredentials">
+							{({ field }) => (
+								<div className="mt-3">
+									<label htmlFor="dnsProviderCredentials" className="form-label">
+										<T id="certificates.dns.credentials" />
+									</label>
+									<textarea
+										className="form-control font-monospace"
+										spellCheck={false}
+										id="dnsProviderCredentials"
+										rows={6}
+										placeholder={
+											values.npmplusDnsProvider === currentProvider
+												? intl.formatMessage({ id: "certificates.dns.credentials-keep" })
+												: undefined
+										}
+										{...field}
+									/>
 
-								<div>
-									<small className="text-secondary">
-										<T id="certificates.dns.credentials-note" />
-									</small>
+									<div>
+										<small className="text-secondary">
+											<T id="certificates.dns.credentials-note" />
+										</small>
+									</div>
+									<div>
+										<small className="text-danger">
+											<T id="certificates.dns.credentials-warning" />
+										</small>
+									</div>
 								</div>
-								<div>
-									<small className="text-danger">
-										<T id="certificates.dns.credentials-warning" />
-									</small>
-								</div>
-							</div>
-						)}
-					</Field>
+							)}
+						</Field>
+					)}
 					<Field name="npmplusPropagationSeconds">
 						{({ field }) => (
 							<div className="mt-3">

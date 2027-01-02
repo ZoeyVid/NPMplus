@@ -1,4 +1,4 @@
-import { IconDotsVertical, IconDownload, IconEdit, IconFlask, IconRefresh, IconTrash } from "@tabler/icons-react";
+import { IconDotsVertical, IconDownload, IconFlask, IconRefresh, IconTrash } from "@tabler/icons-react";
 import {
 	createColumnHelper,
 	createPaginatedRowModel,
@@ -15,6 +15,7 @@ import {
 	ActionButton,
 	DateFormatter,
 	DomainsFormatter,
+	EditButton,
 	EmptyData,
 	GravatarFormatter,
 	HasPermission,
@@ -143,11 +144,9 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 				const expired = Date.parse(row.expiresOn) < Date.now();
 
 				return (
-					<HasPermission section="certificates" permission="manage" hideError>
-						<div className="d-flex justify-content-end gap-1">
-							{(row.provider === "other" || row.provider === "mtls") && (
-								<ActionButton icon={IconEdit} label="action.edit" onClick={() => onEdit?.(row)} />
-							)}
+					<div className="d-flex justify-content-end gap-1">
+						<EditButton section="certificates" onClick={() => onEdit?.(row)} />
+						<HasPermission section="certificates" permission="manage" hideError>
 							{row.provider === "acme" && expired && (
 								<ActionButton
 									icon={IconRefresh}
@@ -232,8 +231,8 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 									)}
 								</div>
 							</span>
-						</div>
-					</HasPermission>
+						</HasPermission>
+					</div>
 				);
 			},
 			meta: {
@@ -270,7 +269,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 					type="button"
 					className="dropdown-item"
 					onClick={() => {
-						showHTTPCertificateModal();
+						showHTTPCertificateModal("new");
 					}}
 				>
 					<T id="acme-via-http" />
@@ -279,7 +278,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 					type="button"
 					className="dropdown-item"
 					onClick={() => {
-						showDNSCertificateModal();
+						showDNSCertificateModal("new");
 					}}
 				>
 					<T id="acme-via-dns" />
@@ -289,7 +288,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 					type="button"
 					className="dropdown-item"
 					onClick={() => {
-						showCustomCertificateModal();
+						showCustomCertificateModal("new");
 					}}
 				>
 					<T id="certificates.custom" />
@@ -299,7 +298,7 @@ export default function Table({ data, isFetching, onDelete, onRenew, onDownload,
 					type="button"
 					className="dropdown-item"
 					onClick={() => {
-						showCustomCertificateModal(undefined, "mtls");
+						showCustomCertificateModal("new", "mtls");
 					}}
 				>
 					mTLS

@@ -59,6 +59,7 @@ export * from "./toggleUser";
 export * from "./totp";
 export * from "./updateAccessList";
 export * from "./updateAuth";
+export * from "./updateCertificate";
 export * from "./updateDeadHost";
 export * from "./updateProxyHost";
 export * from "./updateRedirectionHost";

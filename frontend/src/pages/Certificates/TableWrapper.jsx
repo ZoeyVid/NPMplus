@@ -89,7 +89,7 @@ export default function TableWrapper() {
 													type="button"
 													className="dropdown-item"
 													onClick={() => {
-														showHTTPCertificateModal();
+														showHTTPCertificateModal("new");
 													}}
 												>
 													<T id="acme-via-http" />
@@ -98,7 +98,7 @@ export default function TableWrapper() {
 													type="button"
 													className="dropdown-item"
 													onClick={() => {
-														showDNSCertificateModal();
+														showDNSCertificateModal("new");
 													}}
 												>
 													<T id="acme-via-dns" />
@@ -108,7 +108,7 @@ export default function TableWrapper() {
 													type="button"
 													className="dropdown-item"
 													onClick={() => {
-														showCustomCertificateModal();
+														showCustomCertificateModal("new");
 													}}
 												>
 													<T id="certificates.custom" />
@@ -118,7 +118,7 @@ export default function TableWrapper() {
 													type="button"
 													className="dropdown-item"
 													onClick={() => {
-														showCustomCertificateModal(undefined, "mtls");
+														showCustomCertificateModal("new", "mtls");
 													}}
 												>
 													mTLS
@@ -137,7 +137,15 @@ export default function TableWrapper() {
 					isFetching={isFetching}
 					onRenew={showRenewCertificateModal}
 					onDownload={handleDownload}
-					onEdit={(cert) => showCustomCertificateModal(cert)}
+					onEdit={(cert) => {
+						if (cert.provider !== "acme") {
+							showCustomCertificateModal(cert.id);
+						} else if (cert.npmplusDnsProvider) {
+							showDNSCertificateModal(cert.id);
+						} else {
+							showHTTPCertificateModal(cert.id);
+						}
+					}}
 					onTest={(domains) => showReachabilityModal(domains)}
 					onDelete={(id) => {
 						const certificate = data?.find((item) => item.id === id);
