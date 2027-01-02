@@ -204,8 +204,8 @@ importers:
         specifier: 0.8.4
         version: 0.8.4
       jose:
-        specifier: 6.3.1
-        version: 6.3.1
+        specifier: 6.3.2
+        version: 6.3.2
       knex:
         specifier: 3.3.0
         version: 3.3.0(mysql2@3.27.0)(pg@8.23.1)
@@ -603,8 +603,8 @@ packages:
   is-property@1.0.2:
     resolution: {integrity: sha512-Ks/IoX00TtClbGQr4TWXemAnktAQvYB7HzcCxDGqEZU6oCmb2INHuOoKxbtR+HFkmYWBKv/dOZtGRiAjDhj92g==}
 
-  jose@6.3.1:
-    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
+  jose@6.3.2:
+    resolution: {integrity: sha512-UvVSGOCrmuoy7cJSOD4tct89DSWIWemLHtw0A0JvnintS4Kt8WFfefj6zi6LAOMFZiavWQBrPhQRRMCqLIqzTQ==}
 
   js-yaml@5.6.1:
     resolution: {integrity: sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==}
@@ -1267,7 +1267,7 @@ snapshots:
 
   is-property@1.0.2: {}
 
-  jose@6.3.1: {}
+  jose@6.3.2: {}
 
   js-yaml@5.6.1:
     dependencies:
@@ -1370,7 +1370,7 @@ snapshots:
 
   openid-client@6.9.1:
     dependencies:
-      jose: 6.3.1
+      jose: 6.3.2
       oauth4webapi: 3.8.9
 
   otplib@13.6.0:
