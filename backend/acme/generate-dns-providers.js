@@ -22,6 +22,9 @@ for (const code of codes.split(", ")) {
 				"AZURE_CLIENT_CERTIFICATE_PATH",
 				"DNSUPDATE_TSIG_FILE",
 				"DNSUPDATE_TSIG_GSS_KEYTAB_FILE",
+				"DNSUPDATE_TSIG_GSS_PASSWORD",
+				"DNSUPDATE_TSIG_GSS_REALM",
+				"DNSUPDATE_TSIG_GSS_USERNAME",
 				"GCE_SERVICE_ACCOUNT_FILE",
 				"INFOBLOX_CA_CERTIFICATE",
 			].includes(match?.groups.variable)

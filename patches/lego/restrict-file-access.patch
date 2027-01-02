@@ -1,0 +1,122 @@
+Origin: own patch (NPMplus)
+Author: Zoey <zoey@z0ey.de>
+
+diff --git a/cmd/cmd_run_renew.go b/cmd/cmd_run_renew.go
+index e7c2b742..8cff00a6 100644
+--- a/cmd/cmd_run_renew.go
++++ b/cmd/cmd_run_renew.go
+@@ -71,6 +71,18 @@ func (p *renewProcessor) renewForDomains(ctx context.Context, certID string, dom
+ 		renewalDomains = merge(certDomains, renewalDomains)
+ 	}
+ 
++	request, err := newObtainRequest(p.cmd, renewalDomains)
++	if err != nil {
++		return err
++	}
++
++	if p.cmd.Bool(flags.FlgReuseKey) {
++		request.PrivateKey, err = p.certsStorage.ReadPrivateKey(certID)
++		if err != nil {
++			return err
++		}
++	}
++
+ 	var replacesCertID string
+ 
+ 	// If the domains are different, this must create a new certificate, then the renewal constraints must be skipped.
+@@ -95,18 +107,6 @@ func (p *renewProcessor) renewForDomains(ctx context.Context, certID string, dom
+ 		log.DurationAttr("time-remaining", cert.NotAfter.Sub(time.Now().UTC())),
+ 	)
+ 
+-	request, err := newObtainRequest(p.cmd, renewalDomains)
+-	if err != nil {
+-		return err
+-	}
+-
+-	if p.cmd.Bool(flags.FlgReuseKey) {
+-		request.PrivateKey, err = p.certsStorage.ReadPrivateKey(certID)
+-		if err != nil {
+-			return err
+-		}
+-	}
+-
+ 	if replacesCertID != "" {
+ 		request.ReplacesCertID = replacesCertID
+ 	}
+diff --git a/cmd/restrict_files.go b/cmd/restrict_files.go
+new file mode 100644
+index 00000000..078439b3
+--- /dev/null
++++ b/cmd/restrict_files.go
+@@ -0,0 +1,27 @@
++package cmd
++
++import (
++	"syscall"
++	_ "time/tzdata"
++	"unsafe"
++
++	"golang.org/x/sys/unix"
++)
++
++func restrictFiles() error {
++	rulesetAttr := unix.LandlockRulesetAttr{Handled_access_fs: unix.LANDLOCK_ACCESS_FS_EXECUTE | unix.LANDLOCK_ACCESS_FS_READ_FILE}
++
++	ruleset, _, errno := syscall.Syscall(unix.SYS_LANDLOCK_CREATE_RULESET, uintptr(unsafe.Pointer(&rulesetAttr)), unsafe.Sizeof(rulesetAttr), 0)
++	if errno != 0 {
++		return nil
++	}
++
++	syscall.AllThreadsSyscall(unix.SYS_PRCTL, unix.PR_SET_NO_NEW_PRIVS, 1, 0)
++
++	_, _, errno = syscall.AllThreadsSyscall(unix.SYS_LANDLOCK_RESTRICT_SELF, ruleset, 0, 0)
++	if errno != 0 {
++		return errno
++	}
++
++	return nil
++}
+diff --git a/cmd/setup_challenges.go b/cmd/setup_challenges.go
+index 7b61f323..10e9be9d 100644
+--- a/cmd/setup_challenges.go
++++ b/cmd/setup_challenges.go
+@@ -1,6 +1,7 @@
+ package cmd
+ 
+ import (
++	"crypto/x509"
+ 	"fmt"
+ 	"net"
+ 	"strings"
+@@ -138,11 +139,6 @@ func setupTLSProvider(cmd *cli.Command, client *lego.Client) error {
+ }
+ 
+ func setupDNS(cmd *cli.Command, client *lego.Client) error {
+-	provider, err := dns.NewDNSChallengeProviderByName(cmd.String(flags.FlgDNS))
+-	if err != nil {
+-		return err
+-	}
+-
+ 	opts := dns01.NewOptions()
+ 	opts.RecursiveNameservers = cmd.StringSlice(flags.FlgDNSResolvers)
+ 
+@@ -154,6 +150,19 @@ func setupDNS(cmd *cli.Command, client *lego.Client) error {
+ 
+ 	dns01.SetDefaultClient(dns01.NewClient(opts))
+ 
++	_, _ = net.LookupHost("localhost")
++	_, _ = x509.SystemCertPool()
++
++	err := restrictFiles()
++	if err != nil {
++		return fmt.Errorf("restrict files: %w", err)
++	}
++
++	provider, err := dns.NewDNSChallengeProviderByName(cmd.String(flags.FlgDNS))
++	if err != nil {
++		return err
++	}
++
+ 	shouldWait := cmd.IsSet(flags.FlgDNSPropagationWait)
+ 
+ 	return client.Challenge.SetDNS01Provider(provider,

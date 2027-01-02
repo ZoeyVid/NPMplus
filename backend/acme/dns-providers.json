@@ -738,7 +738,7 @@
 	},
 	"dnsupdate": {
 		"name": "DNS Update (RFC2136)",
-		"credentials": "# Configuration for DNS Update (RFC2136).\n# Code:   'dnsupdate'\n# Since:  'v0.3.0'\n# \n# Credentials:\n# Network address in the form \"host\" or \"host:port\"\nDNSUPDATE_NAMESERVER=\n# \n# Additional Configuration:\n# API request timeout in seconds (Default: 10)\nDNSUPDATE_DNS_TIMEOUT=\n# Time between DNS propagation check in seconds (Default: 2)\nDNSUPDATE_POLLING_INTERVAL=\n# Maximum waiting time for DNS propagation in seconds (Default: 60)\nDNSUPDATE_PROPAGATION_TIMEOUT=\n# Time between sequential requests in seconds (Default: 60)\nDNSUPDATE_SEQUENCE_INTERVAL=\n# TSIG algorithm. See [miekg/dns#tsig.go](https://github.com/miekg/dns/blob/master/tsig.go) for supported values. To disable TSIG authentication, leave the 'DNSUPDATE_TSIG_KEY' or 'DNSUPDATE_TSIG_SECRET' variables unset.\nDNSUPDATE_TSIG_ALGORITHM=\n# Kerberos password. The TSIG algorithm must be 'gss-tsig.'.\nDNSUPDATE_TSIG_GSS_PASSWORD=\n# Kerberos realm. The TSIG algorithm must be 'gss-tsig.'.\nDNSUPDATE_TSIG_GSS_REALM=\n# Kerberos username. The TSIG algorithm must be 'gss-tsig.'.\nDNSUPDATE_TSIG_GSS_USERNAME=\n# Name of the secret key as defined in DNS server configuration. To disable TSIG authentication, leave the 'DNSUPDATE_TSIG_KEY' variable unset.\nDNSUPDATE_TSIG_KEY=\n# Secret key payload. To disable TSIG authentication, leave the 'DNSUPDATE_TSIG_SECRET' variable unset.\nDNSUPDATE_TSIG_SECRET=\n# The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)\nDNSUPDATE_TTL=\n# List of potential zones (separated by commas)\nDNSUPDATE_ZONES=\n# \n# More information: https://go-acme.github.io/lego/dns/dnsupdate\n",
+		"credentials": "# Configuration for DNS Update (RFC2136).\n# Code:   'dnsupdate'\n# Since:  'v0.3.0'\n# \n# Credentials:\n# Network address in the form \"host\" or \"host:port\"\nDNSUPDATE_NAMESERVER=\n# \n# Additional Configuration:\n# API request timeout in seconds (Default: 10)\nDNSUPDATE_DNS_TIMEOUT=\n# Time between DNS propagation check in seconds (Default: 2)\nDNSUPDATE_POLLING_INTERVAL=\n# Maximum waiting time for DNS propagation in seconds (Default: 60)\nDNSUPDATE_PROPAGATION_TIMEOUT=\n# Time between sequential requests in seconds (Default: 60)\nDNSUPDATE_SEQUENCE_INTERVAL=\n# TSIG algorithm. See [miekg/dns#tsig.go](https://github.com/miekg/dns/blob/master/tsig.go) for supported values. To disable TSIG authentication, leave the 'DNSUPDATE_TSIG_KEY' or 'DNSUPDATE_TSIG_SECRET' variables unset.\nDNSUPDATE_TSIG_ALGORITHM=\n# Name of the secret key as defined in DNS server configuration. To disable TSIG authentication, leave the 'DNSUPDATE_TSIG_KEY' variable unset.\nDNSUPDATE_TSIG_KEY=\n# Secret key payload. To disable TSIG authentication, leave the 'DNSUPDATE_TSIG_SECRET' variable unset.\nDNSUPDATE_TSIG_SECRET=\n# The TTL of the TXT record used for the DNS challenge in seconds (Default: 120)\nDNSUPDATE_TTL=\n# List of potential zones (separated by commas)\nDNSUPDATE_ZONES=\n# \n# More information: https://go-acme.github.io/lego/dns/dnsupdate\n",
 		"variables": [
 			"DNSUPDATE_NAMESERVER",
 			"DNSUPDATE_DNS_TIMEOUT",
@@ -746,9 +746,6 @@
 			"DNSUPDATE_PROPAGATION_TIMEOUT",
 			"DNSUPDATE_SEQUENCE_INTERVAL",
 			"DNSUPDATE_TSIG_ALGORITHM",
-			"DNSUPDATE_TSIG_GSS_PASSWORD",
-			"DNSUPDATE_TSIG_GSS_REALM",
-			"DNSUPDATE_TSIG_GSS_USERNAME",
 			"DNSUPDATE_TSIG_KEY",
 			"DNSUPDATE_TSIG_SECRET",
 			"DNSUPDATE_TTL",
