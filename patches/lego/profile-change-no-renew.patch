@@ -1,0 +1,14 @@
+Origin: own patch (NPMplus)
+Author: Zoey <zoey@z0ey.de>
+
+diff --git a/cmd/cmd_run_renew.go b/cmd/cmd_run_renew.go
+index e7c2b742..4d8a48d5 100644
+--- a/cmd/cmd_run_renew.go
++++ b/cmd/cmd_run_renew.go
+@@ -339,5 +339,5 @@ func sameDomains(a, b []string) bool {
+ }
+ 
+ func hasChanged(resource *storage.Certificate, cmd *cli.Command) bool {
+-	return resource.Profile != cmd.String(flags.FlgProfile)
++	return false
+ }

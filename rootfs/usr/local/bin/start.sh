@@ -115,7 +115,7 @@ for dir in /data/tls/certbot/live/npm-*; do
         if [ -s "$dir.der" ]; then
             cp -v "$dir.der" "$cert.der"
         fi
-        jq -n '{profile: env.LEGO_PROFILE}' > "$cert.json"
+        echo "{}" > "$cert.json"
     fi
 done
 

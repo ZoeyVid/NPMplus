@@ -1,3 +1,6 @@
+Origin: own patch (NPMplus)
+Author: Zoey <zoey@z0ey.de>
+
 diff --git a/challenge/dns01/dns_challenge.go b/challenge/dns01/dns_challenge.go
 index 7b35cabf..0586a321 100644
 --- a/challenge/dns01/dns_challenge.go

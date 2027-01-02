@@ -1,3 +1,6 @@
+Origin: own patch (NPMplus)
+Author: Zoey <zoey@z0ey.de>
+
 diff --git a/src/lj_err.c b/src/lj_err.c
 index d2cffb0d..59593bfa 100644
 --- a/src/lj_err.c

@@ -188,7 +188,7 @@ COPY rootfs/usr/local/bin/git-clone-commit.sh /usr/local/bin/git-clone-commit.sh
 RUN apk upgrade --no-cache -a && \
     apk add --no-cache git make file && \
     git-clone-commit.sh https://github.com/go-acme/lego "$LEGO_VER" /src/lego && \
-    git -C /src/lego apply /src/patches/lego/propagation-wait-once.patch && \
+    git -C /src/lego apply /src/patches/lego/*.patch && \
     GOARCH="$TARGETARCH" make -C /src/lego build && \
     file /src/lego/dist/lego
 
